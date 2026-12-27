@@ -12,18 +12,34 @@
 module Main (main) where
 
 import Control.Exception (SomeException, evaluate, try)
+import System.Environment (getArgs)
 import System.Exit (exitFailure, exitSuccess)
 
 import qualified AgeFitnessSpec
+import qualified AnalysisSpec
 import qualified BenchmarkSpec
 import qualified BinderSpec
+import qualified CanonicalSpec
 import qualified CheckpointSpec
+import qualified ColumnsSpec
+import qualified CompareSpec
+import qualified ConsensusSpec
+import qualified ConstantsSpec
+import qualified DatasetSpec
 import qualified DifferentiateSpec
 import qualified DomainSpec
+import qualified EngineSpec
 import qualified EvolutionSpec
+import qualified UnitsSpec
+import qualified DiscoverySpec
+import qualified ExactSpec
+import qualified DynamicsSpec
 import qualified ExprSpec
 import qualified FitnessSpec
+import qualified LawSpec
+import qualified LeastSquaresSpec
 import qualified LexicaseSpec
+import qualified LinksSpec
 import qualified LocalSearchSpec
 import qualified OpsSpec
 import qualified ParetoSpec
@@ -32,6 +48,7 @@ import qualified ReportSpec
 import qualified SimplifySpec
 import qualified SpectralSpec
 import qualified UncertaintySpec
+import qualified ZetaSpec
 
 -- | A named group of named assertions.
 type Suite = (String, [(String, Bool)])
@@ -39,9 +56,20 @@ type Suite = (String, [(String, Bool)])
 suites :: [Suite]
 suites =
   [ ("Expr / Eval / Pretty", ExprSpec.tests)
+  , ("Columns / Vector",     ColumnsSpec.tests)
   , ("Random",               RandomSpec.tests)
   , ("Fitness / metrics",    FitnessSpec.tests)
   , ("Simplify",             SimplifySpec.tests)
+  , ("Canonical",            CanonicalSpec.tests)
+  , ("Law",                  LawSpec.tests)
+  , ("LeastSquares",         LeastSquaresSpec.tests)
+  , ("Engine v2",            EngineSpec.tests)
+  , ("Consensus",            ConsensusSpec.tests)
+  , ("Compare",              CompareSpec.tests)
+  , ("Constants",            ConstantsSpec.tests)
+  , ("Analysis",             AnalysisSpec.tests)
+  , ("Exact",                ExactSpec.tests)
+  , ("Links",                LinksSpec.tests)
   , ("LocalSearch",          LocalSearchSpec.tests)
   , ("Domain validity",      DomainSpec.tests)
   , ("Differentiate",        DifferentiateSpec.tests)
@@ -51,18 +79,35 @@ suites =
   , ("Age-fitness",         AgeFitnessSpec.tests)
   , ("Binders",             BinderSpec.tests)
   , ("Gen / Ops",            OpsSpec.tests)
+  , ("Dataset",              DatasetSpec.tests)
   , ("Checkpoint",           CheckpointSpec.tests)
   , ("Benchmark",            BenchmarkSpec.tests)
   , ("Report / JSON",        ReportSpec.tests)
   , ("Uncertainty",          UncertaintySpec.tests)
   , ("Evolution",            EvolutionSpec.tests)
+  , ("Units",                UnitsSpec.tests)
+  , ("Dynamics",             DynamicsSpec.tests)
+  , ("Discovery",            DiscoverySpec.tests)
+  , ("Zeta",                 ZetaSpec.tests)
   ]
 
+-- | With no arguments, every suite runs. @K N@ runs only every N-th suite
+-- starting from the K-th (1-based), so the whole set can be split across
+-- processes: shards 1..N together cover each suite exactly once.
 main :: IO ()
 main = do
-  failureCounts <- mapM runSuite suites
+  args <- getArgs
+  case map reads args of
+    [] -> runSuites suites
+    [[(k, "")], [(n, "")]] | n >= 1, k >= 1, k <= n ->
+      runSuites [s | (i, s) <- zip [0 :: Int ..] suites, i `mod` n == k - 1]
+    _ -> putStrLn "usage: typedgp-test [SHARD SHARDS]" >> exitFailure
+
+runSuites :: [Suite] -> IO ()
+runSuites chosen = do
+  failureCounts <- mapM runSuite chosen
   let failed = sum failureCounts
-      total = sum (map (length . snd) suites)
+      total = sum (map (length . snd) chosen)
       passed = total - failed
   putStrLn ""
   putStrLn (replicate 64 '=')

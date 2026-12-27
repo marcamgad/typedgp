@@ -32,6 +32,7 @@ module TypedGP.Report
 
     -- * JSON
   , JsonValue (..)
+  , reportJson
   , encodeJson
   , escapeJsonString
   ) where
@@ -42,6 +43,7 @@ import Numeric (showFFloat, showHex)
 
 import TypedGP.Checkpoint (renderExprS)
 import TypedGP.Config (Config (..))
+import TypedGP.Constants (ConstantReport (..), Estimate (..), Simplification (..))
 import TypedGP.Evolution
   ( EvolutionResult (..)
   , GenStats (..)
@@ -52,7 +54,7 @@ import TypedGP.Evolution
 import TypedGP.Expr (Expr, countNodes)
 import TypedGP.Fitness (Fitness (..))
 import TypedGP.Population (Individual (..))
-import TypedGP.Pretty (pretty)
+import TypedGP.Pretty (pretty, showConstant)
 import TypedGP.Uncertainty (BootstrapResult (..), ConstantEstimate (..), annotateFormula)
 
 -- | How the CLI should print a result.
@@ -111,6 +113,7 @@ data Report = Report
   , repWarnings :: ![String]
   , repHistory :: ![HistoryPoint]
   , repParetoFront :: ![FrontEntry]
+  , repAnalysis :: !(Maybe ConstantReport)
   , repConstants :: ![ConstantEstimate]
   , repAnnotatedFormula :: !(Maybe String)
     -- ^ The formula with bootstrap intervals substituted for its
@@ -146,6 +149,7 @@ buildReport cfg seed elapsed bootstrap result = Report
   , repWarnings = erWarnings result
   , repHistory = map toHistoryPoint (erHistory result)
   , repParetoFront = map toFrontEntry (erParetoFront result)
+  , repAnalysis = erConstants result
   , repConstants = maybe [] brEstimates bootstrap
   , repAnnotatedFormula = fmap annotateFormula bootstrap
   }
@@ -196,6 +200,7 @@ renderReportText report =
        , "Seed         : " ++ show (repSeed report)
        , "Verdict      : " ++ verdict
        ]
+    ++ analysisBlock
     ++ annotatedBlock
     ++ constantsBlock
     ++ frontBlock
@@ -235,6 +240,30 @@ renderReportText report =
             ++ "   (" ++ show (repHoldoutSize report) ++ " examples held out)"
         , "Generalises  : " ++ generalisationVerdict (repTrainingError report) holdout
         ]
+
+    analysisBlock :: [String]
+    analysisBlock = case repAnalysis report of
+      Nothing -> []
+      Just r ->
+        ["", "Constants, with 95% intervals (they hold only if the formula has the right shape):"]
+          ++ map renderEstimate (crEstimates r)
+          ++ case crSimplifications r of
+               [] -> []
+               made ->
+                 [ "", "Simpler, and as likely on these data:"
+                 , "  " ++ pretty (crSimplest r)
+                 , "  error " ++ fixed 6 (crSimplestError r) ++ " against " ++ fixed 6 (crError r) ++ ". Replaced: "
+                     ++ intercalate ", " [ showConstant (siFrom m) ++ " by " ++ showConstant (siTo m)
+                                             ++ " (odds " ++ odds (siOdds m) ++ ")" | m <- made ] ]
+
+    odds v
+      | v >= 1000 = "over 1000 to 1"
+      | otherwise = fixed 0 v ++ " to 1"
+
+    renderEstimate e = case esError e of
+      Nothing -> "  " ++ padLeft 12 (showConstant (esValue e)) ++ "   not determined: another constant can make up for it"
+      Just _  -> "  " ++ padLeft 12 (showConstant (esValue e)) ++ "   ["
+                   ++ showConstant (esLow e) ++ ", " ++ showConstant (esHigh e) ++ "]"
 
     annotatedBlock :: [String]
     annotatedBlock = case repAnnotatedFormula report of
@@ -290,13 +319,33 @@ generalisationVerdict training holdout
 -- JSON rendering ------------------------------------------------------------
 
 renderReportJson :: Report -> String
-renderReportJson = encodeJson . toJson
+renderReportJson = encodeJson . reportJson
 
-toJson :: Report -> JsonValue
-toJson report = JObj
+estimateJson :: Estimate -> JsonValue
+estimateJson e = JObj
+  [ ("value", JNum (esValue e))
+  , ("standard_error", maybe JNull JNum (esError e))
+  , ("low", maybe JNull (const (JNum (esLow e))) (esError e))
+  , ("high", maybe JNull (const (JNum (esHigh e))) (esError e))
+  ]
+
+simplestJson :: ConstantReport -> JsonValue
+simplestJson r = JObj
+  [ ("formula", JStr (pretty (crSimplest r)))
+  , ("error", JNum (crSimplestError r))
+  , ("replacements", JArr
+      [ JObj [("from", JNum (siFrom m)), ("to", JNum (siTo m)), ("odds", JNum (siOdds m))]
+      | m <- crSimplifications r ])
+  ]
+
+-- | The report as a value, for callers that add fields of their own.
+reportJson :: Report -> JsonValue
+reportJson report = JObj
   [ ("formula", JStr (repFormula report))
   , ("formula_sexpr", JStr (repFormulaSExpr report))
   , ("size", JInt (repSize report))
+  , ("constants", maybe (JArr []) (JArr . map estimateJson . crEstimates) (repAnalysis report))
+  , ("simplest", maybe JNull simplestJson (repAnalysis report))
   , ("metric", JStr (repMetric report))
   , ("training_error", JNum (repTrainingError report))
   , ("size_penalty", JNum (repSizePenalty report))

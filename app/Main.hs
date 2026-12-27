@@ -12,8 +12,10 @@
 -- that it is being called repeatedly.
 module Main (main) where
 
-import Control.Monad (forM, when)
-import Data.List (sortOn)
+import Control.Monad (forM, forM_, unless, when)
+import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
+import Data.Ratio (denominator, numerator)
+import Data.List (intercalate, isInfixOf, sortOn)
 import Data.Word (Word64)
 import GHC.Clock (getMonotonicTime)
 import Numeric (showFFloat)
@@ -21,6 +23,10 @@ import System.Environment (getArgs)
 import System.Exit (exitFailure, exitSuccess)
 import System.IO
   ( BufferMode (LineBuffering)
+  , IOMode (..)
+  , hGetContents
+  , hPutStr
+  , withFile
   , hSetBuffering
   , hSetEncoding
   , stdout
@@ -30,6 +36,7 @@ import System.IO
 import TypedGP.Checkpoint
   ( Checkpoint (..)
   , parseCheckpoint
+  , resumeArguments
   , renderCheckpoint
   )
 import TypedGP.Config
@@ -37,11 +44,18 @@ import TypedGP.Config
   , ErrorMetric (..)
   , defaultConfig
   , describeConfig
+  , engineFlag
+  , engineUsage
+  , version2Engine
   , parseErrorMetric
   , parseSelectionStrategy
   )
 import TypedGP.Data.Dataset
-  ( Dataset
+  ( DataPoint (..)
+  , Dataset
+  , datasetFingerprint
+  , datasetPoints
+  , datasetVariables
   , datasetSize
   , kFoldSplits
   , parseDataset
@@ -62,24 +76,53 @@ import TypedGP.Evolution
   , gsBestFitness
   , gsBestSize
   )
-import TypedGP.Fitness (Fitness (..))
+import TypedGP.Exact.Check (checkWith, renderVerdict)
+import TypedGP.Exact.Json (parseJson, renderJson)
+import TypedGP.Exact.Registry
+import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, runLean, tactics, zetaTactics)
+import TypedGP.Exact.Search (defaultBudget)
+import qualified TypedGP.Exact.Recurrence as Rec
+import qualified TypedGP.Exact.Prove as P
+import qualified TypedGP.Exact.Ball as B
+import TypedGP.Exact.Complex (CBall (..), exactC)
+import qualified TypedGP.Exact.Zeta as Z
+import qualified TypedGP.Exact.Discover as D
+import Control.Exception (IOException, try)
+import TypedGP.Exact.Term (exactValue, parseClaim, parseTerm, renderClaim)
+import TypedGP.Dynamics
+  (Dynamics (..), discoverDynamics, discoverInvariant, mkSeries, renderDynamics)
+import TypedGP.Fields (discoverField, mkField, renderField)
+import TypedGP.Fitness (Fitness (..), errorOf)
+import TypedGP.Canonical (agreesOn)
+import TypedGP.Pieces (piecewise, renderPieces)
+import TypedGP.Study
+  (Study (..), nestedCrossValidation, renderNested, renderStudy, study)
+import TypedGP.UnitSearch
+  (UnitResult (..), addConstants, renderUnitResult, searchWithUnits, toBaseUnits)
+import TypedGP.Units (Unit (..), constantsOfNature, parseUnit, parseUnits)
+import TypedGP.Parse (parseFormula)
 import TypedGP.Population
   ( Individual (..)
   , Population
-  , populationFromExprs
+  , bestIndividual
+  , populationFromAged
   , populationIndividuals
   )
 import TypedGP.Pretty (pretty)
 import TypedGP.Random (Seed, mkSeed)
 import TypedGP.Report
   ( JsonValue (..)
+  , Report (..)
   , OutputFormat (..)
   , buildReport
   , encodeJson
   , parseOutputFormat
-  , renderReportJson
+  , reportJson
   , renderReportText
   )
+import TypedGP.Compare (renderVersus, versus, versusJson)
+import TypedGP.Consensus
+  (Consensus (..), consensus, consensusJson, renderConsensusText)
 import TypedGP.Uncertainty (BootstrapResult, bootstrapConstants)
 
 -- | Everything the CLI can be told, with the hyperparameters delegated to
@@ -92,6 +135,39 @@ data Options = Options
   , optSampleRange :: !(Double, Double)
   , optNoise :: !Double
   , optTrials :: !Int
+  , optConsensus :: !Int
+    -- ^ Independent searches to compare; 1 or less is a single run.
+  , optCompare :: !(Maybe String)
+    -- ^ The user's own formula, to be judged beside the one found.
+  , optUnits :: !(Maybe String)
+  , optTargetUnits :: !(Maybe String)
+  , optConstants :: ![String]
+    -- ^ Constants of nature to add as columns.
+  , optStudy :: !(Maybe FilePath)
+  , optCheck :: !(Maybe String)
+  , optSequence :: !(Maybe String)
+  , optProve :: !(Maybe String)
+  , optZeta :: !(Maybe String)
+  , optZeros :: !(Maybe Int)
+  , optConjecture :: !(Maybe String)
+  , optRegistry :: !FilePath
+  , optOrigin :: !String
+  , optRelated :: ![String]
+  , optBudget :: !Int
+  , optAudit :: !Bool
+  , optInvestigate :: !Bool
+  , optLean :: !(Maybe String)
+  , optFormalise :: !Bool
+  , optDiscover :: !Bool
+  , optRecheck :: !Bool
+  , optLeanBin :: !FilePath
+  , optLeanProject :: !FilePath
+    -- ^ Write a full report on the law and how far to trust it.
+  , optNested :: !Bool
+  , optField :: !Bool
+    -- ^ Rows are time, place, value: look for a partial differential equation.
+  , optDynamics :: !Bool
+    -- ^ The first column is time: look for equations of motion.
   , optCvFolds :: !Int
   , optFormat :: !OutputFormat
   , optCheckpointEvery :: !Int
@@ -100,6 +176,9 @@ data Options = Options
   , optQuiet :: !Bool
   , optShowHelp :: !Bool
   , optDumpData :: !Bool
+  , optAllowDataChange :: !Bool
+  , optArguments :: ![String]
+    -- ^ The effective command line, kept so a checkpoint can record it.
   }
 
 defaultOptions :: Options
@@ -111,6 +190,33 @@ defaultOptions = Options
   , optSampleRange     = (-3.0, 3.0)
   , optNoise           = 0.0
   , optTrials          = 1
+  , optConsensus       = 1
+  , optCompare         = Nothing
+  , optUnits           = Nothing
+  , optTargetUnits     = Nothing
+  , optConstants       = []
+  , optStudy           = Nothing
+  , optCheck           = Nothing
+  , optSequence        = Nothing
+  , optProve           = Nothing
+  , optZeta            = Nothing
+  , optZeros           = Nothing
+  , optConjecture      = Nothing
+  , optRegistry        = "conjectures.json"
+  , optOrigin          = "stated by hand"
+  , optRelated         = []
+  , optBudget          = defaultBudget
+  , optAudit           = False
+  , optInvestigate     = False
+  , optLean            = Nothing
+  , optFormalise       = False
+  , optDiscover        = False
+  , optRecheck         = False
+  , optLeanBin            = "lean"
+  , optLeanProject     = "lean"
+  , optNested          = False
+  , optField           = False
+  , optDynamics        = False
   , optCvFolds         = 0
   , optFormat          = TextFormat
   , optCheckpointEvery = 0
@@ -119,6 +225,8 @@ defaultOptions = Options
   , optQuiet           = False
   , optShowHelp        = False
   , optDumpData        = False
+  , optAllowDataChange = False
+  , optArguments       = []
   }
 
 -- | Seed for the built-in synthetic problem.
@@ -163,18 +271,388 @@ main = do
       | optShowHelp opts -> do
           mapM_ putStrLn usage
           exitSuccess
-      | otherwise -> run opts
+      | otherwise -> case optResume opts of
+          Nothing   -> run Nothing opts { optArguments = args }
+          Just path -> resume path args
 
-run :: Options -> IO ()
-run opts = do
+-- | Restore the experiment a checkpoint describes, then run it.
+--
+-- The stored command line is parsed first and the current one after it, so
+-- @--resume FILE@ alone repeats the original experiment. A setting typed now
+-- still wins, but never silently: every difference is printed.
+resume :: FilePath -> [String] -> IO ()
+resume path args = do
+  contents <- readFile path
+  -- Forced so the file is closed before anything tries to write it: the
+  -- usual case is resuming from the same file the run checkpoints to.
+  case length contents `seq` parseCheckpoint contents of
+    Left problem -> failWith ("cannot resume: " ++ problem)
+    Right checkpoint -> do
+      let effective = resumeArguments (ckArguments checkpoint) args
+          stored = parseArgs (resumeArguments (ckArguments checkpoint) [])
+      case parseArgs effective of
+        Left problem -> failWith ("cannot resume: " ++ problem)
+        Right merged -> do
+          let opts = merged { optArguments = effective, optResume = Just path }
+              announce = not (optQuiet opts) && optFormat opts == TextFormat
+          when announce $
+            if null (ckArguments checkpoint)
+              then putStrLn
+                ("NOTE: this checkpoint predates format version 3 and records "
+                  ++ "no settings. Using the flags given now; if they differ "
+                  ++ "from the original ones, this is a different experiment.")
+              else mapM_ putStrLn (changesFrom stored opts)
+          run (Just checkpoint) opts
+  where
+    changesFrom :: Either String Options -> Options -> [String]
+    changesFrom (Left _) _ = []
+    changesFrom (Right before) now =
+      case [ "  " ++ new ++ "   (was " ++ drop 20 old ++ ")"
+           | (old, new) <- zip (settings before) (settings now), old /= new ] of
+        []      -> []
+        changed -> "Settings changed on resume:" : changed ++ [""]
+
+    settings :: Options -> [String]
+    settings o = ("  seed            : " ++ show (optSeed o)) : describeConfig (optConfig o)
+
+run :: Maybe Checkpoint -> Options -> IO ()
+run checkpoint opts
+  | Just text <- optCheck opts = runCheck opts text
+  | Just text <- optSequence opts = runSequence text
+  | Just text <- optProve opts = runProve text
+  | Just text <- optZeta opts = runZeta text
+  | Just k <- optZeros opts = runZeros k
+  | Just text <- optConjecture opts = runConjecture opts text
+  | Just text <- optLean opts = runLeanClaim opts text
+  | optFormalise opts = runFormalise opts
+  | optDiscover opts = runDiscover opts
+  | optAudit opts = runAudit opts
+  | optInvestigate opts = runInvestigate opts
+  | optDynamics opts = runDynamics opts
+  | optField opts = runField opts
+  | otherwise = do
   loaded <- loadDataset opts
   case loaded of
     Left problem -> failWith problem
     Right dataset
       | optDumpData opts   -> putStr (renderDataset dataset)
+      | Just units <- optUnits opts -> runWithUnits opts units dataset
+      | Just path <- optStudy opts -> runStudy opts path dataset
+      | optNested opts -> runNested opts dataset
       | optCvFolds opts > 1 -> runCrossValidation opts dataset
       | optTrials opts > 1  -> runTrials opts dataset
-      | otherwise           -> runOnce opts dataset
+      | optConsensus opts > 1 -> runConsensus opts dataset
+      | otherwise           -> runOnce checkpoint opts dataset
+
+-- | A claim, decided exactly where possible.
+runCheck :: Options -> String -> IO ()
+runCheck opts text = case parseClaim text of
+  Left problem -> failWith problem
+  Right claim -> do
+    putStrLn ("Claim: " ++ renderClaim claim)
+    mapM_ putStrLn (renderVerdict (fst (checkWith (optBudget opts) (optSeed opts) claim)))
+
+-- | Search for a proof of a claim typed by the user.
+runProve :: String -> IO ()
+runProve text = case parseClaim text of
+  Left problem -> failWith problem
+  Right claim -> do
+    putStrLn ("Claim: " ++ renderClaim claim)
+    case P.prove claim of
+      Just p -> putStrLn "Proved." >> putStr (P.renderProof p)
+      Nothing -> putStrLn ("No proof found within depth " ++ show P.defaultFuel ++ ". This says nothing about whether the claim is true; --check looks for a counterexample.")
+
+
+-- | ζ at a point typed by the user, with its proven enclosure.
+runZeta :: String -> IO ()
+runZeta text = case mapM value (splitComma text) of
+  Just [s, t] -> case Z.zeta Z.defaultPrec (exactC (Z.defaultPrec + 64) s t) of
+    Just (CBall re im) -> do
+      putStrLn ("zeta(" ++ showQ s ++ " + " ++ showQ t ++ "i)")
+      putStrLn ("  real part      " ++ B.showBall 25 re)
+      putStrLn ("  imaginary part " ++ B.showBall 25 im)
+      putStrLn "Both parts are proven to lie in these ranges (Euler-Maclaurin with a remainder bound, exact arithmetic)."
+    Nothing -> failWith "zeta could not be enclosed there (too close to the pole at 1, or too far left)."
+  _ -> failWith "--zeta needs two numbers separated by a comma, such as \"1/2, 14.134725\""
+  where
+    splitComma str = case break (== ',') str of
+      (a, []) -> [a]
+      (a, _ : rest) -> a : splitComma rest
+    value w = either (const Nothing) Just (parseTerm w) >>= exactValue []
+    showQ q = if denominator q == 1 then show (numerator q) else show (numerator q) ++ "/" ++ show (denominator q)
+
+-- | The first zeros of ζ on the critical line, enclosed and counted.
+runZeros :: Int -> IO ()
+runZeros k
+  | k < 1 = failWith "--zeros needs a positive number"
+  | otherwise = do
+      let r = Z.findZeros Z.defaultPrec k (1 / 2 ^ (40 :: Int))
+          showT q = B.decimalDown 12 q
+      mapM_ (\(i, (lo, hi)) -> putStrLn (padLeft 5 (show i) ++ "  [" ++ B.decimalDown 12 lo ++ ", " ++ B.decimalUp 12 hi ++ "]"))
+            (zip [1 :: Int ..] (Z.zrEnclosures r))
+      putStrLn ("N(T) for T = " ++ showT (Z.zrHeight r) ++ ": " ++ maybe "not determined" (B.showInterval 6) (Z.zrCount r))
+      putStrLn (show (Z.zrEvaluations r) ++ " evaluations, " ++ show (Z.zrRounds r) ++ " grid round(s).")
+      putStrLn (if Z.zrComplete r
+        then "Complete: Z(t) changes sign in each interval and the argument principle counts exactly "
+               ++ show k ++ " zeros below T, so these are all of them, simple and on the critical line."
+        else "Not complete: the count did not match the sign changes found.")
+-- | Guess a recurrence from terms typed by the user.
+runSequence :: String -> IO ()
+runSequence text = case mapM readTerm (commas (filter (`notElem` " \t\n\r") text)) of
+  Nothing -> failWith "--sequence needs numbers separated by commas, such as 1, 1, 2, 3/2"
+  Just xs -> do
+    let g = Rec.guess Rec.defaultUnknowns xs
+    putStrLn (show (length xs) ++ " terms")
+    case Rec.guessFound g of
+      Just r -> do
+        putStrLn ("Recurrence, order " ++ show (Rec.recOrder r) ++ ", degree " ++ show (Rec.recDegree r) ++ ":")
+        putStrLn ("  " ++ Rec.renderRecurrence r)
+        putStrLn ("Found from " ++ show (Rec.guessFitted g) ++ " equations and checked on " ++ show (Rec.guessChecked g)
+                  ++ " more. It is a guess about the terms not given.")
+        mapM_ (\c -> putStrLn ("Closed form, checked on every term: a(n) = " ++ Rec.renderClosedForm c)) (Rec.guessClosed g)
+      Nothing -> putStrLn ("No recurrence of up to " ++ show (Rec.guessLimit g) ++ " unknowns that these terms allow ("
+                           ++ show (Rec.guessShapes g) ++ " shapes tried). More terms allow larger shapes.")
+  where
+    commas str = case break (== ',') str of
+      (a, []) -> [a | not (null a)]
+      (a, _ : rest) -> a : commas rest
+    readTerm w = case break (== '/') w of
+      (a, []) -> fromInteger <$> int a
+      (a, _ : b) -> do
+        p <- int a
+        q <- int b
+        if q == 0 then Nothing else Just (fromInteger p / fromInteger q)
+    int :: String -> Maybe Integer
+    int w = case reads w of
+      [(v, "")] -> Just v
+      _ -> Nothing
+
+-- | Read the registry; a missing file is an empty registry.
+loadRegistry :: FilePath -> IO (Either String [Entry])
+loadRegistry path = do
+  found <- try (withFile path ReadMode (\h -> do
+             hSetEncoding h utf8
+             text <- hGetContents h
+             length text `seq` pure text)) :: IO (Either IOException String)
+  case found of
+    Left _ -> pure (Right [])
+    Right text -> pure (parseJson text >>= registryFromJson)
+
+-- | UTF-8, since Lean statements in it are written with ∀, ℝ and ≤.
+saveRegistry :: FilePath -> [Entry] -> IO ()
+saveRegistry path es = withFile path WriteMode (\h -> hSetEncoding h utf8 >> hPutStr h (renderJson (registryToJson es)))
+
+-- | Add a claim to the registry, or find it there, and investigate it.
+runConjecture :: Options -> String -> IO ()
+runConjecture opts text = case parseClaim text of
+  Left problem -> failWith problem
+  Right claim -> do
+    loaded <- loadRegistry (optRegistry opts)
+    case loaded of
+      Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
+      Right es -> do
+        let existing = findEntry (renderClaim claim) es
+            entry = maybe (newEntry (nextId es) (optOrigin opts) (optRelated opts) claim) id existing
+            entry' = investigate (optBudget opts) (optSeed opts) claim entry
+            es' = case existing of
+              Just _ -> [ if entryId e == entryId entry then entry' else e | e <- es ]
+              Nothing -> es ++ [entry']
+        saveRegistry (optRegistry opts) es'
+        mapM_ putStrLn (renderEntry entry')
+        putStrLn ("Saved in " ++ optRegistry opts ++ ".")
+
+-- | Replay every entry's evidence. Exit status 1 if anything is wrong.
+runAudit :: Options -> IO ()
+runAudit opts = do
+  loaded <- loadRegistry (optRegistry opts)
+  case loaded of
+    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
+    Right es -> do
+      let problems = auditRegistry es
+      mapM_ (\e -> putStrLn (entryId e ++ "  " ++ padTo 22 (statusName (entryStatus e)) ++ entryStatement e)) es
+      putStrLn ""
+      leanProblems <- if optRecheck opts
+        then do
+          checked <- recheck (leanSetup opts) es
+          case checked of
+            Left why -> pure [("Lean", why)]
+            Right ps -> do
+              putStrLn ("Lean proofs checked again: " ++ show (length [ () | e <- es, entryStatus e == FormallyVerified ]) ++ " entries.")
+              pure ps
+        else pure []
+      if null problems && null leanProblems
+        then putStrLn (show (length es) ++ " entries; every status follows from its recorded evidence, and every counterexample and proof still holds.")
+        else do
+          mapM_ (\(i, p) -> putStrLn (i ++ ": " ++ p)) (problems ++ leanProblems)
+          exitFailure
+  where padTo n t = t ++ replicate (n - length t) ' '
+
+leanSetup :: Options -> LeanSetup
+leanSetup opts = LeanSetup (optLeanBin opts) (optLeanProject opts)
+
+-- | Show a claim's Lean statement and try every tactic on it.
+runLeanClaim :: Options -> String -> IO ()
+runLeanClaim opts text = case parseClaim text of
+  Left problem -> failWith problem
+  Right claim -> do
+    putStrLn ("Claim: " ++ renderClaim claim)
+    putStrLn ("Lean:  theorem claim : " ++ leanStatement claim)
+    let file = buildFile [("claim", claim)] (tactics ++ [ t | "zeta(" `isInfixOf` renderClaim claim, t <- zetaTactics ])
+    result <- runLean (leanSetup opts) "claim" file
+    case result of
+      Left why -> failWith why
+      Right msgs -> do
+        let outcomes = judgeFile file msgs
+        mapM_ (\o -> putStrLn ("  " ++ attemptTactic (outcomeAttempt o) ++ ": "
+                ++ (if outcomeProved o then "proved; axioms: " ++ maybe "?" (\ax -> if null ax then "none" else intercalate ", " ax) (outcomeAxioms o)
+                    else "failed" ++ maybe "" (\err -> ": " ++ take 160 err) (outcomeError o)))) outcomes
+        putStrLn (if any outcomeProved outcomes
+          then "Proved in Lean. Check that the Lean statement above says what you meant."
+          else "Not proved in Lean.")
+
+-- | Try to prove every open entry of the registry in Lean.
+runFormalise :: Options -> IO ()
+runFormalise opts = do
+  loaded <- loadRegistry (optRegistry opts)
+  case loaded of
+    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
+    Right es -> do
+      result <- formalise (leanSetup opts) es
+      case result of
+        Left why -> failWith why
+        Right es' -> do
+          saveRegistry (optRegistry opts) es'
+          mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b) ++ "; " ++ entryFormal b))
+            [ (a, b) | (a, b) <- zip es es', a /= b ]
+          putStrLn ("Saved in " ++ optRegistry opts ++ ".")
+
+-- | Phase 4: search for identities and inequalities, and record the survivors.
+runDiscover :: Options -> IO ()
+runDiscover opts = do
+  loaded <- loadRegistry (optRegistry opts)
+  case loaded of
+    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
+    Right es -> do
+      let cfg = D.defaultDiscover { D.dcBudget = optBudget opts, D.dcSeed = optSeed opts }
+          cands = D.discover cfg
+          survivors = [ c | c <- cands, D.candFate c == D.Survivor ]
+          origin = "identity and inequality search, version 4 phase 4 (sides up to " ++ show (D.dcIdentitySize cfg)
+                   ++ " nodes, inequalities up to " ++ show (D.dcInequalitySize cfg) ++ " together, seed " ++ show (D.dcSeed cfg) ++ ")"
+          add acc c = case findEntry (renderClaim (D.candClaim c)) acc of
+            Just _ -> acc
+            Nothing -> acc ++ [investigate (optBudget opts) (optSeed opts) (D.candClaim c) (newEntry (nextId acc) origin (optRelated opts) (D.candClaim c))]
+          es' = foldl add es survivors
+      forM_ [D.Identity, D.Inequality] (\k -> do
+        let mine = [ c | c <- cands, D.candKind c == k ]
+            count p = length (filter (p . D.candFate) mine)
+        putStrLn (show k ++ ": " ++ show (length mine) ++ " candidates; "
+                  ++ show (count (== D.DomainArtefact)) ++ " with sides defined in different places, "
+                  ++ show (count (\f -> case f of { D.FalseClaim _ -> True; _ -> False })) ++ " false, "
+                  ++ show (count (\f -> case f of { D.Trivial _ -> True; _ -> False })) ++ " following by normalisation, "
+                  ++ show (count (\f -> case f of { D.Redundant _ -> True; _ -> False })) ++ " redundant, "
+                  ++ show (count (== D.Survivor)) ++ " survivors"))
+      saveRegistry (optRegistry opts) es'
+      putStrLn (show (length es' - length es) ++ " new entries saved in " ++ optRegistry opts ++ ".")
+
+-- | Investigate again every entry that is neither proved nor refuted.
+runInvestigate :: Options -> IO ()
+runInvestigate opts = do
+  loaded <- loadRegistry (optRegistry opts)
+  case loaded of
+    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
+    Right es -> do
+      let open e = entryStatus e `elem` [Observed, Conjectured, ConditionallyProved]
+          again e = case parseClaim (entryStatement e) of
+            Right c | open e -> investigate (optBudget opts) (optSeed opts) c e
+            _ -> e
+          es' = map again es
+      saveRegistry (optRegistry opts) es'
+      mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b))) [ (a, b) | (a, b) <- zip es es', open a ]
+      putStrLn ("Saved in " ++ optRegistry opts ++ ".")
+
+-- | Equations of motion. The file holds the time and then the states.
+runDynamics :: Options -> IO ()
+runDynamics opts = case optDataFile opts of
+  Nothing -> failWith "--ode needs --data FILE with the time in the first column"
+  Just path -> do
+    contents <- readFile path
+    let names = cfgVariables (optConfig opts)
+        table = parseDataset (take (length names - 1) names) contents
+        rows ds = [ map snd (dpInputs p) ++ [dpTarget p] | p <- datasetPoints ds ]
+    case table >>= mkSeries names . rows of
+      Left problem -> failWith problem
+      Right series -> case discoverDynamics series of
+        Left problem -> failWith problem
+        Right found -> mapM_ putStrLn (renderDynamics found (discoverInvariant (dyEquations found) series))
+
+-- | A partial differential equation from rows of time, place and value.
+runField :: Options -> IO ()
+runField opts = case optDataFile opts of
+  Nothing -> failWith "--pde needs --data FILE with columns for the time, the place and the value"
+  Just path -> do
+    contents <- readFile path
+    case parseDataset ["t", "x"] contents >>= mkField . rows >>= discoverField of
+      Left problem -> failWith problem
+      Right law -> mapM_ putStrLn (renderField law)
+  where rows ds = [ map snd (dpInputs p) ++ [dpTarget p] | p <- datasetPoints ds ]
+
+-- | The ordinary search and the one that knows the units, side by side.
+runWithUnits :: Options -> String -> Dataset -> IO ()
+runWithUnits opts text dataset = case prepared of
+  Left problem -> failWith problem
+  Right (units, target, ds) -> do
+    let cfg = (optConfig opts) { cfgVariables = datasetVariables ds }
+        (training, holdout, seed) = prepareSplit cfg (optSeed opts) ds
+    putStrLn "All quantities in SI base units."
+    case (,) <$> evolveOn cfg training holdout (StartFresh seed) <*> searchWithUnits cfg units target training seed of
+      Left problem -> failWith problem
+      Right (plain, known) -> do
+        mapM_ putStrLn (renderUnitResult units target (erBestSimplified plain) known)
+        putStrLn ""
+        putStrLn "Side by side:"
+        mapM_ (putStrLn . row cfg training holdout)
+          [("with units", urLaw known), ("without", erBestSimplified plain)]
+  where
+    row cfg training holdout (name, law) = "  " ++ name ++ replicate (12 - length name) ' '
+      ++ "training " ++ fixed 6 (errorOf (cfgErrorMetric cfg) training law)
+      ++ maybe "" (\h -> "  holdout " ++ fixed 6 (errorOf (cfgErrorMetric cfg) h law)) holdout
+      ++ "  " ++ pretty law
+    prepared = do
+      named <- parseUnits text
+      goal <- maybe (Left "--units needs --target-units as well") parseUnit (optTargetUnits opts)
+      extra <- mapM constant (optConstants opts)
+      let missing = [ v | v <- datasetVariables dataset, lookup v named == Nothing ]
+      if null missing then Right () else Left ("no units were given for " ++ unwords missing ++ "; write 1 for a plain number")
+      converted <- toBaseUnits named goal dataset >>= addConstants [ (n, v * unitSize u) | (n, v, u) <- extra ]
+      Right ([ (v, unitDimension u) | v <- datasetVariables dataset, Just u <- [lookup v named] ]
+               ++ [ (n, unitDimension u) | (n, _, u) <- extra ], unitDimension goal, converted)
+    constant name = case lookup name constantsOfNature of
+      Just (v, u) | name `notElem` datasetVariables dataset -> fmap ((,,) name v) (parseUnit u)
+                  | otherwise -> Left ("the data already have a column called " ++ name)
+      Nothing -> Left ("unknown constant " ++ show name ++ "; known are " ++ unwords (map fst constantsOfNature))
+
+-- | The whole search again and again under changed conditions, as a report.
+runStudy :: Options -> FilePath -> Dataset -> IO ()
+runStudy opts path dataset = do
+  unless (optQuiet opts) (putStrLn "Repeating the search under changed conditions; this takes about 36 searches.")
+  case study cfg training holdout seed of
+    Left problem -> failWith problem
+    Right done -> do
+      writeFile path (unlines (renderStudy cfg done))
+      putStrLn ("Law: " ++ pretty (stLaw done))
+      putStrLn ("Report written to " ++ path)
+  where
+    cfg = optConfig opts
+    (training, kept, seed) = prepareSplit cfg { cfgHoldout = Just (maybe 0.2 id (cfgHoldout cfg)) } (optSeed opts) dataset
+    holdout = maybe training id kept
+
+-- | Which engine to use, chosen inside each fold.
+runNested :: Options -> Dataset -> IO ()
+runNested opts dataset =
+  either failWith (mapM_ putStrLn . renderNested)
+    (nestedCrossValidation [("default", cfg), ("pieces", cfg { cfgPieces = True }), ("v2", version2Engine cfg)]
+      4 3 dataset (mkSeed (optSeed opts)))
+  where cfg = optConfig opts
 
 failWith :: String -> IO ()
 failWith problem = do
@@ -243,15 +721,16 @@ syntheticDataset opts = fst (sampleDataset variables range count noisyTarget see
 
 -- Single run -----------------------------------------------------------------
 
-runOnce :: Options -> Dataset -> IO ()
-runOnce opts dataset = do
+runOnce :: Maybe Checkpoint -> Options -> Dataset -> IO ()
+runOnce resumed opts dataset = do
   when wantBanner (mapM_ putStrLn (banner opts dataset))
-  resumed <- loadResume opts dataset
-  case resumed of
+  case (,) <$> startPoint <*> traverse (parseFormula (cfgVariables cfg)) (optCompare opts) of
     Left problem -> failWith problem
-    Right start -> do
+    Right (start, hypothesis) -> do
       startedAt <- getMonotonicTime
-      outcome <- evolveIOOn cfg training holdout start (reportGeneration opts)
+      champion <- newIORef (startChampion start)
+      outcome <- evolveIOOn cfg training holdout start
+                   (reportGeneration opts (datasetFingerprint dataset) champion)
       case outcome of
         Left problem -> failWith problem
         Right result -> do
@@ -259,41 +738,60 @@ runOnce opts dataset = do
           let bootstrap = runBootstrap cfg training result
               report = buildReport cfg (optSeed opts) (finishedAt - startedAt)
                          bootstrap result
+              compared = fmap (versus cfg training holdout (repExpr report)) hypothesis
           case optFormat opts of
-            TextFormat -> mapM_ putStrLn (renderReportText report)
-            JsonFormat -> putStrLn (renderReportJson report)
+            TextFormat -> mapM_ putStrLn (renderReportText report ++ inPieces (repExpr report) ++ maybe [] renderVersus compared)
+            JsonFormat -> putStrLn (encodeJson (withField "comparison" (fmap versusJson compared) (reportJson report)))
           if erTargetReached result then exitSuccess else exitFailure
  where
   cfg :: Config
   cfg = optConfig opts
+
+  -- A law with a jump is easier to read as two laws.
+  inPieces law
+    | cfgPieces cfg = take 4 (concat [ "" : renderPieces p | (p, e) <- piecewise cfg training, agreesOn 1.0e-3 training law e ])
+    | otherwise = []
+
+  withField name value json = case (value, json) of
+    (Just v, JObj fields) -> JObj (fields ++ [(name, v)])
+    _                     -> json
 
   wantBanner :: Bool
   wantBanner = not (optQuiet opts) && optFormat opts == TextFormat
 
   (training, holdout, searchSeed) = prepareSplit cfg (optSeed opts) dataset
 
-  -- Resuming restores the population, generation counter and PRNG state
-  -- from the file. The holdout split is *not* stored: it is re-derived
-  -- from --seed, so a resume must use the same --seed to see the same
-  -- split. Storing the split would make checkpoints far larger and would
-  -- silently override a dataset the user had since corrected.
-  loadResume :: Options -> Dataset -> IO (Either String StartPoint)
-  loadResume options ds = case optResume options of
-    Nothing -> return (Right (StartFresh searchSeed))
-    Just path -> do
-      contents <- readFile path
-      case parseCheckpoint contents of
-        Left problem -> return (Left ("cannot resume: " ++ problem))
-        Right checkpoint
-          | ckVariables checkpoint /= cfgVariables cfg ->
-              return (Left (variableMismatch checkpoint))
-          | otherwise -> do
-              when wantBanner $ putStrLn $
-                "Resuming from " ++ path ++ " at generation "
-                  ++ show (ckGeneration checkpoint) ++ "."
-              let pop = populationFromExprs cfg ds (ckExpressions checkpoint)
-              return (Right (StartResumed (ckGeneration checkpoint) pop
-                               (ckSeed checkpoint)))
+  -- The population is rescored on the TRAINING split. Scoring it on the
+  -- whole dataset, as this did before, showed the search the held-out rows
+  -- and made the holdout error of every resumed run meaningless.
+  --
+  -- The split itself is re-derived from the restored --seed and --holdout,
+  -- and the fingerprint check guarantees it is a split of the same rows.
+  startPoint :: Either String StartPoint
+  startPoint = case resumed of
+    Nothing -> Right (StartFresh searchSeed)
+    Just checkpoint
+      | ckVariables checkpoint /= cfgVariables cfg ->
+          Left (variableMismatch checkpoint)
+      | Just recorded <- ckFingerprint checkpoint
+      , recorded /= datasetFingerprint dataset
+      , not (optAllowDataChange opts) ->
+          Left ("the data has changed since this checkpoint was written, so "
+            ++ "continuing would mix two experiments. Restore the original "
+            ++ "data, or pass --allow-data-change if this is intended.")
+      | otherwise ->
+          Right (StartResumed (ckGeneration checkpoint)
+                  (populationFromAged cfg training
+                    (zip (ckExpressions checkpoint) (ckAges checkpoint)))
+                  (ckSeed checkpoint)
+                  (case ckBest checkpoint of
+                     Nothing   -> Nothing
+                     Just expr -> bestIndividual (populationFromAged cfg training [(expr, 0)])))
+
+  startChampion :: StartPoint -> Maybe Individual
+  startChampion start = case start of
+    StartFresh _            -> Nothing
+    StartResumed _ _ _ best -> best
 
   variableMismatch :: Checkpoint -> String
   variableMismatch checkpoint =
@@ -321,8 +819,10 @@ runBootstrap cfg training result
   | otherwise = Just $
       bootstrapConstants cfg training (erBestSimplified result) (erFinalSeed result)
 
-reportGeneration :: Options -> GenStats -> Population -> IO ()
-reportGeneration opts stats pop = do
+reportGeneration
+  :: Options -> Word64 -> IORef (Maybe Individual) -> GenStats -> Population -> IO ()
+reportGeneration opts fingerprint champion stats pop = do
+  modifyIORef' champion (Just . better (gsBest stats))
   when showProgress $ putStrLn $
     "gen " ++ padLeft 4 (show (gsGeneration stats))
       ++ " | best " ++ padLeft 10 (fixed 6 (gsBestFitness stats))
@@ -332,9 +832,18 @@ reportGeneration opts stats pop = do
       ++ " | size " ++ padLeft 4 (show (gsBestSize stats))
       ++ " (avg " ++ fixed 1 (gsMeanSize stats) ++ ")"
       ++ " | " ++ pretty (gsBestSimplified stats)
-  when shouldCheckpoint $
-    writeFile (optCheckpointFile opts) (renderCheckpoint (checkpointOf stats pop))
+  when shouldCheckpoint $ do
+    best <- readIORef champion
+    writeFile (optCheckpointFile opts)
+      (renderCheckpoint (checkpointOf best stats pop))
  where
+  -- Ties keep the earlier one, matching how the run itself tracks its best.
+  better :: Individual -> Maybe Individual -> Individual
+  better new Nothing = new
+  better new (Just old)
+    | fitTotal (indFitness new) < fitTotal (indFitness old) = new
+    | otherwise = old
+
   showProgress :: Bool
   showProgress = not (optQuiet opts) && optFormat opts == TextFormat
 
@@ -348,12 +857,16 @@ reportGeneration opts stats pop = do
     optCheckpointEvery opts > 0
       && gsGeneration stats `mod` optCheckpointEvery opts == 0
 
-  checkpointOf :: GenStats -> Population -> Checkpoint
-  checkpointOf st population = Checkpoint
+  checkpointOf :: Maybe Individual -> GenStats -> Population -> Checkpoint
+  checkpointOf best st population = Checkpoint
     { ckGeneration = gsGeneration st
     , ckSeed = gsSeed st
     , ckVariables = cfgVariables (optConfig opts)
+    , ckFingerprint = Just fingerprint
+    , ckArguments = resumeArguments (optArguments opts) []
+    , ckBest = fmap indExpr best
     , ckExpressions = map indExpr (populationIndividuals population)
+    , ckAges = map indAge (populationIndividuals population)
     }
 
 -- Cross-validation ------------------------------------------------------------
@@ -507,6 +1020,25 @@ runTrials opts dataset = do
   label index seed =
     "  trial " ++ padLeft 3 (show index) ++ " (seed " ++ padLeft 6 (show seed) ++ ")  "
 
+-- | Several searches over one split, compared. Seeds follow on from --seed,
+-- but the split does not move: were it to, the runs would be answering
+-- different questions and no common holdout would exist.
+runConsensus :: Options -> Dataset -> IO ()
+runConsensus opts dataset = do
+  when (optFormat opts == TextFormat && not (optQuiet opts)) $
+    mapM_ putStrLn (banner opts dataset)
+  case consensus cfg training holdout seeds of
+    Left problem -> failWith problem
+    Right agreed -> do
+      case optFormat opts of
+        TextFormat -> mapM_ putStrLn (renderConsensusText agreed)
+        JsonFormat -> putStrLn (encodeJson (consensusJson agreed))
+      if csTargetReached agreed then exitSuccess else exitFailure
+ where
+  cfg = optConfig opts
+  (training, holdout, first) = prepareSplit cfg (optSeed opts) dataset
+  seeds = first : [mkSeed (optSeed opts + fromIntegral k) | k <- [1 .. optConsensus opts - 1]]
+
 trialsJson :: Options -> Int -> [(Bool, Double)] -> JsonValue
 trialsJson opts successes outcomes = JObj
   [ ("mode", JStr "trials")
@@ -542,7 +1074,16 @@ parseArgs = go defaultOptions
       "--help"        -> go opts { optShowHelp = True } rest
       "-h"            -> go opts { optShowHelp = True } rest
       "--quiet"       -> go opts { optQuiet = True } rest
+      "--nested-cv"   -> go opts { optNested = True } rest
+      "--pde"         -> go opts { optField = True } rest
+      "--ode"         -> go opts { optDynamics = True } rest
       "--dump-data"   -> go opts { optDumpData = True } rest
+      "--audit"       -> go opts { optAudit = True } rest
+      "--investigate" -> go opts { optInvestigate = True } rest
+      "--formalise"   -> go opts { optFormalise = True } rest
+      "--discover"    -> go opts { optDiscover = True } rest
+      "--recheck"     -> go opts { optRecheck = True } rest
+      "--allow-data-change" -> go opts { optAllowDataChange = True } rest
       "--no-simplify" -> go (overConfigIn opts (\c -> c { cfgSimplifyBest = False })) rest
       "--no-refine" -> go (overConfigIn opts (\c -> c { cfgRefineConstants = False })) rest
       "--lexicase-elites" ->
@@ -564,6 +1105,9 @@ parseArgs = go defaultOptions
     overConfigIn opts f = opts { optConfig = f (optConfig opts) }
 
 applyFlag :: String -> String -> Options -> Either String Options
+applyFlag flag value opts
+  | Just changed <- engineFlag flag value (optConfig opts) =
+      fmap (\c -> opts { optConfig = c }) changed
 applyFlag flag value opts = case flag of
   "--pop"             -> intFlag (\n -> overConfig (\c -> c { cfgPopulationSize = n }))
   "--gens"            -> intFlag (\n -> overConfig (\c -> c { cfgGenerations = n }))
@@ -607,9 +1151,28 @@ applyFlag flag value opts = case flag of
   "--sample-range"    -> rangeFlag (\r o -> o { optSampleRange = r })
   "--samples"         -> intFlag (\n o -> o { optSamples = n })
   "--noise"           -> dblFlag (\d o -> o { optNoise = d })
+  "--consensus"       -> intFlag (\n o -> o { optConsensus = n })
   "--trials"          -> intFlag (\n o -> o { optTrials = n })
   "--cv-folds"        -> intFlag (\n o -> o { optCvFolds = n })
   "--checkpoint-every" -> intFlag (\n o -> o { optCheckpointEvery = n })
+  "--study"           -> Right opts { optStudy = Just value }
+  "--check"           -> Right opts { optCheck = Just value }
+  "--sequence"        -> Right opts { optSequence = Just value }
+  "--prove"           -> Right opts { optProve = Just value }
+  "--zeta"            -> Right opts { optZeta = Just value }
+  "--zeros"           -> intFlag (\n o -> o { optZeros = Just n })
+  "--conjecture"      -> Right opts { optConjecture = Just value }
+  "--registry"        -> Right opts { optRegistry = value }
+  "--origin"          -> Right opts { optOrigin = value }
+  "--related"         -> Right opts { optRelated = optRelated opts ++ [value] }
+  "--budget"          -> intFlag (\n o -> o { optBudget = n })
+  "--lean"            -> Right opts { optLean = Just value }
+  "--lean-bin"            -> Right opts { optLeanBin = value }
+  "--lean-project"    -> Right opts { optLeanProject = value }
+  "--units"           -> Right opts { optUnits = Just value }
+  "--target-units"    -> Right opts { optTargetUnits = Just value }
+  "--constants"       -> Right opts { optConstants = filter (not . null) (splitOn ',' value) }
+  "--compare"         -> Right opts { optCompare = Just value }
   "--checkpoint-file" -> Right opts { optCheckpointFile = value }
   "--resume"          -> Right opts { optResume = Just value }
   "--data"            -> Right opts { optDataFile = Just value }
@@ -759,7 +1322,7 @@ usage =
   , "                       every other strategy."
   , "  --tournament N       Tournament size (default: 5)."
   , "  --elitism N          Individuals carried over verbatim (default: 2)."
-  , "  --parsimony P        Fitness penalty per node (default: 0.002)."
+  , "  --parsimony P        Fitness penalty per node (default: 0.001)."
   , "  --domain-penalty P   Penalty for the share of points where the formula"
   , "                       leaves its domain: divides by zero, takes a log of a"
   , "                       negative, saturates. Default 0, which disables the"
@@ -773,14 +1336,16 @@ usage =
   , "  --const-prob P       Probability a terminal is a constant (default: 0.30)."
   , "  --const-range LO:HI  Range for generated constants (default: -5:5)."
   , "  --const-jitter P     Max constant perturbation per point mutation (0.50)."
-  , "  --target P           Stop early at this fitness (default: 0.05)."
+  , "  --target P           Stop early at this fitness (default: 0.02)."
   , "  --no-simplify        Do not algebraically simplify elites."
-  , "  --no-refine          Do not numerically optimise the elites. constants."
+  , "  --no-refine          Do not numerically optimise the elites' constants."
   , "  --lexicase-elites    Under --selection lexicase, choose elites with the"
   , "                       lexicase filter too, rather than by scalar fitness."
   , "  --refine-every N     Generations between refinement passes (default: 5)."
   , "  --refine-iters N     Simplex iterations per refinement (default: 120)."
   , ""
+  ] ++ engineUsage ++
+  [ ""
   , "FREQUENCY SEEDING"
   , "  Detects periodic structure in the data and biases the multiplier inside"
   , "  generated sin/cos arguments towards it. Inert when nothing is detected."
@@ -794,18 +1359,75 @@ usage =
   , ""
   , "RUN"
   , "  --seed N             PRNG seed (default: 1). Determines the run entirely."
+  , "  --consensus K        Search K times from different seeds, group the"
+  , "                       results that are the same law, and show how often"
+  , "                       each came back and where rivals disagree."
+  , "  --check CLAIM        Decide a claim exactly, or say why not, e.g."
+  , "                       \"forall x : real. x /= 1 => (x^2 - 1)/(x - 1) = x + 1\"."
+  , "                       See docs/MATHEMATICAL_FOUNDATIONS.md."
+  , "  --sequence TERMS     Guess a recurrence with polynomial coefficients from"
+  , "                       exact terms, from index 0, e.g. \"1, 3, 10, 35, 126, 462, ...\";"
+  , "                       fractions such as 1/2 are allowed. A recurrence is"
+  , "                       shown only if it holds on 10 terms not used to find it."
+  , "  --prove CLAIM        Search for a proof: normal forms, an exact decision in one"
+  , "                       variable, cases on abs, certificates by exact linear"
+  , "                       programming, induction over sums and products, and"
+  , "                       closed forms fitted and then proved, e.g."
+  , "                       \"forall n : nat. sum(k = 1 .. n, k^2 + k) = n * (n + 1) * (n + 2) / 3\"."
+  , "  --zeta \"S, T\"       zeta(S + iT) with a proven error bound, e.g. \"1/2, 14.134725\"."
+  , "                       Exact arithmetic on whole numbers; see docs/ZETA.md."
+  , "  --zeros K            Enclose the first K zeros of zeta on the critical line and"
+  , "                       prove by counting that there are no others below them."
+  , "  --budget N           Values the counterexample search tries (default: 3000)."
+  , "                       --seed chooses them."
+  , "  --conjecture CLAIM   Record a claim in the registry, or find it there, and"
+  , "                       investigate it. With --origin TEXT and --related TEXT"
+  , "                       (repeatable). See docs/CONJECTURE_PROTOCOL.md."
+  , "  --registry FILE      The registry (default: conjectures.json)."
+  , "  --investigate        Investigate again every open claim in the registry."
+  , "  --audit              Replay the registry's evidence; exit status 1 if any"
+  , "                       status does not follow from it. With --recheck, run"
+  , "                       Lean again on every recorded Lean proof."
+  , "  --lean CLAIM         Write a claim as a Lean 4 theorem and try to prove it."
+  , "  --formalise          Try to prove every open claim in the registry in Lean."
+  , "  --discover           Search for identities and inequalities in one variable,"
+  , "                       and add those that survive refutation, the exact layer"
+  , "                       and the redundancy checks to the registry as conjectures."
+  , "                       Then --formalise tries Lean on them."
+  , "  --lean-bin PATH      The project's lean program (default: lean, from the path)."
+  , "  --lean-project DIR   The Lean project with Mathlib (default: lean)."
+  , "                       See docs/FORMAL_VERIFICATION_PROTOCOL.md."
+  , "  --study FILE         Repeat the search on other rows, with more noise and"
+  , "                       outside the range, and write a report: the law, its"
+  , "                       constants, rivals, and how far to trust it."
+  , "  --nested-cv          Cross-validation that also chooses between engine"
+  , "                       settings, inside each fold."
+  , "  --units LIST         Units of the inputs, e.g. \"m=kg, v=km/h, a=1\". Only laws"
+  , "                       with the right units are considered, and the problem"
+  , "                       is reduced to quantities without units first."
+  , "  --target-units U     Units of the target, e.g. J or \"kg m / s^2\"."
+  , "  --constants LIST     Constants the law may need: c, G, h, hbar, kB, R, qe,"
+  , "                       eps0, mu0, g0, sigma. Used with --units."
+  , "  --ode                The data are a time series: --vars t,x,y names the time"
+  , "                       and the states. Finds differential equations, tests"
+  , "                       them by forecasting, and looks for a conserved quantity."
+  , "  --pde                The rows are time, place and value on a complete grid."
+  , "                       Finds an equation for du/dt."
+  , "  --compare FORMULA    Judge your own formula beside the one found, e.g."
+  , "                       --compare \"3 x^2 + sin(y)\": same law or not,"
+  , "                       which the data favour, and where to measure next."
   , "  --trials N           Run N consecutive seeds and report the convergence"
   , "                       rate. Exit status is 0 when at least 80% converged."
   , "  --format F           text | json (default: text)."
   , "  --checkpoint-every N Write a checkpoint every N generations (0 = never)."
   , "  --checkpoint-file P  Where to write it (default: typedgp.checkpoint)."
   , "  --resume FILE        Resume a run from a checkpoint."
-  , "                       A checkpoint stores only the population, generation"
-  , "                       and PRNG state - NOT the config. Resuming with"
-  , "                       different flags silently continues a DIFFERENT"
-  , "                       search: drop --selection lexicase on resume and it"
-  , "                       becomes a tournament run, with no warning. Repeat"
-  , "                       the original command line, changing only --resume."
+  , "                       The checkpoint records the original command line,"
+  , "                       so --resume FILE alone continues the same"
+  , "                       experiment. Flags given now override it, and every"
+  , "                       difference is listed."
+  , "  --allow-data-change  Resume even though the data has been edited since"
+  , "                       the checkpoint was written. Refused otherwise."
   , "  --chunk N            Individuals per parallel spark (default: 32)."
   , "  --quiet              Suppress the banner and per-generation lines."
   , "  -h, --help           Show this message."

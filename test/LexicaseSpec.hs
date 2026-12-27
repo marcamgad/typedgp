@@ -16,7 +16,7 @@
 -- implementation that quietly behaved like a uniform random pick.
 module LexicaseSpec (tests) where
 
-import TypedGP.Config (Config (..), SelectionStrategy (..), defaultConfig)
+import TypedGP.Config (Config (..), SelectionStrategy (..), classicConfig)
 import TypedGP.Ops.Selection
   ( Scored (..)
   , medianAbsoluteDeviation
@@ -30,7 +30,7 @@ import TypedGP.Ops.Selection
 import TypedGP.Random (Seed, mkSeed)
 
 lexicaseConfig :: Config
-lexicaseConfig = defaultConfig { cfgSelection = Lexicase }
+lexicaseConfig = classicConfig { cfgSelection = Lexicase }
 
 candidate :: Int -> [Double] -> Scored Int
 candidate label errors = Scored
@@ -95,7 +95,7 @@ lexicasePicks :: [Int]
 lexicasePicks = selectionsBy (lexicaseOn lexicaseConfig)
 
 tournamentPicks :: [Int]
-tournamentPicks = selectionsBy (tournamentSelection (cfgTournamentSize defaultConfig))
+tournamentPicks = selectionsBy (tournamentSelection (cfgTournamentSize classicConfig))
 
 countOf :: Int -> [Int] -> Int
 countOf wanted = length . filter (== wanted)

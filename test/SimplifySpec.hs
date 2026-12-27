@@ -15,7 +15,7 @@
 -- reassociating arithmetic and the difference will grow.
 module SimplifySpec (tests) where
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Eval
   ( DomainError (DividedByZero)
   , Env
@@ -30,7 +30,7 @@ import TypedGP.Random (Seed, mkSeed, nextRange)
 import TypedGP.Simplify (isFoldable, simplify, simplifyOnce)
 
 cfg :: Config
-cfg = defaultConfig
+cfg = classicConfig
 
 -- | 400 random trees, deep enough to contain nested structure worth
 -- simplifying.

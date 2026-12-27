@@ -1,0 +1,350 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : real. x >= 0, y >= 0 => (x + y) / 2 >= sqrt(x * y)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the real numbers",
+        "sqrt": "the nonnegative square root, defined for nonnegative arguments"
+      },
+      "origin": "classical; stated by hand as an example",
+      "related": ["inequality of arithmetic and geometric means"],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ) (y : ℝ), x ≥ (0 : ℝ) → y ≥ (0 : ℝ) → (2 : ℝ) ≠ 0 → 0 ≤ (x * y) → ((x + y) / (2 : ℝ)) ≥ (Real.sqrt (x * y))",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real. exp(x) >= 1 + x",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "classical; stated by hand as an example",
+      "related": ["convexity of exp"],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2996
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 30000,
+          "seed": 2,
+          "tried": 30000,
+          "admissible": 30000,
+          "held": 29996
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (Real.exp x) ≥ ((1 : ℝ) + x)",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : real. abs(sin(x)) <= abs(x)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sin": "sine, argument in radians",
+        "abs": "absolute value"
+      },
+      "origin": "classical; stated by hand as an example",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "tried in Lean, not proved",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2996
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "attempt",
+          "method": "Lean: none of the 8 tactics proved it (Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release), Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf); the last error: simp_all made no progress"
+        }
+      ]
+    },
+    {
+      "id": "C-0004",
+      "statement": "forall x : real. x > 0 => log(x) <= x - 1",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "log": "the natural logarithm, defined for positive arguments"
+      },
+      "origin": "classical; stated by hand as an example",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), x > (0 : ℝ) → 0 < x → (Real.log x) ≤ (x - (1 : ℝ))",
+          "tactic": "facts from the hypotheses",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0005",
+      "statement": "forall n : nat. n^2 >= n",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand as an example",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (n : ℕ), ((n : ℝ) ^ 2) ≥ (n : ℝ)",
+          "tactic": "facts from the hypotheses",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0006",
+      "statement": "forall x : real. (x^2 - 1) / (x - 1) = x + 1",
+      "symbols": {
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "textbook cancellation; stated by hand",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conditionally proved",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": ["x - 1 /= 0"]
+        },
+        {
+          "from": "conditionally proved",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (x - (1 : ℝ)) ≠ 0 → (((x ^ 2) - (1 : ℝ)) / (x - (1 : ℝ))) = (x + (1 : ℝ))",
+          "tactic": "field_simp, ring",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0007",
+      "statement": "forall x : real. sin(x)^2 + cos(x)^2 = 1",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sin": "sine, argument in radians",
+        "cos": "cosine, argument in radians"
+      },
+      "origin": "Pythagorean identity; stated by hand",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (((Real.sin x) ^ 2) + ((Real.cos x) ^ 2)) = (1 : ℝ)",
+          "tactic": "norm_num",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0008",
+      "statement": "forall x : real. sqrt(x^2) = x",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sqrt": "the nonnegative square root, defined for nonnegative arguments"
+      },
+      "origin": "a common mistake; stated by hand",
+      "related": ["sqrt(x^2) = abs(x)"],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "counterexample",
+          "values": {
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 1,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0009",
+      "statement": "forall x : real. exp(x) >= 1 + x + (50001/100000) * x^2",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "a Taylor bound pushed past the truth; stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "counterexample",
+          "values": {
+            "x": "-1"
+          },
+          "method": "interval arithmetic",
+          "budget": 3000,
+          "seed": 1,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0010",
+      "statement": "forall x y : real. x > 0, y > 0 => log(x * y) = log(x) + log(y)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the real numbers",
+        "log": "the natural logarithm, defined for positive arguments"
+      },
+      "origin": "true, beyond the normal form; stated by hand",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 10
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 3",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ) (y : ℝ), x > (0 : ℝ) → y > (0 : ℝ) → 0 < (x * y) → 0 < x → 0 < y → (Real.log (x * y)) = ((Real.log x) + (Real.log y))",
+          "tactic": "facts from the hypotheses",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    }
+  ]
+}

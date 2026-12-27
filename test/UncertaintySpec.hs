@@ -15,7 +15,7 @@ module UncertaintySpec (tests) where
 
 import Data.List (isInfixOf)
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Data.Dataset (Dataset, datasetSize, resampleDataset, sampleDataset)
 import TypedGP.Expr (Expr (..))
 import TypedGP.Fitness (errorOf)
@@ -50,7 +50,7 @@ noisyLinear count = fst (sampleDataset ["x"] (-3.0, 3.0) count target (mkSeed 31
       in trueSlope * x + noiseAt x
 
 baseConfig :: Config
-baseConfig = defaultConfig { cfgVariables = ["x"] }
+baseConfig = classicConfig { cfgVariables = ["x"] }
 
 -- | A clean power law, @y = 4 * x^1.7@, sampled over positive @x@ so it
 -- stays real.

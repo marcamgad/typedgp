@@ -21,7 +21,7 @@
 -- could pass by skipping everything.
 module DifferentiateSpec (tests) where
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Differentiate (differentiable, differentiate)
 import TypedGP.Eval
   ( Env
@@ -36,7 +36,7 @@ import TypedGP.Random (mkSeed)
 import TypedGP.Simplify (simplify)
 
 cfg :: Config
-cfg = defaultConfig
+cfg = classicConfig
 
 derivOf :: Expr -> Maybe Expr
 derivOf = fmap simplify . differentiate "x"

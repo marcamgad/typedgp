@@ -25,14 +25,22 @@ module TypedGP.Config
   ( Config (..)
   , ErrorMetric (..)
   , SelectionStrategy (..)
+  , Solver (..)
   , defaultHuberDelta
   , defaultConfig
+  , classicConfig
+  , version2Engine
   , validateConfig
   , describeConfig
   , parseErrorMetric
   , parseSelectionStrategy
+  , engineFlag
+  , engineUsage
+  , operatorFactor
   ) where
 
+import TypedGP.Expr (BinaryOp (..), UnaryOp (..), binaryOps, unaryOps)
+import TypedGP.Grammar (parseRules)
 import Data.List (nub)
 
 -- | How prediction error is summarised over a dataset.
@@ -62,6 +70,15 @@ data ErrorMetric
     --     fitnesses would no longer be comparable.
     --
     -- See 'defaultHuberDelta' for the default and its rationale.
+  deriving (Eq, Show)
+
+-- | How a formula's constants are worked out.
+data Solver
+  = Simplex
+    -- ^ Nelder-Mead over every constant at once, on the metric itself.
+  | Regression
+    -- ^ Linear coefficients by least squares, the rest by
+    -- Levenberg-Marquardt, unhelpful terms dropped. See "TypedGP.Solve".
   deriving (Eq, Show)
 
 -- | Default Huber threshold, in units of the target's standard deviation.
@@ -374,6 +391,75 @@ data Config = Config
   , cfgRefineIterations :: !Int
     -- ^ Simplex updates allowed per refinement. The budget knob — the
     -- method's own parameters live with the method.
+  , cfgLinearScaling :: !Bool
+    -- ^ Score every formula through its best straight line, solved in closed
+    -- form, so evolution only has to find the shape.
+  , cfgRelativeFitness :: !Bool
+    -- ^ Measure error in units of the targets' spread when adding the size
+    -- penalty and testing the target fitness.
+  , cfgMaxCancellation :: !Double
+    -- ^ Largest size a solved term may have, as a multiple of the target's
+    -- own (both root mean square). See
+    -- 'TypedGP.LeastSquares.withinCancellation'.
+  , cfgSolver :: !Solver
+    -- ^ How refinement works out constants.
+  , cfgSolverSteps :: !Int
+    -- ^ Levenberg-Marquardt steps per refinement during the run. The final
+    -- polish uses five times as many.
+  , cfgRefineCount :: !Int
+    -- ^ How many of the best formulas are refined, and carried over, on a
+    -- refinement generation. Never fewer than 'cfgElitism'.
+  , cfgGrowTerms :: !Bool
+    -- ^ While refining, also try adding the one simple term that best
+    -- explains what the formula still gets wrong.
+  , cfgGrowDuring :: !Bool
+    -- ^ Grow terms at every refinement and not only in the final polish. Off:
+    -- it fills the population with long approximations, takes 60% longer and
+    -- finds no more. Needs 'cfgGrowTerms'.
+  , cfgDistinctElites :: !Bool
+    -- ^ Never carry over two individuals with the same score. Without this
+    -- the two elites are one formula twice in about 90% of runs.
+  , cfgFinalPolish :: !Bool
+    -- ^ Solve the best few formulas once more, with a larger budget, before
+    -- reporting one.
+  , cfgStepwise :: !Bool
+    -- ^ Before reporting, also build formulas by regression alone, one term
+    -- at a time, and let them compete with what evolution found. Needs
+    -- 'cfgFinalPolish'.
+  , cfgLinks :: !Bool
+    -- ^ Also look for an outer function of a sum: a reciprocal, a root, an
+    -- exponential, a logarithm or a ratio. See "TypedGP.Links".
+  , cfgSolveFirst :: !Bool
+    -- ^ Skip evolution when regression alone already fits to rounding error.
+  , cfgCleanResult :: !Bool
+    -- ^ In the reported formula, write the magnitudes that the protected
+    -- operators take, and whole numbers without rounding error.
+  , cfgDescriptionLength :: !Bool
+    -- ^ Choose the reported formula by description length rather than by
+    -- the fitness the search used. See
+    -- 'TypedGP.Fitness.descriptionLength'. Needs 'cfgFinalPolish'.
+  , cfgCanonicalResult :: !Bool
+    -- ^ Report the canonical algebraic form when it is no larger and
+    -- agrees numerically on the training data.
+  , cfgPieces :: !Bool
+    -- ^ Also look for laws with a corner or a jump. See "TypedGP.Pieces".
+  , cfgAdaptive :: !Bool
+    -- ^ Within a generation, use the breeding operators more that have been
+    -- producing improvements in it.
+  , cfgDiverseElites :: !Bool
+    -- ^ Keep the best formula of every kind (its size and the functions it
+    -- uses) rather than simply the best formulas.
+  , cfgSemanticShare :: !Double
+    -- ^ Share of crossovers that add two whole parents with fitted weights,
+    -- or multiply them, instead of swapping subtrees.
+  , cfgForbidden :: ![(String, String)]
+    -- ^ Functions that may not appear inside others. See "TypedGP.Grammar".
+  , cfgOperatorWeights :: ![(String, Double)]
+    -- ^ How much more, or less, often random formulas use an operator than
+    -- usual. Operators not named keep their weight.
+  , cfgGuide :: !Bool
+    -- ^ Let a small neural network set those weights from the data. See
+    -- "TypedGP.Guide".
   , cfgBootstrapSamples :: !Int
     -- ^ Bootstrap resamples used to put confidence intervals on the
     -- discovered constants. Zero disables the analysis.
@@ -393,7 +479,7 @@ defaultConfig = Config
   , cfgHoistMutationShare = 0.10
   , cfgTournamentSize     = 5
   , cfgElitism            = 2
-  , cfgParsimony          = 0.002
+  , cfgParsimony          = 0.001
   , cfgDomainPenalty      = 0.0
   , cfgEnableBinders      = False
   , cfgBinderProb         = 0.1
@@ -407,7 +493,7 @@ defaultConfig = Config
   , cfgConstRange         = (-5.0, 5.0)
   , cfgConstJitter        = 0.50
   , cfgVariables          = ["x", "y"]
-  , cfgTargetFitness      = 0.05
+  , cfgTargetFitness      = 0.02
   , cfgParallelChunk      = 32
   , cfgHoldout            = Nothing
   , cfgSimplifyBest       = True
@@ -421,6 +507,29 @@ defaultConfig = Config
   , cfgRefineConstants    = True
   , cfgRefineEvery        = 5
   , cfgRefineIterations   = 120
+  , cfgLinearScaling      = True
+  , cfgRelativeFitness    = True
+  , cfgMaxCancellation    = 20.0
+  , cfgSolver             = Regression
+  , cfgSolverSteps        = 12
+  , cfgRefineCount        = 10
+  , cfgGrowTerms          = True
+  , cfgGrowDuring         = False
+  , cfgDistinctElites     = True
+  , cfgFinalPolish        = True
+  , cfgStepwise           = True
+  , cfgLinks              = True
+  , cfgSolveFirst         = True
+  , cfgCleanResult        = True
+  , cfgDescriptionLength  = True
+  , cfgCanonicalResult    = True
+  , cfgPieces             = False
+  , cfgAdaptive           = False
+  , cfgDiverseElites      = False
+  , cfgSemanticShare      = 0
+  , cfgForbidden          = []
+  , cfgOperatorWeights    = []
+  , cfgGuide              = False
   , cfgBootstrapSamples   = 0
   }
 
@@ -453,6 +562,7 @@ validateConfig cfg
       , probability "hoist mutation share" (cfgHoistMutationShare cfg)
       , check (cfgPointMutationShare cfg + cfgHoistMutationShare cfg <= 1.0)
           "point and hoist mutation shares must not exceed 1 together"
+      , probability "semantic crossover share" (cfgSemanticShare cfg)
       , probability "terminal probability" (cfgTerminalProb cfg)
       , probability "constant probability" (cfgConstProb cfg)
       , check (cfgTournamentSize cfg >= 1)
@@ -500,6 +610,12 @@ validateConfig cfg
           "lexicase case cap must not be negative"
       , check (cfgRefineEvery cfg >= 1)
           "constant refinement interval must be at least 1"
+      , check (cfgMaxCancellation cfg >= 1)
+          "cancellation limit must be at least 1"
+      , check (cfgSolverSteps cfg >= 0)
+          "solver step count must not be negative"
+      , check (cfgRefineCount cfg >= 0 && cfgRefineCount cfg < cfgPopulationSize cfg)
+          "refinement count must be non-negative and smaller than the population"
       , case cfgErrorMetric cfg of
           Huber delta -> check (delta > 0)
             "the Huber threshold must be positive"
@@ -542,6 +658,9 @@ describeConfig cfg =
   , field "domainPenalty"   (show (cfgDomainPenalty cfg))
   , field "ageInjection"    (show (cfgAgeInjection cfg))
   , field "binders"        (show (cfgEnableBinders cfg))
+  , field "binder prob"     (show (cfgBinderProb cfg))
+  , field "binder terms"    (show (cfgBinderMaxTerms cfg))
+  , field "binder depth"    (show (cfgBinderDepthLimit cfg))
   , field "metric"          (show (cfgErrorMetric cfg))
   , field "terminal prob"   (show (cfgTerminalProb cfg))
   , field "const prob"      (show (cfgConstProb cfg))
@@ -556,17 +675,44 @@ describeConfig cfg =
   , field "freq seeding"   (show (cfgFrequencySeedingEnabled cfg))
   , field "freq top-k"     (show (cfgFrequencySeedTopK cfg))
   , field "freq weight"    (show (cfgFrequencySeedWeight cfg))
+  , field "freq threshold"  (show (cfgFrequencySignalThreshold cfg))
+  , field "freq resolution" (show (cfgFrequencyResolution cfg))
   , field "lexicase elite" (show (cfgLexicaseElites cfg))
   , field "refine consts"   (show (cfgRefineConstants cfg))
   , field "refine every"    (show (cfgRefineEvery cfg))
+  , field "refine iters"    (show (cfgRefineIterations cfg))
+  , field "linear scaling"  (show (cfgLinearScaling cfg))
+  , field "relative fit"    (show (cfgRelativeFitness cfg))
+  , field "cancellation"    (show (cfgMaxCancellation cfg))
+  , field "solver"          (show (cfgSolver cfg))
+  , field "solver steps"    (show (cfgSolverSteps cfg))
+  , field "refine count"    (show (cfgRefineCount cfg))
+  , field "grow terms"      (show (cfgGrowTerms cfg))
+  , field "grow during"     (show (cfgGrowDuring cfg))
+  , field "distinct elite"  (show (cfgDistinctElites cfg))
+  , field "final polish"    (show (cfgFinalPolish cfg))
+  , field "stepwise"        (show (cfgStepwise cfg))
+  , field "links"           (show (cfgLinks cfg))
+  , field "solve first"     (show (cfgSolveFirst cfg))
+  , field "clean result"    (show (cfgCleanResult cfg))
+  , field "desc. length"    (show (cfgDescriptionLength cfg))
+  , field "canonical"       (show (cfgCanonicalResult cfg))
   , field "bootstrap"       (show (cfgBootstrapSamples cfg))
   ]
+  -- Options that are off by default are listed only when they are on.
+  ++ [ field "pieces" "True" | cfgPieces cfg ]
+  ++ [ field "adaptive" "True" | cfgAdaptive cfg ]
+  ++ [ field "diverse elites" "True" | cfgDiverseElites cfg ]
+  ++ [ field "semantic share" (show (cfgSemanticShare cfg)) | cfgSemanticShare cfg > 0 ]
+  ++ [ field "forbidden" (unwords [ i ++ "-in-" ++ o | (i, o) <- cfgForbidden cfg ]) | not (null (cfgForbidden cfg)) ]
+  ++ [ field "operator weights" (unwords [ n ++ "=" ++ show w | (n, w) <- cfgOperatorWeights cfg ]) | not (null (cfgOperatorWeights cfg)) ]
+  ++ [ field "neural guide" "on" | cfgGuide cfg ]
   where
     field :: String -> String -> String
     field label value = "  " ++ pad label ++ " : " ++ value
 
     pad :: String -> String
-    pad s = s ++ replicate (max 0 (14 - length s)) ' '
+    pad s = s ++ replicate (max 0 (15 - length s)) ' '
 
 -- | Parse a metric name, case-insensitively.
 parseErrorMetric :: String -> Maybe ErrorMetric
@@ -596,6 +742,145 @@ parseSelectionStrategy s = case lowercase s of
 
 -- | ASCII-only lowering. Sufficient here: every accepted keyword is ASCII,
 -- and this avoids pulling in locale-dependent case folding.
+-- | The version 1 engine: evolution alone, scored in the target's own units,
+-- with a simplex search for constants. It reproduces version 1 results
+-- exactly, which is what makes it a fair thing to compare against.
+classicConfig :: Config
+classicConfig = classicEngine defaultConfig
+
+-- | Turn a configuration into the version 1 engine, leaving everything that
+-- is not part of the engine (population, metric, operators) alone. A target
+-- the user chose is kept; the default target is swapped for the old one.
+classicEngine :: Config -> Config
+classicEngine cfg = (version2Engine cfg)
+  { cfgLinearScaling = False
+  , cfgRelativeFitness = False
+  , cfgSolver = Simplex
+  , cfgRefineCount = 0
+  , cfgGrowTerms = False
+  , cfgGrowDuring = False
+  , cfgDistinctElites = False
+  , cfgFinalPolish = False
+  , cfgStepwise = False
+  , cfgDescriptionLength = False
+  , cfgCanonicalResult = False
+  , cfgParsimony = 0.002
+  , cfgTargetFitness =
+      if cfgTargetFitness cfg == cfgTargetFitness defaultConfig then 0.05 else cfgTargetFitness cfg
+  }
+
+-- | Version 2 of the engine: everything version 3 added, turned off.
+version2Engine :: Config -> Config
+version2Engine cfg = cfg
+  { cfgLinks = False
+  , cfgSolveFirst = False
+  , cfgCleanResult = False
+  }
+
+-- | Settings shared word for word by the search program and the benchmark.
+--
+-- 'Nothing' if the flag is not one of these. One definition, so the two
+-- programs cannot drift apart in what a flag means.
+engineFlag :: String -> String -> Config -> Maybe (Either String Config)
+engineFlag flag value cfg = case flag of
+  "--engine" -> Just (case lowercase value of
+    "classic" -> Right (classicEngine cfg)
+    "v2"      -> Right (version2Engine cfg)
+    "v3"      -> Right cfg
+    _         -> Left (flag ++ ": expected v3, v2 or classic"))
+  "--linear-scaling"   -> switch (\b -> cfg { cfgLinearScaling = b })
+  "--relative-fitness" -> switch (\b -> cfg { cfgRelativeFitness = b })
+  "--grow-during"      -> switch (\b -> cfg { cfgGrowDuring = b })
+  "--grow-terms"       -> switch (\b -> cfg { cfgGrowTerms = b })
+  "--distinct-elites"  -> switch (\b -> cfg { cfgDistinctElites = b })
+  "--final-polish"     -> switch (\b -> cfg { cfgFinalPolish = b })
+  "--stepwise"         -> switch (\b -> cfg { cfgStepwise = b })
+  "--links"            -> switch (\b -> cfg { cfgLinks = b })
+  "--solve-first"      -> switch (\b -> cfg { cfgSolveFirst = b })
+  "--clean-result"     -> switch (\b -> cfg { cfgCleanResult = b })
+  "--description-length" -> switch (\b -> cfg { cfgDescriptionLength = b })
+  "--canonical"        -> switch (\b -> cfg { cfgCanonicalResult = b })
+  "--pieces"           -> switch (\b -> cfg { cfgPieces = b })
+  "--adaptive"         -> switch (\b -> cfg { cfgAdaptive = b })
+  "--diverse-elites"   -> switch (\b -> cfg { cfgDiverseElites = b })
+  "--semantic-share"   -> Just (case reads value of
+    [(v, "")] -> Right cfg { cfgSemanticShare = v }
+    _         -> Left (flag ++ ": expected a number, got " ++ show value))
+  "--guide"            -> switch (\b -> cfg { cfgGuide = b })
+  "--weights"          -> Just (fmap (\w -> cfg { cfgOperatorWeights = w }) (parseWeights value))
+  "--forbid"           -> Just (fmap (\r -> cfg { cfgForbidden = r }) (parseRules value))
+  "--max-cancellation" -> Just (case reads value of
+    [(v, "")] -> Right cfg { cfgMaxCancellation = v }
+    _         -> Left (flag ++ ": expected a number, got " ++ show value))
+  "--solver-steps"     -> count (\n -> cfg { cfgSolverSteps = n })
+  "--refine-count"     -> count (\n -> cfg { cfgRefineCount = n })
+  "--solver" -> Just (case lowercase value of
+    "simplex"    -> Right cfg { cfgSolver = Simplex }
+    "regression" -> Right cfg { cfgSolver = Regression }
+    _            -> Left (flag ++ ": expected simplex or regression"))
+  _ -> Nothing
+  where
+    switch set = Just (case lowercase value of
+      "on"  -> Right (set True)
+      "off" -> Right (set False)
+      _     -> Left (flag ++ ": expected on or off, got " ++ show value))
+    count set = Just (case reads value of
+      [(n, "")] -> Right (set (n :: Int))
+      _         -> Left (flag ++ ": expected an integer, got " ++ show value))
+
+-- | Help text for 'engineFlag', also shared.
+engineUsage :: [String]
+engineUsage =
+  [ "ENGINE"
+  , "  --engine v3|v2|classic  v2 turns off what version 3 added. classic also"
+  , "                       turns off everything below and reproduces"
+  , "                       version 1 exactly (default: v3). Give it before any"
+  , "                       flag that should still apply."
+  , "  --links on|off       Look for an outer function of a sum by regression:"
+  , "                       1/sum, sqrt, exp, log, ratios (default: on)."
+  , "  --pieces on|off      Also look for corners and jumps (default: off)."
+  , "  --forbid RULES       Functions not allowed inside others, for example"
+  , "                       \"sin in sin, exp in any\", or \"sin in law\" for not"
+  , "                       at all (default: none)."
+  , "  --weights LIST       How often random formulas use an operator, against"
+  , "                       the usual: \"sin=0, exp=2\" (default: 1 for each)."
+  , "  --guide on|off       Let a small neural network set those weights from the"
+  , "                       data (default: off; it did not help)."
+  , "  --adaptive on|off    Prefer the breeding operators that are improving"
+  , "                       formulas (default: off; see docs/STRUCTURAL_DISCOVERY_REPORT.md)."
+  , "  --diverse-elites on|off  Keep the best formula of every kind (default: off)."
+  , "  --semantic-share P   Share of crossovers that combine whole parents"
+  , "                       with fitted weights (default: 0)."
+  , "  --solve-first on|off Skip evolution if regression fits to rounding error"
+  , "                       (default: on)."
+  , "  --clean-result on|off  Report abs(...) where log and sqrt had to use it"
+  , "                       (default: on)."
+  , "  --linear-scaling on|off    Solve every formula's slope and intercept"
+  , "                       instead of searching for them (default: on)."
+  , "  --relative-fitness on|off  Measure error in units of the target's spread,"
+  , "                       so results do not depend on units (default: on)."
+  , "  --solver regression|simplex  How constants are refined: least squares"
+  , "                       plus Levenberg-Marquardt, or Nelder-Mead"
+  , "                       (default: regression)."
+  , "  --solver-steps N     Levenberg-Marquardt steps per refinement (12)."
+  , "  --refine-count N     Formulas refined and kept per refinement pass (10)."
+  , "  --grow-terms on|off  Add a term to a finalist when the residuals show a"
+  , "                       statistically significant one (default: on)."
+  , "  --grow-during on|off Do that during the run as well (default: off)."
+  , "  --max-cancellation X Reject sums whose terms are more than X times larger"
+  , "                       than the target itself (default: 20)."
+  , "  --distinct-elites on|off   Never carry over two copies of one formula"
+  , "                       (default: on)."
+  , "  --final-polish on|off      Refine the finalists once more at the end"
+  , "                       (default: on)."
+  , "  --stepwise on|off    Let formulas built by regression alone compete"
+  , "                       with the evolved finalists (default: on)."
+  , "  --description-length on|off  Pick the final formula by description"
+  , "                       length, not by search fitness (default: on)."
+  , "  --canonical on|off   Report the tidied algebraic form when it is equal"
+  , "                       and at most two nodes longer (default: on)."
+  ]
+
 lowercase :: String -> String
 lowercase = map lower
   where
@@ -603,3 +888,20 @@ lowercase = map lower
     lower c
       | c >= 'A' && c <= 'Z' = toEnum (fromEnum c + 32)
       | otherwise            = c
+
+-- | What the usual weight of an operator is multiplied by.
+operatorFactor :: Config -> String -> Double
+operatorFactor cfg name = maybe 1 id (lookup name (cfgOperatorWeights cfg))
+
+-- | @"sin=0, exp=2"@.
+parseWeights :: String -> Either String [(String, Double)]
+parseWeights text = mapM entry (filter (not . null) (fields (filter (/= ' ') text)))
+  where
+    fields t = case break (== ',') t of
+      (a, _ : rest) -> a : fields rest
+      (a, [])       -> [a]
+    known = map binaryOpName binaryOps ++ map unaryOpName unaryOps
+    entry t = case break (== '=') t of
+      (n, _ : v) | n `notElem` known -> Left ("unknown operator " ++ show n ++ "; known are " ++ unwords known)
+                 | [(w, "")] <- reads v, w >= 0, w < 1.0e6 -> Right (n, w)
+      _ -> Left ("expected something like \"sin=0, exp=2\", got " ++ show t)

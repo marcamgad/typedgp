@@ -20,7 +20,7 @@
 -- than correctness.
 module EvolutionSpec (tests) where
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Data.Dataset
   ( DataPoint (..)
   , Dataset
@@ -56,10 +56,10 @@ target env = 2.0 * variable "x" + sin (variable "y")
 benchmark :: Dataset
 benchmark = fst (sampleDataset ["x", "y"] (-3.0, 3.0) 40 target (mkSeed 4242))
 
--- | Search settings for the test suite: smaller than 'defaultConfig' so
+-- | Search settings for the test suite: smaller than 'classicConfig' so
 -- the suite stays quick, large enough to find a two-term formula.
 testConfig :: Config
-testConfig = defaultConfig
+testConfig = classicConfig
   { cfgPopulationSize = 400
   , cfgGenerations = 40
   , cfgTargetFitness = 0.05

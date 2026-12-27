@@ -1,3 +1,5 @@
+{-# LANGUAGE BangPatterns #-}
+
 -- | Training data, and the plain-text format for getting it in and out.
 --
 -- Kept separate from "TypedGP.Fitness" so that scoring is agnostic to
@@ -17,6 +19,10 @@ module TypedGP.Data.Dataset
   , datasetVariables
   , datasetPoints
   , datasetSize
+  , datasetFingerprint
+  , datasetColumn
+  , datasetTargets
+  , datasetTargetSpread
 
     -- * Construction
   , mkDataset
@@ -26,6 +32,7 @@ module TypedGP.Data.Dataset
   , splitDataset
   , kFoldSplits
   , resampleDataset
+  , withPoints
 
     -- * Plain-text format
   , parseDataset
@@ -36,10 +43,17 @@ module TypedGP.Data.Dataset
   , splitOn
   ) where
 
+import Data.Bits (xor)
+import Data.Char (ord)
 import Data.List (dropWhileEnd)
+import Data.Word (Word64)
+import GHC.Float (castDoubleToWord64)
 
+import TypedGP.Eval (magnitudeCap, sanitize)
 import TypedGP.Expr (VarName)
 import TypedGP.Random (Seed, nextRange, pick, shuffle)
+import TypedGP.Vector (Vec)
+import qualified TypedGP.Vector as Vector
 
 -- | One training example: an assignment to every input variable, and the
 -- value the evolved program is supposed to produce.
@@ -52,25 +66,108 @@ data DataPoint = DataPoint
   } deriving (Eq, Show)
 
 -- | A validated collection of training examples over a fixed variable set.
+--
+-- The last three fields are derived from the points and lazy, so a dataset
+-- that is only split or printed never builds them. 'fromPoints' is the only
+-- place that sets them, which is what keeps them consistent; for the same
+-- reason the point list is exported as a function rather than as a field,
+-- since a record update from outside would leave the columns stale.
 data Dataset = Dataset
   { datasetVariables :: ![VarName]
     -- ^ Input column names, in the order they appear in the text format.
-  , datasetPoints :: ![DataPoint]
-    -- ^ The examples. Every one binds exactly 'datasetVariables'.
+  , dsPoints :: ![DataPoint]
+  , dsColumns :: [(VarName, Vec)]
+  , datasetTargets :: Vec
+    -- ^ Every target, in row order.
+  , datasetTargetSpread :: Double
+    -- ^ Sample standard deviation of the targets, 0 for fewer than two
+    -- rows. The scale that thresholds and errors are measured against.
   } deriving (Eq, Show)
+
+-- | The examples. Every one binds exactly 'datasetVariables'.
+datasetPoints :: Dataset -> [DataPoint]
+datasetPoints = dsPoints
+
+-- | One input column, already passed through 'sanitize' exactly as
+-- 'TypedGP.Eval.eval' does when it reads a variable.
+datasetColumn :: VarName -> Dataset -> Maybe Vec
+datasetColumn name ds = lookup name (dsColumns ds)
+
+fromPoints :: [VarName] -> [DataPoint] -> Dataset
+fromPoints vars points = Dataset
+  { datasetVariables = vars
+  , dsPoints = points
+  , dsColumns =
+      [ (name, Vector.fromList
+                 [maybe 0.0 sanitize (lookup name (dpInputs p)) | p <- points])
+      | name <- vars
+      ]
+  , datasetTargets = Vector.fromList targets
+  , datasetTargetSpread = spread
+  }
+  where
+    targets :: [Double]
+    targets = map dpTarget points
+
+    spread :: Double
+    spread = case targets of
+      []  -> 0.0
+      [_] -> 0.0
+      _   ->
+        let count = fromIntegral (length targets) :: Double
+            mean = sum targets / count
+            squares = sum [(t - mean) * (t - mean) | t <- targets]
+        in sqrt (squares / (count - 1.0))
+
+withPoints :: Dataset -> [DataPoint] -> Dataset
+withPoints ds = fromPoints (datasetVariables ds)
 
 -- | Number of training examples.
 datasetSize :: Dataset -> Int
 datasetSize = length . datasetPoints
 
+-- | A 64-bit fingerprint of the column names and every value, bit for bit.
+--
+-- Lets a checkpoint notice that it is being resumed against different data.
+-- FNV-1a: not cryptographic, and it does not need to be — the threat is an
+-- edited file, not an adversary.
+datasetFingerprint :: Dataset -> Word64
+datasetFingerprint ds = foldl step 0xcbf29ce484222325 (names ++ values)
+  where
+    step :: Word64 -> Word64 -> Word64
+    step !acc w = (acc `xor` w) * 0x100000001b3
+
+    -- A separator after each name, so ["ab","c"] and ["a","bc"] differ.
+    names :: [Word64]
+    names = concat
+      [map (fromIntegral . ord) name ++ [0] | name <- datasetVariables ds]
+
+    values :: [Word64]
+    values =
+      [ castDoubleToWord64 v
+      | p <- datasetPoints ds
+      , v <- map snd (dpInputs p) ++ [dpTarget p]
+      ]
+
 -- | Build a dataset from rows of @(inputs, target)@, checking that every
--- row has one value per declared variable.
+-- row has one value per declared variable and that every value is usable.
+--
+-- __Non-finite values are refused, and this is a correctness guard rather
+-- than tidiness.__ The evaluator maps @NaN@ to 0 so that a bad /formula/
+-- cannot poison selection. A @NaN@ in the /data/ went through the same
+-- mapping and came out as an error of 0, so one bad target made every
+-- formula perfect: a run on 60 rows with one @NaN@ reported @x@ as
+-- converged at generation 0.
+--
+-- Values beyond the evaluator's magnitude cap are refused too. They would
+-- be clamped on the way in, so the search would fit different numbers from
+-- the ones in the file without saying so.
 mkDataset :: [VarName] -> [([Double], Double)] -> Either String Dataset
 mkDataset vars rows
   | null vars = Left "a dataset needs at least one input variable"
   | otherwise = do
       points <- mapM toPoint (zip [1 :: Int ..] rows)
-      Right Dataset { datasetVariables = vars, datasetPoints = points }
+      Right (fromPoints vars points)
   where
     expected :: Int
     expected = length vars
@@ -80,10 +177,21 @@ mkDataset vars rows
       | length inputs /= expected = Left $
           "row " ++ show rowNo ++ ": expected " ++ show expected
             ++ " input value(s), got " ++ show (length inputs)
+      | (problem : _) <- concatMap unusable (zip (vars ++ ["the target"]) (inputs ++ [target])) =
+          Left ("row " ++ show rowNo ++ ": " ++ problem)
       | otherwise = Right DataPoint
           { dpInputs = zip vars inputs
           , dpTarget = target
           }
+
+    unusable :: (VarName, Double) -> [String]
+    unusable (name, v)
+      | isNaN v || isInfinite v =
+          [name ++ " is " ++ show v ++ "; remove or repair the row"]
+      | abs v > magnitudeCap =
+          [ name ++ " is " ++ show v ++ ", beyond the supported range of +/-"
+              ++ show magnitudeCap ++ "; rescale the column" ]
+      | otherwise = []
 
 -- | Draw @n@ examples with each input sampled uniformly from a range, and
 -- targets computed by a known function.
@@ -103,7 +211,7 @@ sampleDataset
   -> (Dataset, Seed)
 sampleDataset vars (lo, hi) n target s0 =
   let (points, s1) = go (max 0 n) s0 []
-  in (Dataset { datasetVariables = vars, datasetPoints = points }, s1)
+  in (fromPoints vars points, s1)
   where
     go :: Int -> Seed -> [DataPoint] -> ([DataPoint], Seed)
     go 0 st acc = (reverse acc, st)
@@ -139,8 +247,8 @@ splitDataset fraction s0 ds =
       wanted = round (clampFraction fraction * fromIntegral total) :: Int
       holdoutSize = max 0 (min total wanted)
       (holdout, training) = splitAt holdoutSize shuffled
-  in ( ds { datasetPoints = training }
-     , ds { datasetPoints = holdout }
+  in ( withPoints ds training
+     , withPoints ds holdout
      , s1
      )
 
@@ -177,7 +285,7 @@ kFoldSplits requestedK s0 ds
       let tagged = zip [0 :: Int ..] shuffledPoints
           validation = [p | (j, p) <- tagged, j `mod` k == i]
           training = [p | (j, p) <- tagged, j `mod` k /= i]
-      in (ds { datasetPoints = training }, ds { datasetPoints = validation })
+      in (withPoints ds training, withPoints ds validation)
 
 -- | Draw @n@ examples with replacement, where @n@ is the dataset's own
 -- size. The bootstrap resample used by "TypedGP.Uncertainty".
@@ -190,7 +298,7 @@ resampleDataset :: Seed -> Dataset -> (Dataset, Seed)
 resampleDataset s0 ds =
   let points = datasetPoints ds
       (drawn, s1) = go (length points) points s0 []
-  in (ds { datasetPoints = drawn }, s1)
+  in (withPoints ds drawn, s1)
   where
     go :: Int -> [DataPoint] -> Seed -> [DataPoint] -> ([DataPoint], Seed)
     go 0 _ st acc = (acc, st)

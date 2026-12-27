@@ -26,7 +26,7 @@ module TypedGP.Ops.Mutation
 
 import Data.Maybe (fromMaybe)
 
-import TypedGP.Config (Config (..))
+import TypedGP.Config (Config (..), operatorFactor)
 import TypedGP.Expr
   ( BinaryOp (..)
   , Expr (..)
@@ -177,4 +177,4 @@ mutateNode cfg node s0 = case node of
 
   weighted :: (op -> Double) -> (op -> String) -> [op] -> [(Double, op)]
   weighted weightOf nameOf ops =
-    [(weightOf op, op) | op <- ops, nameOf op /= opName node]
+    [(weightOf op * operatorFactor cfg (nameOf op), op) | op <- ops, nameOf op /= opName node]

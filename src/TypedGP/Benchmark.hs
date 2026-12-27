@@ -44,6 +44,8 @@ module TypedGP.Benchmark
 
     -- * Data generation
   , generateNoisy
+  , generateUnder
+  , conditions
   , generateClean
 
     -- * Scoring
@@ -56,10 +58,11 @@ module TypedGP.Benchmark
   , median
   ) where
 
-import Data.List (nub, sortOn)
+import Data.List (sort, nub, sortOn)
 import Data.Word (Word64)
 
 import TypedGP.Data.Dataset (Dataset, DataPoint (..), datasetPoints, mkDataset)
+import TypedGP.Equivalence (Comparison (..), Equivalence (..))
 import TypedGP.Eval (Env, sanitize)
 import TypedGP.Expr (Expr, VarName)
 import TypedGP.Random (Seed, chance, nextGaussian, nextRange)
@@ -109,10 +112,28 @@ data Variant
   | Irrelevant
   | HeteroscedasticNoise
   | WithOutliers
+  | NoiseLevel !Int
+    -- ^ Normal noise of so many percent of the target's spread.
+  | SmallSample
+    -- ^ Fifteen rows.
+  | NarrowRange
+    -- ^ Inputs from the middle fifth of the domain, tested on all of it.
+  | LogSampled
+    -- ^ Most rows near the low end, where the domain is positive.
+  | Correlated
+    -- ^ Every input follows the first, with a correlation of about 0.95.
+  | NoisyInputs
+    -- ^ Inputs recorded with an error of 2% of the domain.
+  | Censored
+    -- ^ The rows with the highest three tenths of the targets are missing.
   deriving (Eq, Show)
 
 variants :: [Variant]
 variants = [Clean, Noisy, Irrelevant, HeteroscedasticNoise, WithOutliers]
+
+-- | Harder circumstances, run only by name.
+conditions :: [Variant]
+conditions = map NoiseLevel [1, 10, 20] ++ [SmallSample, NarrowRange, LogSampled, Correlated, NoisyInputs, Censored]
 
 variantName :: Variant -> String
 variantName v = case v of
@@ -121,6 +142,13 @@ variantName v = case v of
   Irrelevant           -> "irrelevant"
   HeteroscedasticNoise -> "hetero"
   WithOutliers         -> "outliers"
+  NoiseLevel p         -> "noise" ++ show p
+  SmallSample          -> "small"
+  NarrowRange          -> "narrow"
+  LogSampled           -> "log"
+  Correlated           -> "correlated"
+  NoisyInputs          -> "inputs"
+  Censored             -> "censored"
 
 -- | Look up a variable, defaulting to zero. Every truth function below
 -- uses this rather than a partial lookup.
@@ -256,11 +284,14 @@ applyVariant variant problem = case variant of
   Noisy -> problem { probNoise = Gaussian 0.05 }
   HeteroscedasticNoise -> problem { probNoise = Heteroscedastic 0.10 }
   WithOutliers -> problem { probNoise = Outliers 0.05 6.0 }
+  NoiseLevel p -> problem { probNoise = Gaussian (fromIntegral p / 100) }
   Irrelevant -> problem
     { probVariables = probVariables problem ++ distractors
     -- probRelevant is left alone: that is what makes the extra columns
     -- detectable as false discoveries.
     }
+  -- The rest change how rows are drawn: see 'generateUnder'.
+  _ -> problem
   where
     distractors :: [VarName]
     distractors = ["noise1", "noise2"]
@@ -277,6 +308,42 @@ generateNoisy problem count seed0 =
       spread = spreadOf (map snd rows)
       (noisy, seed2) = applyNoise (probNoise problem) spread rows seed1
   in (mkDataset (probVariables problem) noisy, seed2)
+
+-- | Training rows for a variant. The same as 'generateNoisy' unless the variant
+-- is about which rows are seen.
+generateUnder :: Variant -> Problem -> Int -> Seed -> (Either String Dataset, Seed)
+generateUnder variant problem count seed0 = case variant of
+  SmallSample -> generateNoisy problem 15 seed0
+  NarrowRange -> generateNoisy problem { probDomain = (middle - width / 10, middle + width / 10) } count seed0
+  LogSampled | low > 0 -> redrawn (map (\v -> low * (high / low) ** ((v - low) / width)))
+  Correlated -> redrawn (\vs -> case vs of
+    (v : rest) -> v : [ v + 0.3 * (u - v) | u <- rest ]
+    [] -> [])
+  NoisyInputs ->
+    let (rows, s1) = drawRows problem (probDomain problem) count seed0
+        blur [] s = ([], s)
+        blur ((vs, y) : more) s =
+          let (vs', s') = shake vs s
+              (more', s'') = blur more s'
+          in ((vs', y) : more', s'')
+        shake [] s = ([], s)
+        shake (v : vs) s = let { (e, s') = nextGaussian s; (vs', s'') = shake vs s' } in (v + 0.02 * width * e : vs', s'')
+        (blurred, s2) = blur rows s1
+    in (mkDataset (probVariables problem) blurred, s2)
+  Censored ->
+    let (rows, s1) = drawRows problem (probDomain problem) (count * 10 `div` 7) seed0
+        limit = drop count (sort (map snd rows))
+        kept = case limit of { (t : _) -> filter ((< t) . snd) rows; [] -> rows }
+    in (mkDataset (probVariables problem) (if length kept < 5 then rows else kept), s1)
+  _ -> generateNoisy problem count seed0
+  where
+    (low, high) = probDomain problem
+    middle = (low + high) / 2
+    width = high - low
+    redrawn move =
+      let (rows, s1) = drawRows problem (probDomain problem) count seed0
+          again (vs, _) = let vs' = move vs in (vs', sanitize (probTruth problem (zip (probVariables problem) vs')))
+      in (mkDataset (probVariables problem) (map again rows), s1)
 
 -- | Generate a noiseless sample over a chosen range: the in-domain test
 -- set and the extrapolation set both come from here.
@@ -448,6 +515,14 @@ data ProblemResult = ProblemResult
     -- ^ Did the formula reference a variable the truth does not use?
   , prFormula :: !String
   , prExpr :: !Expr
+  , prComparison :: !(Maybe Comparison)
+    -- ^ How the formula relates to the truth as a formula. 'Nothing' if the
+    -- truth cannot be written in this language.
+  , prSimplestIsLaw :: !Bool
+    -- ^ Is the simplest form the data allow equal to the truth?
+  , prUndefined :: !Double
+    -- ^ Share of the rows given to the run, held-out ones included, on which
+    -- the formula is undefined in ordinary arithmetic.
   } deriving (Eq, Show)
 
 -- | Aggregate over seeds.
@@ -457,6 +532,14 @@ data ProblemSummary = ProblemSummary
   , psRuns :: !Int
   , psRecoveryRate :: !Double
   , psExactRate :: !Double
+  , psLawRate :: !Double
+    -- ^ Equal to the truth, inside the range of the data and outside it.
+  , psStructureRate :: !Double
+    -- ^ The above, or equal once the constants are reset.
+  , psSimplestRate :: !Double
+    -- ^ The simplest form the data allow equals the truth.
+  , psUndefinedRate :: !Double
+    -- ^ Undefined on at least one row of its data.
   , psMedianTestNRmse :: !Double
   , psMedianExtrapNRmse :: !Double
   , psMedianComplexity :: !Double
@@ -472,6 +555,10 @@ summarise problem variant results = ProblemSummary
   , psRuns = total
   , psRecoveryRate = rateOf prRecovered
   , psExactRate = rateOf prExact
+  , psLawRate = rateOf (atLeast SameValues)
+  , psStructureRate = rateOf (atLeast SameStructure)
+  , psSimplestRate = rateOf prSimplestIsLaw
+  , psUndefinedRate = rateOf ((> 0) . prUndefined)
   , psMedianTestNRmse = median (map prTestNRmse results)
   , psMedianExtrapNRmse = median (map prExtrapNRmse results)
   , psMedianComplexity = median (map (fromIntegral . prComplexity) results)
@@ -482,6 +569,9 @@ summarise problem variant results = ProblemSummary
   where
     total :: Int
     total = length results
+
+    atLeast :: Equivalence -> ProblemResult -> Bool
+    atLeast level = maybe False ((<= level) . cmpLevel) . prComparison
 
     rateOf :: (ProblemResult -> Bool) -> Double
     rateOf predicate

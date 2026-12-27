@@ -38,6 +38,7 @@ module TypedGP.Ops.Selection
   , errorAgeObjectives
   , dominates
   , paretoRanks
+  , paretoRanksPairwise
   , crowdingDistancesFor
   , nsga2Keys
   , paretoFrontIndices
@@ -518,6 +519,37 @@ boundaryDistance = 1.0e18
 -- | Non-dominated sort: the front index of every individual, @0@ being the
 -- Pareto front itself.
 --
+-- With two objectives, which is every scheme in use, this sorts once and
+-- sweeps instead of comparing every pair. The ranks are identical (tested
+-- against 'paretoRanksPairwise'), and the difference matters: the front is
+-- reported after every run, and at a population of 4000 the pairwise version
+-- took 95% of the whole run.
+paretoRanks :: [Objectives] -> [Int]
+paretoRanks objs = case traverse pair objs of
+  Just pairs -> sweepRanks pairs
+  Nothing    -> paretoRanksPairwise objs
+  where
+    pair (Objectives [a, b]) | not (isNaN a || isNaN b) = Just (a, b)
+    pair _ = Nothing
+
+-- | In increasing (first, second) order, everything that dominates a point
+-- comes before it. So a point belongs to the first front whose smallest second
+-- objective so far is still above its own. Those minima increase from front to
+-- front, which is why the first gap is the right one. Points equal on both
+-- objectives do not dominate each other and share a front.
+sweepRanks :: [(Double, Double)] -> [Int]
+sweepRanks pairs = map snd (sortOn fst (go Nothing [] (sortOn snd (zip [0 :: Int ..] pairs))))
+  where
+    go _ _ [] = []
+    go previous minima ((i, p) : rest) = case previous of
+      Just (q, rank) | q == p -> (i, rank) : go previous minima rest
+      _ ->
+        let (above, below) = span (<= snd p) minima
+            rank = length above
+        in rank `seq` ((i, rank) : go (Just (p, rank)) (above ++ snd p : drop 1 below) rest)
+
+-- | The same ranks for any number of objectives.
+--
 -- This is NSGA-II's /fast/ non-dominated sort, not the naive repeated
 -- scan. The naive version re-tests every surviving pair on every peel,
 -- which is cubic once the population splits into many fronts; this does
@@ -525,8 +557,8 @@ boundaryDistance = 1.0e18
 -- counts, so the whole thing is quadratic in the population and linear in
 -- the number of dominance relations. At a population of 600 that is the
 -- difference between a fraction of a generation's budget and dominating it.
-paretoRanks :: [Objectives] -> [Int]
-paretoRanks objs
+paretoRanksPairwise :: [Objectives] -> [Int]
+paretoRanksPairwise objs
   | null objs = []
   | otherwise = map snd (sortOn fst (peel 0 initialCounts))
   where

@@ -13,7 +13,7 @@
 -- them should be deleted.
 module LocalSearchSpec (tests) where
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Data.Dataset (Dataset, sampleDataset)
 import TypedGP.Expr (Expr (..))
 import TypedGP.Fitness (errorOf)
@@ -71,7 +71,7 @@ bowl values = case values of
 -- Expression-level fixtures ----------------------------------------------------
 
 baseConfig :: Config
-baseConfig = defaultConfig { cfgVariables = ["x"] }
+baseConfig = classicConfig { cfgVariables = ["x"] }
 
 -- | @y = 4 x^1.7@ — the coupled case. Raising the exponent rescales the
 -- output, so the coefficient must move with it.

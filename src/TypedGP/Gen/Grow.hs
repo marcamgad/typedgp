@@ -14,7 +14,7 @@ module TypedGP.Gen.Grow
   , rampedHalfAndHalf
   ) where
 
-import TypedGP.Config (Config (..))
+import TypedGP.Config (Config (..), operatorFactor)
 import TypedGP.Expr
   ( BinaryOp (..)
   , Expr (..)
@@ -208,6 +208,10 @@ genFunction cfg table scope method budget s0
            else ordinary s1
   | otherwise = ordinary s0
   where
+    choices | null (cfgOperatorWeights cfg) = opChoices
+            | otherwise = [ (w * operatorFactor cfg (named op), op) | (w, op) <- opChoices ]
+    named op = case op of { ChoiceBinary b -> binaryOpName b; ChoiceUnary u -> unaryOpName u }
+
     -- Nesting is bounded by scope depth rather than by tree depth: a
     -- binder inside a binder multiplies iteration counts, so the limit
     -- that matters is how many are stacked, not how deep the tree is.
@@ -220,7 +224,7 @@ genFunction cfg table scope method budget s0
         && budget >= 2
 
     ordinary :: Seed -> (Expr, Seed)
-    ordinary st = case pickWeighted opChoices st of
+    ordinary st = case pickWeighted choices st of
       -- Unreachable: opChoices is built from two non-empty literal lists.
       Nothing -> genTerminalIn cfg scope st
       Just (ChoiceUnary op, s1)

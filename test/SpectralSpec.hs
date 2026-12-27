@@ -13,12 +13,12 @@
 -- and reports a useless number.
 module SpectralSpec (tests) where
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Data.Dataset (Dataset, mkDataset)
 import TypedGP.Spectral (detrend, dominantFrequencies, frequencyTable, frequenciesFor)
 
 cfg :: Config
-cfg = defaultConfig { cfgVariables = ["x"] }
+cfg = classicConfig { cfgVariables = ["x"] }
 
 -- | Evenly spaced inputs over a few periods, which is the friendliest case
 -- for detection; the irregular case is covered separately below.
@@ -113,7 +113,7 @@ mixedTarget =
       in 2.0 * x * x + exp (negate x) + sin (yAt k)
 
 mixedCfg :: Config
-mixedCfg = defaultConfig { cfgVariables = ["x", "y"] }
+mixedCfg = classicConfig { cfgVariables = ["x", "y"] }
 
 tests :: [(String, Bool)]
 tests =

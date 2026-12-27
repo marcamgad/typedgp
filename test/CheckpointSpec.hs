@@ -21,6 +21,15 @@ import TypedGP.Checkpoint
   , parseExprS
   , renderCheckpoint
   , renderExprS
+  , resumeArguments
+  )
+import TypedGP.Config (Config (..), SelectionStrategy (..), classicConfig, defaultConfig, version2Engine)
+import TypedGP.Data.Dataset (Dataset, datasetFingerprint, sampleDataset, splitDataset)
+import TypedGP.Evolution
+  ( EvolutionResult (..)
+  , GenStats (..)
+  , StartPoint (..)
+  , evolveOn
   )
 import TypedGP.Expr
   ( BinaryOp (..)
@@ -29,6 +38,15 @@ import TypedGP.Expr
   , binaryOps
   , unaryOps
   )
+import TypedGP.Fitness (Fitness (..))
+import TypedGP.Population
+  ( Individual (..)
+  , initPopulation
+  , nextGeneration
+  , populationFromAged
+  , populationIndividuals
+  )
+import TypedGP.Spectral (frequencyTable)
 import TypedGP.Random (mkSeed, rawSeed, seedWord)
 
 -- | One expression per registered operator, built through the registry so
@@ -58,6 +76,8 @@ headerFieldsOf rendered =
       "(" -> True
       "$" -> True
       "#" -> True
+      -- From version 3 a population row starts with its lineage age.
+      [c] -> c >= '0' && c <= '9'
       _   -> False
 
 sampleCheckpoint :: Checkpoint
@@ -71,7 +91,71 @@ sampleCheckpoint = Checkpoint
       , Zeta (Sqrt (Abs (Var "y")))
       , Var "y"
       ]
+  , ckAges = [4, 0, 17, 2]
+  , ckFingerprint = Just 18446744073709551615
+  , ckArguments = ["--data", "my file.csv", "--vars", "x,\"y\"", "a\nb"]
+  , ckBest = Just (Add (Var "x") (Var "x"))
   }
+
+baseRun :: Config
+baseRun = classicConfig
+  { cfgPopulationSize = 40, cfgGenerations = 9, cfgTargetFitness = 0
+  , cfgRefineEvery = 3 }
+
+-- | The same run with everything version 2 adds.
+v2Run :: Config
+v2Run = (version2Engine defaultConfig)
+  { cfgPopulationSize = 40, cfgGenerations = 9, cfgTargetFitness = 0
+  , cfgRefineEvery = 3 }
+
+resumeData :: Dataset
+resumeData = fst (sampleDataset ["x", "y"] (-3, 3) 40 target (mkSeed 5))
+  where
+    target env = let v n = maybe 0 id (lookup n env) in 2 * v "x" + sin (v "y")
+
+-- | Run to the end; separately run to generation 4, serialise, parse, and
+-- continue. Compare everything the user would see.
+resumesExactly :: Config -> Bool
+resumesExactly cfg = case (outcome (StartFresh searchSeed), restored) of
+  (Right whole, Right start) -> case outcome start of
+    Right continued ->
+      erBestSimplified continued == erBestSimplified whole
+        && erHoldoutError continued == erHoldoutError whole
+        && map summary (erHistory continued) == map summary (drop 4 (erHistory whole))
+        && erFinalSeed continued == erFinalSeed whole
+    Left _ -> False
+  _ -> False
+  where
+    (training, holdout, searchSeed) = case cfgHoldout cfg of
+      Nothing -> (resumeData, Nothing, mkSeed 11)
+      Just f  -> let (t, h, s) = splitDataset f (mkSeed 11) resumeData in (t, Just h, s)
+
+    outcome = evolveOn cfg training holdout
+    summary st = (gsGeneration st, gsMeanFitness st, gsBestSimplified st, gsSeed st)
+
+    -- Generations 0..4, stepped by hand so the population is available.
+    table = frequencyTable cfg training
+    steps = iterate advance (0 :: Int, initPopulation cfg table training searchSeed)
+    advance (g, (pop, s)) = (g + 1, nextGeneration cfg table training g pop s)
+    champion = foldr1 (\a b -> if total a <= total b then a else b)
+      [ i | (_, (pop, _)) <- take 5 steps, i <- populationIndividuals pop ]
+    total = fitTotal . indFitness
+
+    restored = do
+      let (g, (pop, s)) = steps !! 4
+          members = populationIndividuals pop
+      ck <- parseCheckpoint (renderCheckpoint Checkpoint
+        { ckGeneration = g, ckSeed = s, ckVariables = ["x", "y"]
+        , ckFingerprint = Just (datasetFingerprint resumeData)
+        , ckArguments = [], ckBest = Just (indExpr champion)
+        , ckExpressions = map indExpr members, ckAges = map indAge members })
+      best <- maybe (Left "no best") Right (ckBest ck)
+      Right (StartResumed (ckGeneration ck)
+        (populationFromAged cfg training (zip (ckExpressions ck) (ckAges ck)))
+        (ckSeed ck)
+        (case populationIndividuals (populationFromAged cfg training [(best, 0)]) of
+           (i : _) -> Just i
+           []      -> Nothing))
 
 tests :: [(String, Bool)]
 tests =
@@ -149,29 +233,60 @@ tests =
         == Right sampleCheckpoint)
 
   -- The format's scope ------------------------------------------------------
-    -- Pinning what a checkpoint does *not* contain, so the blind spot has a
-    -- test rather than being tribal knowledge.
-    --
-    -- The format is generation, seed, variables, expressions. It carries no
-    -- Config: not the selection strategy, not the error metric, not any
-    -- hyperparameter. A resumed run takes all of that from the command
-    -- line. That is why adding a SelectionStrategy or ErrorMetric
-    -- constructor needs no Checkpoint change.
-    --
-    -- If a future change starts serializing config, these assertions fail
-    -- and whoever made that change has to come here and extend the
-    -- round-trip coverage to the new fields -- which is the whole point.
-  , ("a checkpoint carries exactly four header fields",
-      length (headerFieldsOf (renderCheckpoint sampleCheckpoint)) == 4)
+    -- Until format version 3 these assertions pinned the opposite: that no
+    -- setting was stored. That was the documented blind spot behind three
+    -- silent resume defects, so version 3 closes it, and what is pinned now
+    -- is that everything defining the experiment survives.
   , ("the header fields are the documented ones",
-      headerFieldsOf (renderCheckpoint sampleCheckpoint)
-        == ["typedgp-checkpoint", "generation", "seed", "variables"])
-  , ("no selection strategy is serialized",
-      not (any (`isInfixOf` renderCheckpoint sampleCheckpoint)
-             ["tournament", "roulette", "pareto", "lexicase", "selection"]))
-  , ("no error metric is serialized",
-      not (any (`isInfixOf` renderCheckpoint sampleCheckpoint)
-             ["rmse", "mse", "mae", "huber", "metric"]))
+      headerFieldsOf (renderCheckpoint sampleCheckpoint { ckArguments = [] })
+        == [ "typedgp-checkpoint", "generation", "seed", "variables", "data"
+           , "arguments", "best" ])
+  , ("stored arguments survive spaces, quotes and newlines",
+      fmap ckArguments (parseCheckpoint (renderCheckpoint sampleCheckpoint))
+        == Right (ckArguments sampleCheckpoint))
+  , ("lineage ages survive",
+      fmap ckAges (parseCheckpoint (renderCheckpoint sampleCheckpoint))
+        == Right [4, 0, 17, 2])
+  , ("a version 2 file still loads, with nothing invented",
+      case parseCheckpoint (unlines
+             [ "typedgp-checkpoint 2", "generation 3", "seed 12345"
+             , "variables x", "individuals 2", "$x", "(+ $x #1.0)" ]) of
+        Right ck -> null (ckArguments ck) && ckFingerprint ck == Nothing
+                      && ckBest ck == Nothing && ckAges ck == [0, 0]
+        Left _   -> False)
+  , ("resuming alone repeats the stored command line",
+      resumeArguments ["--pop", "50", "--seed", "3"] ["--resume", "f"]
+        == ["--pop", "50", "--seed", "3"])
+  , ("display flags are not part of the experiment",
+      resumeArguments ["--quiet", "--pop", "50", "--format", "json"] ["--resume", "f"]
+        == ["--pop", "50"])
+  , ("a flag typed on resume comes after the stored ones, so it wins",
+      resumeArguments ["--gens", "5"] ["--resume", "f", "--gens", "9"]
+        == ["--gens", "5", "--gens", "9"])
+
+  -- Interrupted versus uninterrupted ----------------------------------------
+    -- The property that matters: stopping at generation 4 and resuming must
+    -- end exactly where an unbroken run ends, through a real render/parse.
+    -- Each configuration covers a defect that used to break it.
+  , ("resume equals an unbroken run: default settings",
+      resumesExactly baseRun)
+  , ("resume equals an unbroken run: with a holdout split",
+      resumesExactly baseRun { cfgHoldout = Just 0.25 })
+  , ("resume equals an unbroken run: age-fitness selection",
+      resumesExactly baseRun { cfgSelection = AgeFitness, cfgAgeInjection = 3 })
+  , ("resume equals an unbroken run: elitism 0",
+      resumesExactly baseRun { cfgElitism = 0 })
+  , ("resume equals an unbroken run: lexicase with a holdout",
+      resumesExactly baseRun { cfgSelection = Lexicase, cfgHoldout = Just 0.25 })
+
+  , ("resume equals an unbroken run: the version 2 engine",
+      resumesExactly v2Run)
+  -- Solving first would end this exact problem before there is anything to
+  -- resume.
+  , ("resume equals an unbroken run: the version 3 engine",
+      resumesExactly v2Run { cfgLinks = True, cfgCleanResult = True })
+  , ("resume equals an unbroken run: the version 2 engine, Pareto and holdout",
+      resumesExactly v2Run { cfgSelection = Pareto, cfgHoldout = Just 0.25 })
 
   -- Checkpoint rejection ----------------------------------------------------
   , ("a foreign file is rejected",

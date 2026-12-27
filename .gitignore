@@ -24,3 +24,7 @@ cabal.project.local~
 .stack-work/
 *.swp
 .DS_Store
+
+# Lean: Mathlib and the files TypedGP writes when it runs Lean
+lean/.lake/
+lean/work/

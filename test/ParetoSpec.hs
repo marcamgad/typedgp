@@ -44,6 +44,7 @@ import TypedGP.Ops.Selection
   , nsga2Keys
   , paretoFrontIndices
   , paretoRanks
+  , paretoRanksPairwise
   )
 import TypedGP.Random (Seed, mkSeed, nextRange)
 
@@ -110,6 +111,18 @@ randomPairs = go (mkSeed 7) (60 :: Int)
 -- oversight.
 asObjectives :: [(Double, Double)] -> [Objectives]
 asObjectives pairs = [Objectives [e, s] | (e, s) <- pairs]
+
+-- | @count@ points on a square grid with @steps + 1@ values a side.
+grid :: Int -> Int -> Int -> [Objectives]
+grid seed count steps = go (mkSeed (fromIntegral seed)) count
+  where
+    go :: Seed -> Int -> [Objectives]
+    go _ 0 = []
+    go s n =
+      let (a, s1) = nextRange 0.0 (fromIntegral steps) s
+          (b, s2) = nextRange 0.0 (fromIntegral steps) s1
+          whole v = fromIntegral (round v :: Int)
+      in Objectives [whole a, whole b] : go s2 (n - 1)
 
 allPairsAgree :: Bool
 allPairsAgree =
@@ -220,6 +233,14 @@ tests =
              | (o, r) <- zip objs ranks, r > 0
              ])
   , ("an empty population has no ranks", null (paretoRanks []))
+    -- Grids from 1 to 13 steps wide: from nearly all ties to nearly none.
+  , ("the two-objective sweep gives the same ranks as comparing every pair",
+      and [ paretoRanks objs == paretoRanksPairwise objs
+          | seed <- [1 .. 200]
+          , let objs = grid seed (seed `mod` 41) (1 + seed `mod` 13)
+          ])
+  , ("three objectives still go through the pairwise sort",
+      paretoRanks [Objectives [1, 1, 2], Objectives [1, 1, 1], Objectives [0, 9, 9]] == [1, 0, 0])
 
   -- Crowding distance ----------------------------------------------------------
   , ("crowding distances match the population size",

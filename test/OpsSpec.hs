@@ -10,7 +10,7 @@
 -- worked once" into evidence.
 module OpsSpec (tests) where
 
-import TypedGP.Config (Config (..), SelectionStrategy (..), defaultConfig)
+import TypedGP.Config (Config (..), SelectionStrategy (..), classicConfig)
 import TypedGP.Expr
   ( Expr (..)
   , countNodes
@@ -35,7 +35,7 @@ import TypedGP.Ops.Selection
 import TypedGP.Random (Seed, mkSeed)
 
 cfg :: Config
-cfg = defaultConfig
+cfg = classicConfig
 
 -- | A config with an effectively unlimited depth ceiling.
 --

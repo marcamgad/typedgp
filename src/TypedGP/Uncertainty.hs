@@ -89,7 +89,7 @@ data BootstrapResult = BootstrapResult
 -- when 'cfgBootstrapSamples' is zero — both are ordinary situations, not
 -- errors.
 bootstrapConstants :: Config -> Dataset -> Expr -> Seed -> BootstrapResult
-bootstrapConstants cfg ds expr s0
+bootstrapConstants searchCfg ds expr s0
   | samples <= 0 || null (constantsOf expr) || datasetSize ds < 2 =
       BootstrapResult
         { brExpr = fitted
@@ -104,6 +104,12 @@ bootstrapConstants cfg ds expr s0
       , brSeed = s1
       }
   where
+    -- The formula arrives with its slope and intercept written in, so the
+    -- fit must not supply them a second time: they would absorb exactly the
+    -- variation this function exists to measure.
+    cfg :: Config
+    cfg = searchCfg { cfgLinearScaling = False }
+
     samples :: Int
     samples = cfgBootstrapSamples cfg
 

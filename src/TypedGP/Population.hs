@@ -36,6 +36,7 @@ module TypedGP.Population
 
     -- * Generational step
   , nextGeneration
+  , distinctByScore
   , polishElite
   , simplifyIndividual
   , refineIndividual
@@ -43,20 +44,23 @@ module TypedGP.Population
 
 -- See the note in TypedGP.Fitness for why foldl' is conditional.
 #if !MIN_VERSION_base(4,20,0)
-import Data.List (foldl', sortOn)
+import Data.List (foldl', nub, sort, sortOn)
 #else
-import Data.List (sortOn)
+import Data.List (nub, sort, sortOn)
 #endif
-import GHC.Conc (par, pseq)
 
-import TypedGP.Config (Config (..), SelectionStrategy (..))
-import TypedGP.Data.Dataset (Dataset)
-import TypedGP.Expr (Expr, countNodes)
-import TypedGP.Fitness (Fitness (..), badFitness, caseErrors, evaluateFitness)
+import TypedGP.Config (Config (..), SelectionStrategy (..), Solver (..))
+import TypedGP.Data.Dataset (Dataset, datasetTargets)
+import TypedGP.Columns (predictions)
+import TypedGP.Expr (Expr (..), countNodes, depth, flatten, isTerminal, opName)
+import TypedGP.Fitness (Fitness (..), badFitness, evaluateFitness, scaledCaseErrors)
 import TypedGP.Gen.Grow (Method (..), genExprWith, rampedHalfAndHalfWith)
 import TypedGP.Spectral (FrequencyTable)
 import TypedGP.Ops.Crossover (crossover)
-import TypedGP.Ops.Mutation (mutate)
+import TypedGP.Grammar (repair)
+import TypedGP.LeastSquares (LinearFit (..), fitLinear)
+import TypedGP.Ops.Hoist (hoistMutation)
+import TypedGP.Ops.Mutation (mutate, pointMutation, subtreeMutation)
 import TypedGP.Ops.Selection
   ( Objectives (..)
   , errorSizeObjectives
@@ -64,14 +68,16 @@ import TypedGP.Ops.Selection
   , SelectionContext
   , Scored (..)
   , nsga2Keys
-  , paretoFrontIndices
+  , paretoRanks
   , selectionContext
   , lexicaseElites
   , select
   )
 import TypedGP.LocalSearch (optimiseConstants)
+import TypedGP.Parallel (parMapChunked)
 import TypedGP.Random (Seed, nextDouble)
 import TypedGP.Simplify (simplify)
+import TypedGP.Solve (solveConstants)
 
 -- | A program together with its score.
 --
@@ -91,11 +97,9 @@ data Individual = Individual
     -- selection; every other strategy ignores it, and it costs one Int
     -- per individual.
     --
-    -- Not serialised by "TypedGP.Checkpoint", deliberately: a checkpoint
-    -- stores no 'Config' and no strategy, so a resumed run cannot know it
-    -- was an age-fitness run. Storing an age that a resume may silently
-    -- ignore is worse than storing none, and resumed individuals get age
-    -- 0, which is documented and testable.
+    -- Saved by "TypedGP.Checkpoint" since format version 3. Before that a
+    -- resumed run restarted every lineage at age 0, which silently changed
+    -- an age-fitness search.
   } deriving (Eq, Show)
 
 -- | A scored generation. Never empty for a validated 'Config'.
@@ -151,7 +155,7 @@ evaluateExprs cfg ds exprs = evaluateAged cfg ds [(e, 0) | e <- exprs]
 -- function can derive, so it is threaded in rather than defaulted. Only
 -- 'AgeFitness' reads it; every other strategy ignores the field.
 evaluateAged :: Config -> Dataset -> [(Expr, Int)] -> [Individual]
-evaluateAged cfg ds = parMapChunked (cfgParallelChunk cfg) score
+evaluateAged cfg ds = parMapChunked (cfgParallelChunk cfg) score . map (\(e, age) -> (repair (cfgForbidden cfg) e, age))
   where
     score :: (Expr, Int) -> Individual
     score (expr, age) = Individual
@@ -221,13 +225,7 @@ rankingKeys cfg pop = case cfgSelection cfg of
 -- was selected for with it.
 paretoFront :: Population -> [Individual]
 paretoFront pop =
-  [ ind
-  | (i, ind) <- zip [0 :: Int ..] (populationIndividuals pop)
-  , i `elem` frontIndices
-  ]
-  where
-    frontIndices :: [Int]
-    frontIndices = paretoFrontIndices (populationObjectives pop)
+  [ind | (ind, 0) <- zip (populationIndividuals pop) (paretoRanks (populationObjectives pop))]
 
 -- | Project a population into the generic form 'TypedGP.Ops.Selection'
 -- consumes. Only the ranking key crosses the boundary — selection has no
@@ -243,7 +241,7 @@ scoredPopulation cfg ds pop =
       -- Lazy field, built here once per generation and shared across every
       -- selection event in it. Strategies other than Lexicase never force
       -- it, so they pay nothing; see the note on 'Scored'.
-      , scoredCaseErrors = caseErrors (cfgErrorMetric cfg) ds (indExpr ind)
+      , scoredCaseErrors = scaledCaseErrors cfg ds (indExpr ind)
       }
 
 -- | The fittest individual, or 'Nothing' for an empty population.
@@ -287,15 +285,23 @@ nextGeneration cfg table ds generation pop s0 =
       -- ordering for one).
       ranked = map snd (sortOn fst (zip keys (populationIndividuals pop)))
       pool = scoredPopulation cfg ds pop
+      -- More are kept on a refinement generation: solving a formula is only
+      -- worth it if the result survives to be bred from.
+      keep | cfgRefineConstants cfg && refinementDue cfg generation =
+               max (max 0 (cfgElitism cfg)) (min (cfgPopulationSize cfg - 1) (cfgRefineCount cfg))
+           | otherwise = max 0 (cfgElitism cfg)
       -- Computed once per generation and shared by every selection event
       -- in it; see the note on SelectionContext.
       context = selectionContext pool
       (eliteBase, sAfterElites) =
-        chooseElites cfg context pool ranked (max 0 (cfgElitism cfg)) s0
-      elites = map (polishElite cfg ds generation) eliteBase
+        chooseElites cfg context pool ranked keep s0
+      elites = parMapChunked 1 (polishElite cfg ds generation) eliteBase
       wanted = max 0 (cfgPopulationSize cfg - length elites)
-      (childExprs, s1) = breed cfg table context pool wanted sAfterElites
-      children = evaluateAged cfg ds childExprs
+      (children, s1)
+        | cfgAdaptive cfg = breedAdaptively cfg table ds context pool wanted sAfterElites
+        | otherwise =
+            let (childExprs, s) = breed cfg table ds context pool wanted sAfterElites
+            in (evaluateAged cfg ds childExprs, s)
       (injected, s2) = injectFresh cfg table ds s1
       -- Injection replaces the worst-ranked survivors rather than
       -- enlarging the population, so 'cfgPopulationSize' stays true and a
@@ -303,6 +309,30 @@ nextGeneration cfg table ds generation pop s0 =
       survivors = take (max 0 (cfgPopulationSize cfg - length injected))
                        (elites ++ children)
   in (Population (map agedByOne survivors ++ injected), s2)
+
+-- | Keep the first of any run of individuals with the same error and size,
+-- wherever they are in the list. Expects a list ranked best first, and stops
+-- as soon as the caller has enough.
+distinctByScore :: [Individual] -> [Individual]
+distinctByScore = go []
+  where
+    go _ [] = []
+    go seen (ind : rest)
+      | key `elem` seen = go seen rest
+      | otherwise       = ind : go (key : seen) rest
+      where key = (fitError (indFitness ind), fitPenalty (indFitness ind))
+
+-- | The best of every kind, then the best of the rest. A kind is a size band
+-- and the set of functions used: the cells of MAP-Elites (Mouret and Clune
+-- 2015), with the elites themselves as the archive.
+bestOfEachKind :: [Individual] -> [Individual]
+bestOfEachKind ranked = go [] [] (distinctByScore ranked)
+  where
+    go _ rest [] = reverse rest
+    go seen rest (ind : more)
+      | kind `elem` seen = go seen (ind : rest) more
+      | otherwise = ind : go (kind : seen) rest more
+      where kind = (countNodes (indExpr ind) `div` 6, sort (nub [ opName e | e <- flatten (indExpr ind), not (isTerminal e) ]))
 
 -- | One generation older.
 --
@@ -357,7 +387,9 @@ chooseElites
   -> ([Individual], Seed)
 chooseElites cfg context pool ranked wanted s0
   | wanted <= 0 = ([], s0)
-  | not (useLexicaseElites) = (take wanted ranked, s0)
+  | cfgDiverseElites cfg = (take wanted (bestOfEachKind ranked), s0)
+  | not (useLexicaseElites) =
+      (take wanted (if cfgDistinctElites cfg then distinctByScore ranked else ranked), s0)
   | otherwise =
       -- lexicaseElites now yields whole individuals, so the carried-over
       -- fitness and age are the ones already computed rather than being
@@ -394,7 +426,7 @@ polishElite cfg ds generation =
 refineIndividual :: Config -> Dataset -> Int -> Individual -> Individual
 refineIndividual cfg ds generation ind
   | not (cfgRefineConstants cfg) = ind
-  | generation `mod` max 1 (cfgRefineEvery cfg) /= 0 = ind
+  | not (refinementDue cfg generation) = ind
   | refined == indExpr ind = ind
   -- Age is carried over: refining constants edits an individual in
   -- place, it does not create a new lineage.
@@ -404,7 +436,12 @@ refineIndividual cfg ds generation ind
       }
   where
     refined :: Expr
-    refined = optimiseConstants cfg ds (indExpr ind)
+    refined = case cfgSolver cfg of
+      Simplex    -> optimiseConstants cfg ds (indExpr ind)
+      Regression -> solveConstants cfg { cfgGrowTerms = cfgGrowTerms cfg && cfgGrowDuring cfg } (cfgSolverSteps cfg) ds (indExpr ind)
+
+refinementDue :: Config -> Int -> Bool
+refinementDue cfg generation = generation `mod` max 1 (cfgRefineEvery cfg) == 0
 
 -- | Replace an individual with its algebraically simplified equivalent,
 -- rescoring it.
@@ -436,14 +473,14 @@ simplifyIndividual cfg ds ind
 -- Crossover yields two children at a time, so the last batch may be
 -- trimmed. Termination relies on 'makeOffspring' always returning at least
 -- one expression.
-breed :: Config -> FrequencyTable -> SelectionContext Individual -> [Scored Individual] -> Int -> Seed -> ([(Expr, Int)], Seed)
-breed cfg table context pool wanted s0 = go wanted s0 []
+breed :: Config -> FrequencyTable -> Dataset -> SelectionContext Individual -> [Scored Individual] -> Int -> Seed -> ([(Expr, Int)], Seed)
+breed cfg table ds context pool wanted s0 = go wanted s0 []
   where
     go :: Int -> Seed -> [(Expr, Int)] -> ([(Expr, Int)], Seed)
     go !remaining st acc
       | remaining <= 0 = (reverse acc, st)
       | otherwise =
-          let (offspring, st') = makeOffspring cfg table context pool st
+          let (offspring, st') = makeOffspring cfg table ds context pool st
               taken = take remaining offspring
           in go (remaining - length taken) st' (reverse taken ++ acc)
 
@@ -456,17 +493,29 @@ breed cfg table context pool wanted s0 = go wanted s0 []
 -- Always returns a non-empty list. When selection fails (only possible
 -- with an empty pool) it falls back to a freshly generated individual,
 -- which keeps 'breed' making progress instead of spinning.
-makeOffspring :: Config -> FrequencyTable -> SelectionContext Individual -> [Scored Individual] -> Seed -> ([(Expr, Int)], Seed)
-makeOffspring cfg table context pool s0 =
+makeOffspring :: Config -> FrequencyTable -> Dataset -> SelectionContext Individual -> [Scored Individual] -> Seed -> ([(Expr, Int)], Seed)
+makeOffspring cfg table ds context pool s0 =
   let (roll, s1) = nextDouble s0
       crossoverCut = cfgCrossoverRate cfg
       mutationCut = crossoverCut + cfgMutationRate cfg
   in if roll < crossoverCut
-       then doCrossover s1
+       then combine s1
        else if roll < mutationCut
          then doMutation s1
          else doReproduction s1
   where
+    -- The extra draw is made only when there is a choice, so that runs without
+    -- semantic crossover are what they always were.
+    combine st
+      | cfgSemanticShare cfg <= 0 = doCrossover st
+      | otherwise = let (r, st') = nextDouble st in
+          if r < cfgSemanticShare cfg then doSemantic st' else doCrossover st'
+    doSemantic st = case select cfg context pool st of
+      Nothing -> fresh st
+      Just (a, st1) -> case select cfg context pool st1 of
+        Nothing -> ([(indExpr a, indAge a)], st1)
+        Just (b, st2) -> ([ (e, max (indAge a) (indAge b)) | e <- wholeParents cfg ds (indExpr a) (indExpr b) ], st2)
+
     -- A fresh individual starts a new lineage, so age 0.
     fresh :: Seed -> ([(Expr, Int)], Seed)
     fresh st =
@@ -506,63 +555,95 @@ makeOffspring cfg table context pool s0 =
       Nothing            -> fresh st
       Just (parent, st1) -> ([(indExpr parent, indAge parent)], st1)
 
--- | Parallel map over chunks, using only @par@\/@pseq@ from "GHC.Conc"
--- (which ships with @base@, so this costs no dependency).
+-- | Two children of whole parents: their sum with the weights that fit best,
+-- and their product. A child that would be too deep is replaced by its parent.
 --
--- Chunking matters: sparking one item per individual would create
--- thousands of sparks whose individual work is a few microseconds, and
--- spark bookkeeping would dominate. 'cfgParallelChunk' is the knob.
---
--- The idiom is @spark the chunk, then demand the rest before consing@:
--- @par@ registers the chunk as available for another capability, and the
--- @pseq@ stops GHC from reordering the demand so that the main thread
--- races ahead into work it just sparked.
---
--- == The spark must be the value the result holds
---
--- __Fixed 2026-09-23; this did not parallelise at all before.__ The
--- earlier version sparked @forceSpine mapped@ — a fresh @()@-valued thunk —
--- and returned @mapped@. Since GHC 7 sparks are /weak/: a spark whose
--- target nothing else references is discarded at the next GC. Nothing
--- referenced that @()@, so almost every spark was collected before a
--- worker reached it, and the main thread then evaluated @mapped@ itself,
--- serially. Measured with @+RTS -s@: 1296 sparks, 182 converted,
--- __1114 GC'd__, and no speedup at all from 1 core to 8.
---
--- Now the sparked closure /is/ the list element the result conses, so it
--- stays reachable, and whichever thread evaluates it first — a worker or
--- the consumer — does the work exactly once.
---
--- Local bindings here are left unannotated on purpose: their types mention
--- the enclosing @a@ and @b@, which a local signature would shadow with
--- fresh variables.
-parMapChunked :: Int -> (a -> b) -> [a] -> [b]
-parMapChunked chunkSize f xs = concat (go (chunksOf (max 1 chunkSize) xs))
+-- The sum is the best point on the plane through both parents and the
+-- constants, so before the size penalty it fits at least as well as either:
+-- the idea of geometric semantic crossover (Moraglio et al. 2012) with the
+-- weights solved instead of drawn.
+wholeParents :: Config -> Dataset -> Expr -> Expr -> [Expr]
+wholeParents cfg ds a b = [within a weighted, within b (Mul a b)]
   where
-    go [] = []
-    go (chunk : rest) =
-      let mapped = forced (map f chunk)
-          mappedRest = go rest
-      in mapped `par` (mappedRest `pseq` (mapped : mappedRest))
+    within parent child | depth child > cfgMaxDepth cfg = parent
+                        | otherwise = child
+    fit = fitLinear [predictions ds a, predictions ds b] (datasetTargets ds)
+    weighted = case lfCoefficients fit of
+      [p, q] | all finite [p, q, lfIntercept fit], p /= 0, q /= 0 ->
+        let k = q / p in if finite k then Add a (Mul (Const k) b) else a
+      _ -> a
+    finite x = not (isNaN x || isInfinite x)
 
-    -- A list that reaches weak head normal form only once every element
-    -- has. Sparking this, rather than a separate @()@, is the fix.
-    forced ys = forceSpine ys `pseq` ys
-
--- | Force a list's spine and every element to weak head normal form.
+-- | Breeding in four batches. Each operator starts with its configured rate;
+-- after a batch the rates are multiplied by how often the operator's children
+-- beat the parent they came from (probability matching with a floor).
 --
--- WHNF per element is enough here because 'Individual' has strict fields;
--- see the note on that type. If a future element type is lazy in the work
--- you want done in parallel, this is the function that has to get deeper.
-forceSpine :: [a] -> ()
-forceSpine []       = ()
-forceSpine (x : xs) = x `pseq` forceSpine xs
+-- Nothing is remembered between generations. That costs some learning, and
+-- keeps a generation a function of the population and the seed, so a resumed
+-- run is still the same run.
+breedAdaptively :: Config -> FrequencyTable -> Dataset -> SelectionContext Individual -> [Scored Individual] -> Int -> Seed -> ([Individual], Seed)
+breedAdaptively cfg table ds context pool wanted = go (4 :: Int) wanted [ (0, 0) | _ <- operators ]
+  where
+    m = cfgMutationRate cfg
+    x = cfgCrossoverRate cfg
+    point = cfgPointMutationShare cfg
+    hoist = cfgHoistMutationShare cfg
+    operators =
+      [ (x * (1 - cfgSemanticShare cfg), crossing)
+      , (x * cfgSemanticShare cfg, \a b st -> (wholeParents cfg ds a b, st))
+      , (m * point, single (pointMutation cfg))
+      , (m * hoist, single hoistMutation)
+      , (m * max 0 (1 - point - hoist), single (subtreeMutation cfg)) ]
+    crossing a b st = let ((c, d), st') = crossover cfg a b st in ([c, d], st')
+    single f a _ st = let (c, st') = f a st in ([c], st')
 
--- | Split into chunks of at most @n@. A non-positive @n@ yields a single
--- chunk rather than looping forever.
-chunksOf :: Int -> [a] -> [[a]]
-chunksOf n xs
-  | n <= 0    = [xs]
-  | otherwise = case splitAt n xs of
-      ([], _)       -> []
-      (chunk, rest) -> chunk : chunksOf n rest
+    go batches remaining tallies st
+      | remaining <= 0 = ([], st)
+      | batches <= 1 = let (kids, st1) = batch remaining tallies st in (map fst3 kids, st1)
+      | otherwise =
+          let size = max 1 (remaining `div` batches)
+              (kids, st1) = batch size tallies st
+              tallies' = [ foldl' (count i) t kids | (i, t) <- zip [0 ..] tallies ]
+              (more, st2) = go (batches - 1) (remaining - size) tallies' st1
+          in (map fst3 kids ++ more, st2)
+    fst3 (k, _, _) = k
+    count :: Int -> (Double, Double) -> (Individual, Int, Double) -> (Double, Double)
+    count i (wins, tries) (kid, operator, before)
+      | i /= operator = (wins, tries)
+      | fitTotal (indFitness kid) < before - 1.0e-12 = (wins + 1, tries + 1)
+      | otherwise = (wins, tries + 1)
+
+    -- What is left after crossover and mutation is reproduction, as usual.
+    rates tallies =
+      let raw = [ rate * (wins + 1) / (tries + 10) | ((rate, _), (wins, tries)) <- zip operators tallies ]
+          budget = min 1 (x + m)
+          share r = budget * (if sum raw > 0 then r / sum raw else 0)
+          floored = [ if rate > 0 then max (0.2 * rate) (share r) else 0 | ((rate, _), r) <- zip operators raw ]
+      in [ r * budget / max 1.0e-12 (sum floored) | r <- floored ]
+
+    batch :: Int -> [(Double, Double)] -> Seed -> ([(Individual, Int, Double)], Seed)
+    batch size tallies st0 =
+      let (made, st') = produce size (rates tallies) st0
+          kids = evaluateAged cfg ds [ (e, age) | (e, age, _, _) <- made ]
+      in ([ (k, operator, before) | (k, (_, _, operator, before)) <- zip kids made ], st')
+    produce n ps st
+      | n <= 0 = ([], st)
+      | otherwise = case select cfg context pool st of
+          Nothing -> let (e, st1) = genExprWith cfg table Grow (cfgMaxInitialDepth cfg) st
+                         (more, st2) = produce (n - 1) ps st1 in ((e, 0, -1, 0) : more, st2)
+          Just (a, st1) ->
+            let (roll, st2) = nextDouble st1
+                before = fitTotal (indFitness a)
+                (kids, st4) = case chosen roll (zip [0 ..] (zip ps (map snd operators))) of
+                  Nothing -> ([(indExpr a, indAge a, -1, before)], st2)
+                  Just (i, f) -> case select cfg context pool st2 of
+                    Nothing -> ([(indExpr a, indAge a, -1, before)], st2)
+                    Just (b, st3) ->
+                      let (es, st') = f (indExpr a) (indExpr b) st3
+                      in ([ (e, max (indAge a) (if i < 2 then indAge b else 0), i, before) | e <- es ], st')
+                taken = take n kids
+                (more, st5) = produce (n - length taken) ps st4
+            in (taken ++ more, st5)
+    chosen _ [] = Nothing
+    chosen roll ((i, (p, f)) : rest) | roll < p = Just (i, f)
+                                     | otherwise = chosen (roll - p) rest

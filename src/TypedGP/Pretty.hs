@@ -156,9 +156,14 @@ showConstant c
   | magnitude >= 1.0e6      = showEFloat (Just 3) c ""
   | magnitude > 0
   , magnitude < 1.0e-4      = showEFloat (Just 3) c ""
-  | otherwise               = normaliseZero (trimTrailingZeros (showFFloat (Just 4) c ""))
+  | otherwise               = normaliseZero (trimTrailingZeros (showFFloat (Just places) c ""))
   where
     magnitude = abs c
+    -- Four decimals, and never fewer than four significant digits: 0.000125
+    -- must not become 0.0001.
+    places
+      | magnitude > 0, magnitude < 1 = max 4 (3 - floor (logBase 10 magnitude)) :: Int
+      | otherwise = 4
 
 -- | Drop the noise from a fixed-point rendering: @"2.0000"@ becomes
 -- @"2"@, @"0.5000"@ becomes @"0.5"@.

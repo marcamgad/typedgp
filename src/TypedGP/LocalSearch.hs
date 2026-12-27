@@ -50,7 +50,7 @@ import Data.List (sortOn)
 import TypedGP.Config (Config (..))
 import TypedGP.Data.Dataset (Dataset)
 import TypedGP.Expr (Expr (..))
-import TypedGP.Fitness (errorOf)
+import TypedGP.Fitness (scaledErrorOf)
 
 -- Constants ------------------------------------------------------------------
 
@@ -367,7 +367,7 @@ optimiseConstants cfg ds expr
     start = constantsOf expr
 
     objective :: [Double] -> Double
-    objective values = errorOf (cfgErrorMetric cfg) ds (withConstants values expr)
+    objective values = scaledErrorOf cfg ds (withConstants values expr)
 
     settings :: NelderMeadSettings
     settings = defaultNelderMead

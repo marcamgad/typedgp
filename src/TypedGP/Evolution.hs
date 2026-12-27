@@ -58,23 +58,35 @@ import Data.List (foldl', intercalate, sortOn)
 import Data.List (intercalate, sortOn)
 #endif
 
-import TypedGP.Config (Config (..), SelectionStrategy (..), validateConfig)
-import TypedGP.Data.Dataset (Dataset, datasetSize, splitDataset)
-import TypedGP.Expr (Expr, countNodes)
-import TypedGP.Fitness (Fitness (..), errorOf)
+import TypedGP.Columns (predictions)
+import TypedGP.Config (Config (..), ErrorMetric (..), SelectionStrategy (..), validateConfig)
+import TypedGP.Constants (ConstantReport, analyseConstants)
+import TypedGP.Data.Dataset
+  (Dataset, datasetSize, datasetTargetSpread, datasetTargets, splitDataset)
+import TypedGP.Expr (Expr (..), countNodes, flatten)
+import TypedGP.Guide (guidance)
+import TypedGP.Fitness (Fitness (..), descriptionLength, errorOf, evaluateFitness, invalidShare, undefinedShare)
+import TypedGP.LocalSearch (constantsOf)
 import TypedGP.Population
   ( Individual (..)
   , Population
   , bestIndividual
+  , distinctByScore
   , initPopulation
   , meanFitness
   , meanSize
   , nextGeneration
   , paretoFront
+  , populationIndividuals
   )
 import TypedGP.Random (Seed)
 import TypedGP.Spectral (FrequencyTable, frequencyTable)
 import TypedGP.Simplify (simplify)
+import qualified TypedGP.Vector as Vector
+import TypedGP.Grammar (legal)
+import TypedGP.Links (linked)
+import TypedGP.Pieces (piecewise)
+import TypedGP.Solve (display, present, roundConstants, solveConstants, stepwise)
 
 -- | Where a run begins.
 --
@@ -84,7 +96,10 @@ import TypedGP.Simplify (simplify)
 -- happened.
 data StartPoint
   = StartFresh !Seed
-  | StartResumed !Int !Population !Seed
+  | StartResumed !Int !Population !Seed !(Maybe Individual)
+    -- ^ Generation, population, PRNG state, and the best individual of any
+    -- earlier generation. The last is needed because with elitism 0 the
+    -- best formula of a run need not still be in the population.
 
 -- | A snapshot of one generation.
 data GenStats = GenStats
@@ -150,6 +165,10 @@ data EvolutionResult = EvolutionResult
     -- sample rather than the process that generated it.
   , erWarnings :: ![String]
     -- ^ Non-fatal problems detected before the run. See 'runWarnings'.
+  , erConstants :: Maybe ConstantReport
+    -- ^ How well the data determine the formula's constants, and which simple
+    -- values they favour. Squared-error metrics only, and only for a fit that
+    -- is not exact.
   , erParetoFront :: ![Individual]
     -- ^ Non-dominated individuals of the final population, ascending by
     -- size. Populated in every mode, but only meaningful as a menu of
@@ -228,12 +247,20 @@ evolveOn
   -> Maybe Dataset
   -> StartPoint
   -> Either String EvolutionResult
-evolveOn cfg training holdout start = do
-  steps <- generationRun cfg training holdout start
+evolveOn given training holdout start = do
+  let cfg = guided given training
+  let rivals = regressionRivals cfg training
+  steps <- generationRun cfg training holdout (alreadySolved cfg training rivals) start
   case steps of
     [] -> Left "evolution produced no generations"
     (first : rest) ->
-      Right (finishRun cfg training holdout (foldl' stepRun (startRun first) rest))
+      Right (finishRun cfg training holdout rivals (foldl' stepRun (startRun cfg training holdout start first) rest))
+
+-- | With the network's weights, unless the user gave some.
+guided :: Config -> Dataset -> Config
+guided cfg training
+  | cfgGuide cfg && null (cfgOperatorWeights cfg) = cfg { cfgOperatorWeights = guidance training }
+  | otherwise = cfg
 
 -- | Like 'evolve', but invokes a callback as each generation completes.
 --
@@ -266,16 +293,19 @@ evolveIOOn
   -> StartPoint
   -> (GenStats -> Population -> IO ())
   -> IO (Either String EvolutionResult)
-evolveIOOn cfg training holdout start report =
-  case generationRun cfg training holdout start of
+evolveIOOn given training holdout start report =
+  case generationRun cfg training holdout (alreadySolved cfg training rivals) start of
     Left problem -> return (Left problem)
     Right steps -> case steps of
       [] -> return (Left "evolution produced no generations")
       (first : rest) -> do
         reportStep first
-        final <- loop (startRun first) rest
-        return (Right (finishRun cfg training holdout final))
+        final <- loop (startRun cfg training holdout start first) rest
+        return (Right (finishRun cfg training holdout rivals final))
   where
+    cfg = guided given training
+    rivals = regressionRivals cfg training
+
     reportStep :: (GenStats, Population) -> IO ()
     reportStep (stats, pop) = report stats pop
 
@@ -296,12 +326,21 @@ data RunAccumulator = RunAccumulator
   , accBest :: !GenStats
   }
 
-startRun :: (GenStats, Population) -> RunAccumulator
-startRun (stats, pop) = RunAccumulator
+startRun :: Config -> Dataset -> Maybe Dataset -> StartPoint -> (GenStats, Population) -> RunAccumulator
+startRun cfg training holdout start (stats, pop) = RunAccumulator
   { accHistoryReversed = [stats]
   , accLatest = stats
   , accLatestPopulation = pop
-  , accBest = stats
+  , accBest = case start of
+      StartResumed _ _ _ (Just champion)
+        | fitTotal (indFitness champion) < gsBestFitness stats ->
+            let simplified = present cfg training (indExpr champion)
+            in stats
+                 { gsBest = champion
+                 , gsBestSimplified = simplified
+                 , gsHoldoutError = fmap (holdoutErrorOf cfg simplified) holdout
+                 }
+      _ -> stats
   }
 
 stepRun :: RunAccumulator -> (GenStats, Population) -> RunAccumulator
@@ -315,19 +354,85 @@ stepRun acc (stats, pop) = RunAccumulator
         else accBest acc
   }
 
-finishRun :: Config -> Dataset -> Maybe Dataset -> RunAccumulator -> EvolutionResult
-finishRun cfg training holdout acc = EvolutionResult
-  { erBest = gsBest best
-  , erBestSimplified = gsBestSimplified best
+-- | Formulas built by regression alone, with no search and no random numbers.
+regressionRivals :: Config -> Dataset -> [Individual]
+regressionRivals cfg training
+  | cfgFinalPolish cfg = allowed (nothing ++ built ++ viaLinks ++ inPieces)
+  | otherwise = []
+  where
+    -- That the inputs explain nothing is an answer too, and has to be able to
+    -- win.
+    nothing = [ scoredBy cfg training (Const (average (Vector.toList (datasetTargets training))))
+              | cfgLinks cfg ]
+    allowed | null (cfgForbidden cfg) = id
+            | otherwise = filter (legal (cfgForbidden cfg) . indExpr)
+    -- Already solved on each side, so they are taken as they are.
+    inPieces
+      | cfgPieces cfg = map (scoredBy cfg training . snd) (piecewise cfg training)
+      | otherwise = []
+    average vs = sum vs / fromIntegral (max 1 (length vs))
+
+    built
+      | cfgStepwise cfg = map (scoredBy cfg training . roundConstants cfg training)
+                            (stepwise cfg (cfgSolverSteps cfg) training)
+      | otherwise = []
+
+    -- An outer function of a sum. There are hundreds, so only the best few
+    -- are refined on the target itself. The depth limit does not apply: it is
+    -- there to stop evolution from growing trees without end.
+    viaLinks
+      | cfgLinks cfg, cfgErrorMetric cfg `elem` [RMSE, MSE] =
+          concat [ [tidied ind, polished cfg training ind]
+                 | ind <- take 6 (sortOn (merit cfg training)
+                     (map (scoredBy cfg training) (linked training))) ]
+      | otherwise = []
+    -- Polishing goes by search fitness, which gives up a little accuracy for
+    -- a shorter formula. An exact one must survive as it is.
+    tidied = scoredBy cfg training . roundConstants cfg training . indExpr
+
+-- | Does one of them fit to rounding error with at least three rows for every
+-- constant? Then nothing is left for evolution to explain.
+alreadySolved :: Config -> Dataset -> [Individual] -> Bool
+alreadySolved cfg training rivals = cfgSolveFirst cfg && any solved rivals
+  where
+    solved ind =
+      errorOf RMSE training shown <= 1.0e-9 * datasetTargetSpread training
+        && 3 * length (constantsOf shown) <= datasetSize training
+      where shown = present cfg training (indExpr ind)
+
+scoredBy :: Config -> Dataset -> Expr -> Individual
+scoredBy cfg training e = Individual e (evaluateFitness cfg training e) 0
+
+-- | What the final choice minimises.
+merit :: Config -> Dataset -> Individual -> Double
+merit cfg training ind
+  | cfgDescriptionLength cfg =
+      descriptionLength cfg { cfgLinearScaling = False } training
+        (present cfg training (indExpr ind))
+  | otherwise = fitTotal (indFitness ind)
+
+-- | Solve a formula's constants once more, thoroughly.
+polished :: Config -> Dataset -> Individual -> Individual
+polished cfg training ind =
+  let solved = roundConstants cfg training
+        (solveConstants cfg (5 * cfgSolverSteps cfg) training (simplify (indExpr ind)))
+  in ind { indExpr = solved, indFitness = evaluateFitness cfg training solved }
+
+finishRun :: Config -> Dataset -> Maybe Dataset -> [Individual] -> RunAccumulator -> EvolutionResult
+finishRun cfg training holdout rivals acc = EvolutionResult
+  { erBest = winner
+  , erBestSimplified = formula
   , erHistory = reverse (accHistoryReversed acc)
   , erGenerationsRun = gsGeneration (accLatest acc)
   , erFinalSeed = gsSeed (accLatest acc)
-  , erTargetReached = gsBestFitness best <= cfgTargetFitness cfg
+  , erTargetReached = fitTotal (indFitness winner) <= cfgTargetFitness cfg
   , erTrainingSize = trainingSize
   , erHoldoutSize = holdoutSize
-  , erHoldoutError = fmap (holdoutErrorOf cfg (gsBestSimplified best)) holdout
+  , erHoldoutError = fmap (holdoutErrorOf cfg formula) holdout
   , erWarnings = runWarnings cfg (trainingSize + holdoutSize)
-  , erParetoFront = distinctFront (paretoFront (accLatestPopulation acc))
+      ++ domainWarning ++ outlierWarning cfg training formula
+  , erConstants = if cfgErrorMetric cfg `elem` [RMSE, MSE] then analyseConstants training formula else Nothing
+  , erParetoFront = readable (distinctFront (paretoFront (accLatestPopulation acc)))
   }
   where
     -- The raw front is riddled with exact ties: a population that has
@@ -354,11 +459,117 @@ finishRun cfg training holdout acc = EvolutionResult
     best :: GenStats
     best = accBest acc
 
+    -- The training split only, like everything else that chooses.
+    winner :: Individual
+    winner
+      | not (cfgFinalPolish cfg) = gsBest best
+      | cfgCleanResult cfg, broken favourite, (next : others) <- sound = foldl better next others
+      | otherwise = favourite
+
+    favourite :: Individual
+    favourite = foldl better (gsBest best) entries
+
+    entries, sound :: [Individual]
+    entries = map (polished cfg training) (contenders ++ ladder) ++ rivals
+    -- A term that divides by almost nothing on a single row can fit that one
+    -- row and no other. So a formula undefined on its own rows wins only if
+    -- every other one ignores the inputs.
+    sound = [ i | i <- entries, usesInputs (indExpr i), not (broken i) ]
+
+    broken :: Individual -> Bool
+    broken ind = undefinedShare training (present cfg training (indExpr ind)) > 0
+
+    usesInputs :: Expr -> Bool
+    usesInputs e = not (null [() | Var _ <- flatten e])
+
+    contenders :: [Individual]
+    contenders = gsBest best : take finalists
+      (distinctByScore (sortOn (fitTotal . indFitness)
+         (populationIndividuals (accLatestPopulation acc))))
+
+    -- One formula per size. A simpler rung is never the fittest, but it can
+    -- be the one the data actually supports.
+    ladder :: [Individual]
+    ladder
+      | cfgDescriptionLength cfg = take 12 (distinctFront (paretoFront (accLatestPopulation acc)))
+      | otherwise = []
+
+    finalists :: Int
+    finalists = 8
+
+    better :: Individual -> Individual -> Individual
+    better a b = if merit cfg training b < merit cfg training a then b else a
+
+    formula :: Expr
+    formula = present cfg training (indExpr winner)
+
+    -- Under linear scaling the population holds formulas without their
+    -- slope and intercept; a reader needs them.
+    --
+    -- Writing them in changes the sizes, so the ladder is climbed again: a
+    -- rung stays only if it beats every shorter one.
+    readable :: [Individual] -> [Individual]
+    readable front
+      | cfgLinearScaling cfg = climb (1 / 0)
+          (sortOn (\i -> (countNodes (indExpr i), fitError (indFitness i)))
+             [ind { indExpr = display cfg training (indExpr ind)} | ind <- front])
+      | otherwise = front
+
+    climb :: Double -> [Individual] -> [Individual]
+    climb _ [] = []
+    climb floor' (ind : rest)
+      | err < floor' * (1 - 1.0e-6) = ind : climb err rest
+      | otherwise                   = climb floor' rest
+      where err = fitError (indFitness ind)
+
+    -- Protected operators let a formula take the log of a negative number
+    -- and carry on. Anyone copying the formula into another program will not
+    -- get that protection, so it has to be said.
+    domainWarning :: [String]
+    domainWarning =
+      [ "the reported formula relies on protected arithmetic: on "
+          ++ show (round (100 * outside) :: Int) ++ "% of the training rows it "
+          ++ "divides by zero, takes the log of a number that is not positive, "
+          ++ "or overflows, and this program substitutes a value. In ordinary "
+          ++ "arithmetic it is undefined there."
+      | outside > 0 ]
+      ++ [ "the reported formula is undefined in ordinary arithmetic on "
+             ++ show (round (100 * unseen) :: Int) ++ "% of the held-out rows. It "
+             ++ "was not fitted to them, so it is likely to break on new data too."
+         | cfgCleanResult cfg, outside <= 0, unseen > 0 ]
+      where
+        outside = (if cfgCleanResult cfg then undefinedShare else invalidShare) training formula
+        unseen = maybe 0 (`undefinedShare` formula) holdout
+
     trainingSize :: Int
     trainingSize = datasetSize training
 
     holdoutSize :: Int
     holdoutSize = maybe 0 datasetSize holdout
+
+-- | A squared-error fit whose error is mostly a handful of rows.
+--
+-- Squared error is the default and the wrong tool for contaminated data: in
+-- the benchmark it recovers nothing when 5% of rows are corrupted, where
+-- absolute error still recovers nearly everything. The user cannot be
+-- expected to know that, but the residuals show it.
+outlierWarning :: Config -> Dataset -> Expr -> [String]
+outlierWarning cfg ds formula
+  | cfgErrorMetric cfg `notElem` [RMSE, MSE] || rows < 20 = []
+  | sqrt (total / fromIntegral rows) < 0.02 * datasetTargetSpread ds = []
+  | null extreme || 10 * length extreme > rows || sum (map square extreme) < 0.5 * total = []
+  | otherwise =
+      [ show (length extreme) ++ " of " ++ show rows ++ " training rows account for "
+          ++ "most of the error, which suggests outliers. The default metric "
+          ++ "squares errors, so a few bad rows can decide the formula. Try "
+          ++ "--metric mae." ]
+  where
+    rows = datasetSize ds
+    residuals = map abs (Vector.toList (Vector.zipVec (-) (predictions ds formula) (datasetTargets ds)))
+    total = sum (map square residuals)
+    typical = sum (take 1 (drop (rows `div` 2) (sortOn id residuals)))
+    extreme = filter (> 6 * typical) residuals
+    square r = r * r
 
 -- | Every generation the run should include, paired with its population.
 --
@@ -370,25 +581,27 @@ generationRun
   :: Config
   -> Dataset
   -> Maybe Dataset
+  -> Bool
+    -- ^ Stop after the first generation: the answer is already known.
   -> StartPoint
   -> Either String [(GenStats, Population)]
-generationRun rawCfg training holdout start = case validateConfig rawCfg of
+generationRun rawCfg training holdout solved start = case validateConfig rawCfg of
   Left problems -> Left ("invalid configuration: " ++ intercalate "; " problems)
   Right cfg ->
     let startGeneration = case start of
           StartFresh _       -> 0
-          StartResumed g _ _ -> g
+          StartResumed g _ _ _ -> g
         -- A resumed run continues towards the same absolute generation
         -- count, so its remaining budget is what is left of it. At least
         -- one generation always runs, so resuming past the end reports the
         -- restored population rather than failing.
         budget = max 1 (max 0 (cfgGenerations cfg) - startGeneration + 1)
-        everyGeneration = map (statsOf cfg holdout) (generationStream cfg training start)
+        everyGeneration = map (statsOf cfg training holdout) (generationStream cfg training start)
         -- A Nothing means an empty population, which a validated config
         -- makes impossible; stopping at it rather than skipping past it
         -- means a future bug surfaces as a clean error, not a hang.
         scored = takeWhileJust everyGeneration
-        capped = take budget scored
+        capped = take (if solved then 1 else budget) scored
         finished =
           takeThrough (\(st, _) -> gsBestFitness st <= cfgTargetFitness cfg) capped
     in if null finished
@@ -404,7 +617,7 @@ generationStream cfg training start = case start of
   StartFresh s0 ->
     let (initial, s1) = initPopulation cfg frequencies training s0
     in go 0 initial s1
-  StartResumed generation pop s0 -> go generation pop s0
+  StartResumed generation pop s0 _ -> go generation pop s0
   where
     -- Computed once per run, here, and threaded into generation.
     --
@@ -434,14 +647,15 @@ generationStream cfg training start = case start of
 -- the tree it is attached to.
 statsOf
   :: Config
+  -> Dataset
   -> Maybe Dataset
   -> (Int, Population, Seed)
   -> Maybe (GenStats, Population)
-statsOf cfg holdout (generation, pop, s) = fmap build (bestIndividual pop)
+statsOf cfg training holdout (generation, pop, s) = fmap build (bestIndividual pop)
   where
     build :: Individual -> (GenStats, Population)
     build best =
-      let simplified = simplify (indExpr best)
+      let simplified = display cfg training (indExpr best)
       in ( GenStats
              { gsGeneration = generation
              , gsBest = best

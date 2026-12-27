@@ -144,7 +144,10 @@ data Expr
     -- worse than crashing, since the expression silently becomes a
     -- different one. 'sealedIndices' is the defence; see §2 of
     -- @docs\/phase2-design.md@ and @docs\/phase6-binders-design.md@.
-  deriving (Eq, Show)
+  -- 'Ord' is structural and has no mathematical meaning. It exists so that
+  -- "TypedGP.Canonical" can put factors in a fixed order and populations can
+  -- find duplicates without comparing every pair.
+  deriving (Eq, Ord, Show)
 
 -- | A binary operator, packaged so random generation and point mutation
 -- can pick one without pattern-matching on 'Expr'.

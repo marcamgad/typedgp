@@ -69,12 +69,13 @@ magnitudeCap = 1.0e12
 -- carries no sign information to preserve.
 sanitize :: Double -> Double
 sanitize x
-  | isNaN x                 = 0.0
-  | isInfinite x, x > 0     = magnitudeCap
-  | isInfinite x            = negate magnitudeCap
+  -- The common case first, in one comparison. Infinities exceed the cap, and
+  -- NaN fails every comparison, so it is what is left at the end.
+  | abs x <= magnitudeCap   = x
   | x > magnitudeCap        = magnitudeCap
   | x < negate magnitudeCap = negate magnitudeCap
-  | otherwise               = x
+  | otherwise               = 0.0
+{-# INLINE sanitize #-}
 
 -- | Division that degrades instead of exploding. Dividing by (near) zero
 -- yields @1.0@, the conventional genetic-programming sentinel: it is the
@@ -508,7 +509,12 @@ evalDomain env = go
         -- epsilon-neighbourhood 'protectedLog' guards on. The two are
         -- different predicates and conflating them is the bug this
         -- module now exists to stop making.
-        in if x <= 0.0 then Invalid LogOfNonPositive value else saturatingAt value
+        -- The threshold is the one 'protectedLog' substitutes at, not 0. For
+        -- 0 < x < divisionEpsilon it returns a sentinel, and this used to
+        -- report that sentinel as a valid logarithm.
+        in if x < divisionEpsilon
+             then Invalid LogOfNonPositive value
+             else saturatingAt value
 
       Gamma a -> unary a $ \x ->
         let value = protectedGamma x

@@ -16,14 +16,20 @@
 -- expression containing a literal. Blank lines are ignored. These files
 -- are written by the program, not by hand, so the loss is nil.
 --
--- > typedgp-checkpoint 1
+-- > typedgp-checkpoint 3
 -- > generation 12
 -- > seed 17364915523049283
 -- > variables x y
--- > individuals 3
--- > (+ (* #2.0 $x) (sin $y))
--- > (- $x #1.5)
--- > $y
+-- > data 9223372036854775807
+-- > arguments 2
+-- > "--holdout"
+-- > "0.25"
+-- > best (+ $x $x)
+-- > individuals 2
+-- > 3 (+ (* #2.0 $x) (sin $y))
+-- > 0 $y
+--
+-- The number before each individual is its lineage age.
 --
 -- Expressions use a prefix S-expression grammar with sigils on the leaves:
 -- @#@ introduces a constant and @$@ a variable. The sigils are not
@@ -31,41 +37,40 @@
 -- like numbers or operators, so without them @(+ 2 x)@ would be ambiguous
 -- for a dataset whose columns are named @2@ and @x@.
 --
--- == What is deliberately not saved
+-- == A checkpoint stores the experiment, not only the population
 --
--- __Fitness.__ It is recomputed on load, which costs one evaluation pass
--- and buys two things: the file stays valid if the dataset or error metric
--- changed between runs, and there is no way for a stale score to be
--- restored alongside the tree it no longer describes. Silent
--- score/structure mismatch is exactly the kind of bug a checkpoint format
--- should refuse to make possible.
+-- Versions 1 and 2 stored structures, generation and PRNG state. Three
+-- things then went wrong on resume, all of them silently: the settings came
+-- from whatever flags were typed the second time, lineage ages were reset
+-- to 0 (which changes an age-fitness search), and nothing noticed that the
+-- data file had been edited.
 --
--- __The entire 'TypedGP.Config.Config'.__ No selection strategy, no error
--- metric, no hyperparameter. A resumed run takes all of that from the
--- command line.
+-- Version 3 therefore adds:
 --
--- That second one is a genuine footgun and is called out here because
--- nothing in the format can catch it: __resuming with different flags
--- silently continues a different search__. Resume a @--selection lexicase@
--- run without repeating the flag and it quietly becomes a tournament run
--- from generation N, with no error and no warning, because the population
--- of expressions is equally valid under either strategy.
+--   [@arguments@] The command line that started the run. Resuming parses it
+--     first and anything typed now after it, so @--resume FILE@ alone
+--     continues the same experiment and an explicit flag still wins —
+--     visibly, because the CLI lists what changed. The holdout split is
+--     derived from @--seed@ and @--holdout@, so storing these is also what
+--     preserves the partition.
+--   [@data@] A fingerprint of the dataset. A mismatch is refused.
+--   [@best@] The best formula of any generation, which is not necessarily
+--     in the current population when elitism is 0.
+--   [ages] One per individual.
 --
--- Variable names /are/ stored and /are/ checked on resume, so the one
--- mismatch that would produce outright nonsense — scoring expressions
--- against the wrong columns — is caught. Everything else is the caller's
--- responsibility. The pragmatic advice, which the CLI help repeats: resume
--- with the same command line you started with, changing only @--resume@.
+-- Older files still load. They cannot supply what they never recorded, and
+-- the CLI says so.
 --
--- Storing the config instead was considered and rejected: it would make a
--- checkpoint override flags the user just typed, which is a worse
--- surprise than the one above, and it would freeze hyperparameters that
--- are often deliberately changed on resume (a longer @--gens@ being the
--- obvious case).
+-- == What is still not saved
+--
+-- __Fitness.__ It is recomputed on load. That costs one evaluation pass and
+-- means a stale score can never be attached to a tree it does not describe.
+-- Evaluation is deterministic, so the recomputed scores are bit-identical.
 module TypedGP.Checkpoint
   ( Checkpoint (..)
   , renderCheckpoint
   , parseCheckpoint
+  , resumeArguments
 
     -- * Expression wire format
   , renderExprS
@@ -73,6 +78,7 @@ module TypedGP.Checkpoint
   ) where
 
 import Data.Word (Word64)
+import Text.Read (readMaybe)
 
 import TypedGP.Data.Dataset (parseDouble)
 import TypedGP.Expr (Expr (..), VarName)
@@ -85,13 +91,44 @@ data Checkpoint = Checkpoint
   , ckVariables :: ![VarName]
     -- ^ Recorded so a resume against a mismatched dataset is caught rather
     -- than producing nonsense.
+  , ckFingerprint :: !(Maybe Word64)
+    -- ^ 'TypedGP.Data.Dataset.datasetFingerprint' of the full dataset.
+    -- 'Nothing' for files older than version 3.
+  , ckArguments :: ![String]
+    -- ^ The effective command line. Empty for files older than version 3.
+  , ckBest :: !(Maybe Expr)
+    -- ^ Best formula of any generation so far.
   , ckExpressions :: ![Expr]
     -- ^ The population's programs, in order. Fitness is recomputed on
     -- load; see the module notes.
+  , ckAges :: ![Int]
+    -- ^ Lineage ages, matching 'ckExpressions' one for one.
   } deriving (Eq, Show)
 
 formatVersion :: Int
-formatVersion = 2
+formatVersion = 3
+
+-- | The command line a resumed run should use: what was stored, then what
+-- was typed now, so that anything typed now wins.
+--
+-- @--resume FILE@ itself is dropped from both. It describes how this
+-- process started rather than what the experiment is, and storing it would
+-- make a checkpoint of a resumed run point at its predecessor. The two
+-- display flags are dropped from the stored half for the same reason: a run
+-- started with @--quiet@ is not a quiet /experiment/.
+resumeArguments :: [String] -> [String] -> [String]
+resumeArguments stored typed = strip (undisplay stored) ++ strip typed
+  where
+    strip :: [String] -> [String]
+    strip ("--resume" : _ : rest) = strip rest
+    strip (argument : rest)       = argument : strip rest
+    strip []                      = []
+
+    undisplay :: [String] -> [String]
+    undisplay ("--quiet" : rest)      = undisplay rest
+    undisplay ("--format" : _ : rest) = undisplay rest
+    undisplay (argument : rest)       = argument : undisplay rest
+    undisplay []                      = []
 
 -- Rendering -----------------------------------------------------------------
 
@@ -101,9 +138,19 @@ renderCheckpoint checkpoint = unlines $
   , "generation " ++ show (ckGeneration checkpoint)
   , "seed " ++ show (seedWord (ckSeed checkpoint))
   , "variables " ++ unwords (ckVariables checkpoint)
-  , "individuals " ++ show (length (ckExpressions checkpoint))
+  , "data " ++ maybe "unknown" show (ckFingerprint checkpoint)
+  , "arguments " ++ show (length (ckArguments checkpoint))
   ]
-    ++ map renderExprS (ckExpressions checkpoint)
+    -- 'show' quotes and escapes, so an argument containing spaces or a
+    -- newline still occupies exactly one line.
+    ++ map show (ckArguments checkpoint)
+    ++ [ "best " ++ maybe "none" renderExprS (ckBest checkpoint)
+       , "individuals " ++ show (length (ckExpressions checkpoint))
+       ]
+    ++ zipWith renderIndividual (ckAges checkpoint ++ repeat 0) (ckExpressions checkpoint)
+  where
+    renderIndividual :: Int -> Expr -> String
+    renderIndividual age expr = show age ++ " " ++ renderExprS expr
 
 -- | Render an expression in the prefix wire format.
 --
@@ -145,15 +192,18 @@ parseCheckpoint input = do
   case rows of
     [] -> Left "checkpoint is empty"
     (header : rest) -> do
-      checkHeader header
+      version <- checkHeader header
       (generation, rest1) <- takeField "generation" rest
       generationValue <- readIntField "generation" generation
       (seedText, rest2) <- takeField "seed" rest1
       seedValue <- readWordField "seed" seedText
       (variablesText, rest3) <- takeField "variables" rest2
-      (countText, rest4) <- takeField "individuals" rest3
+      (extras, rest4) <-
+        if version >= 3 then parseExtras rest3 else Right (noExtras, rest3)
+      (countText, rest5) <- takeField "individuals" rest4
       expectedCount <- readIntField "individuals" countText
-      expressions <- mapM parseExprS rest4
+      individuals <- mapM (parseIndividual version) rest5
+      let expressions = map snd individuals
       if length expressions /= expectedCount
         then Left $
           "checkpoint claims " ++ show expectedCount ++ " individual(s) but "
@@ -162,8 +212,52 @@ parseCheckpoint input = do
           { ckGeneration = generationValue
           , ckSeed = rawSeed seedValue
           , ckVariables = words variablesText
+          , ckFingerprint = exFingerprint extras
+          , ckArguments = exArguments extras
+          , ckBest = exBest extras
           , ckExpressions = expressions
+          , ckAges = map fst individuals
           }
+
+-- | The fields version 3 added.
+data Extras = Extras
+  { exFingerprint :: !(Maybe Word64)
+  , exArguments :: ![String]
+  , exBest :: !(Maybe Expr)
+  }
+
+noExtras :: Extras
+noExtras = Extras Nothing [] Nothing
+
+parseExtras :: [String] -> Either String (Extras, [String])
+parseExtras rows0 = do
+  (dataText, rows1) <- takeField "data" rows0
+  fingerprint <- case dataText of
+    "unknown" -> Right Nothing
+    _         -> Just <$> readWordField "data" dataText
+  (countText, rows2) <- takeField "arguments" rows1
+  count <- readIntField "arguments" countText
+  let (argumentRows, rows3) = splitAt count rows2
+  arguments <- mapM parseArgument argumentRows
+  (bestText, rows4) <- takeField "best" rows3
+  best <- case bestText of
+    "none" -> Right Nothing
+    _      -> Just <$> parseExprS bestText
+  Right (Extras fingerprint arguments best, rows4)
+  where
+    parseArgument :: String -> Either String String
+    parseArgument row = case readMaybe row :: Maybe String of
+      Just argument -> Right argument
+      Nothing       -> Left ("unreadable stored argument: " ++ row)
+
+-- | One population line: @age expression@ from version 3, a bare expression
+-- before it.
+parseIndividual :: Int -> String -> Either String (Int, Expr)
+parseIndividual version row
+  | version < 3 = (,) 0 <$> parseExprS row
+  | otherwise =
+      let (ageText, exprText) = break (== ' ') row
+      in (,) <$> readIntField "age" ageText <*> parseExprS exprText
 
 -- | Drop blank lines. Emphatically /not/ comment-stripping: see the module
 -- notes on why @#@ cannot introduce a comment here.
@@ -175,7 +269,7 @@ significantLines input =
   , not (null trimmed)
   ]
 
-checkHeader :: String -> Either String ()
+checkHeader :: String -> Either String Int
 checkHeader header = case words header of
   ["typedgp-checkpoint", version] -> case reads version :: [(Int, String)] of
     [(v, "")]
@@ -183,7 +277,7 @@ checkHeader header = case words header of
       -- constructors, so a v1 checkpoint is a strict subset of what a v2
       -- reader accepts. A NEWER file is rejected, because this build
       -- cannot know what it contains.
-      | v >= 1 && v <= formatVersion -> Right ()
+      | v >= 1 && v <= formatVersion -> Right v
       | otherwise -> Left $
           "checkpoint format version " ++ show v ++ " is not supported "
             ++ "(this build writes version " ++ show formatVersion ++ ")"

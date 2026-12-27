@@ -1,0 +1,120 @@
+# Conjecture protocol
+
+Version 4, phase 2. How a claim is recorded, what is done to it, and what its status may
+say. The claim language is in [MATHEMATICAL_FOUNDATIONS.md](MATHEMATICAL_FOUNDATIONS.md).
+
+## 1. The rule
+
+**A status is never written; it is earned.** Every entry starts as *observed*. Its status
+changes only when TypedGP runs a check, and the check's evidence is stored next to the
+change it caused. `typedgp --audit` replays that history and fails if any status does not
+follow from it, or if any stored counterexample or proof no longer holds.
+
+An experimentally supported claim is called *conjectured*, never proved.
+
+## 2. Using it
+
+```bash
+typedgp --conjecture "forall x y : real. x >= 0, y >= 0 => (x + y)/2 >= sqrt(x y)" \
+        --origin "classical" --related "inequality of arithmetic and geometric means"
+```
+
+```
+C-0001  forall x y : real. x >= 0, y >= 0 => (x + y) / 2 >= sqrt(x * y)
+  status: conjectured; not formalised
+  origin: classical
+  related: inequality of arithmetic and geometric means
+  1. searched 3000 values (budget 3000, seed 1): held at 3000 of 3000 admissible  [observed -> conjectured]
+```
+
+| Option | Does |
+|---|---|
+| `--conjecture CLAIM` | records the claim, or finds it if it is already there, and investigates it |
+| `--registry FILE` | which file; default `conjectures.json` |
+| `--origin TEXT`, `--related TEXT` | where the claim came from; known results it relates to (repeatable) |
+| `--budget N`, `--seed S` | how many values the search tries, and which |
+| `--investigate` | investigates again every entry that is not proved or refuted |
+| `--audit` | replays everything; exit status 1 on any problem |
+
+Investigating the same claim again with another seed or a larger budget adds to its history.
+The repository's own registry is [experiments/conjectures.json](../experiments/conjectures.json).
+
+## 3. An entry
+
+| Field | Content |
+|---|---|
+| `id` | `C-0001`, `C-0002`, … |
+| `statement` | the claim, in the standard form TypedGP writes it, with every variable's type and every assumption |
+| `symbols` | what each variable, constant and function means, filled in automatically |
+| `origin` | where the claim came from |
+| `related` | known results it relates to |
+| `status` | one of the six below |
+| `formalisation` | `not formalised`, or the Lean statement and proof |
+| `history` | every check: the evidence, the status before and after, and the version of TypedGP |
+
+The history is the counterexample search history and the record of failed attempts.
+
+## 4. Statuses and their evidence
+
+| Status | Needs | Can become |
+|---|---|---|
+| observed | nothing; or a search where no value satisfied the assumptions | any |
+| conjectured | a search with at least one admissible value and no counterexample | conditionally proved, symbolically derived, refuted |
+| conditionally proved | a proof valid where listed conditions hold | symbolically derived |
+| symbolically derived | a proof with no conditions left over | formally verified |
+| formally verified | a Lean proof with standard axioms only ([protocol](FORMAL_VERIFICATION_PROTOCOL.md)) | |
+| refuted | a counterexample | nothing |
+
+A counterexample for a proved claim, or a proof for a refuted one, would mean TypedGP is wrong.
+It leaves the status alone and is recorded as a contradiction, which the audit reports.
+
+## 5. The counterexample search
+
+Values come in three stages; each is judged rigorously, and only *admissible* values count:
+the assumptions hold and both sides are defined.
+
+1. **Simple:** small integers and fractions, every combination, smallest first.
+2. **Boundary:** read off the claim. Each constant with its neighbours (1, 1/2, 10⁻³, 10⁻⁶
+   away), midpoints between constants, their ratios (where a factor like `3x - 7` vanishes),
+   all variables equal, multiples of π/2 when there are sines or cosines, and 10^±3 … 10^±12.
+3. **Random:** integers and fractions of every size from 1 to 10¹², from the seed, moved
+   inside any bounds the assumptions state (`x >= 0`, `n > 10`).
+
+Values outside such bounds are skipped without being counted. Values always have the declared
+type. A counterexample is then made as simple as possible: smaller numerators and denominators,
+one variable at a time, as long as it stays a counterexample.
+
+What it cannot do:
+- find a counterexample at an irrational point only, such as a claim about reals that fails only
+  at √2;
+- find a counterexample in a region narrower than the values it tries;
+- decide a value where intervals are too wide, such as `sin` of 10⁶, which then counts as
+  admissible but undecided.
+
+## 6. Measured
+
+`typedgp-bench --conjectures`, about 6 seconds, 200 false claims each false at a known point,
+200 true ones:
+
+| False claims, family | refuted within 10 | 100 | 1000 | 10,000 values |
+|---|---|---|---|---|
+| identity with one coefficient off by 10⁻³…10⁻¹² | 40 | 40 | 40 | 40 of 40 |
+| `(qx - p)^2 (1 + y^2) >= 10^-k`: a root written nowhere | 0 | 0 | 40 | 40 of 40 |
+| `x^2 - (r+s)x + rs >= 0`: negative between roots not written | 9 | 40 | 40 | 40 of 40 |
+| `n > L => n^2 < Kn + M` over the naturals, K up to 10¹² | 39 | 40 | 40 | 40 of 40 |
+| Taylor bounds just past the truth; random terms with a planted point | 36 | 40 | 40 | 40 of 40 |
+| **all** | **124** | **160** | **200** | **200 of 200** |
+
+**True claims refuted: 0 of 200 at every budget.** These were sums of squares, scaled AM-GM,
+`exp(t) >= 1 + t`, `|sin t| <= |t|`, `log t <= t - 1`, `cos t >= 1 - t²/2` for random terms t,
+squares over the naturals, and claims that hold with equality, such as
+`sin(t)^2 + cos(t)^2 <= 1`. The search judged 1,939,520 admissible values for them: 1,736,040
+were shown to hold and the other 203,480 could not be decided, almost all of them sines and
+cosines of large arguments.
+
+Registry: all 400 entries pass the audit. 1194 forged entries, each with its status changed or
+one piece of evidence swapped for evidence it does not have, were all caught. The file is read
+back exactly as written.
+
+The false families are of kinds the search was designed for. A false claim of another kind may
+need more values, or may not be refuted at all.

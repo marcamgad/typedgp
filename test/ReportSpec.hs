@@ -10,7 +10,7 @@ module ReportSpec (tests) where
 
 import Data.List (isInfixOf)
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Data.Dataset (Dataset, datasetSize, parseDataset, sampleDataset)
 import TypedGP.Evolution (evolve)
 import TypedGP.Random (mkSeed)
@@ -28,7 +28,7 @@ import TypedGP.Report
 
 -- | A small, quick problem: these tests are about reporting, not search.
 testConfig :: Config
-testConfig = defaultConfig
+testConfig = classicConfig
   { cfgPopulationSize = 60
   , cfgGenerations = 4
   , cfgHoldout = Just 0.25

@@ -18,7 +18,7 @@
 -- every earlier benchmark reproducible.
 module DomainSpec (tests) where
 
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Data.Dataset (Dataset, mkDataset)
 import TypedGP.DomainStats
   ( DomainBreakdown (..)
@@ -97,7 +97,7 @@ quarterBad = case mkDataset ["x"] [([1.0], 1.0), ([2.0], 0.5), ([0.0], 0.0), ([4
   Left _   -> Nothing
 
 penaltyConfig :: Double -> Config
-penaltyConfig weight = defaultConfig
+penaltyConfig weight = classicConfig
   { cfgVariables = ["x"]
   , cfgParsimony = 0.0
   , cfgDomainPenalty = weight

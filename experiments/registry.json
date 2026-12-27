@@ -1,0 +1,670 @@
+{
+  "about": "Every experiment behind version 3 that is quoted in the documents. Negative results stay. Add new ones at the end and never edit a result.",
+  "environment": {
+    "compiler": "GHC 9.10.3, base only",
+    "hardware": "Intel i7-8565U, 4 cores, 8 threads, 16 GB, Windows 11",
+    "memory": "about 36 MB in all, 0.5 MB live, for one run of one problem (nested); not recorded for each experiment",
+    "base_commit": "e8ab676 plus uncommitted work; binary identified by the start of its SHA-256"
+  },
+  "experiments": [
+    {
+      "id": "V3-01",
+      "date": "2026-12-25",
+      "question": "Is version 3 better than version 2 on equations never run before?",
+      "binary": "2875eb51cea1",
+      "configuration": "--engine v2 against default",
+      "data": "feynman (50), clean and 5% noise",
+      "seeds": "1-10",
+      "runtime": "not recorded",
+      "results": {
+        "law": "44.6% to 58.6%",
+        "close": "60.6% to 76.8%",
+        "form_noisy": "41.8% to 49.4%",
+        "undefined": "3.0% to 0.2%"
+      },
+      "statistics": "law +14.0 points, 95% bootstrap interval 6.4 to 22.8, sign test p = 0.001, unit = problem",
+      "conclusion": "Better. The target of +20 points was missed.",
+      "role": "blind, run once"
+    },
+    {
+      "id": "V3-02",
+      "date": "2026-12-25",
+      "question": "The same on the suites used in development",
+      "binary": "2875eb51cea1",
+      "configuration": "as V3-01",
+      "data": "core, extended, livermore; core and extended also with 5% noise",
+      "seeds": "1-10",
+      "runtime": "not recorded",
+      "results": {
+        "core": "91.1% to 97.8%",
+        "extended": "37.9% to 65.7%",
+        "livermore": "35.5% to 77.3%"
+      },
+      "statistics": "not tested: these problems had been seen",
+      "conclusion": "Progress, not quality. Much rosier than the blind test.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-03",
+      "date": "2026-12-25",
+      "question": "Does it report a law in pure noise?",
+      "binary": "2875eb51cea1",
+      "configuration": "as V3-01",
+      "data": "60 rows, 2 inputs, no relation",
+      "seeds": "40 tables",
+      "runtime": "not recorded",
+      "results": {
+        "formula_with_a_term": "40/40 to 0/40"
+      },
+      "statistics": "none needed",
+      "conclusion": "Solved for tables of this size."
+    },
+    {
+      "id": "V3-04",
+      "date": "2026-12-25",
+      "question": "What are units worth?",
+      "binary": "d94fb7f43008",
+      "configuration": "--with-units against plain",
+      "data": "physics (16)",
+      "seeds": "1-10",
+      "runtime": "not recorded",
+      "results": {
+        "law_clean": "64.4% to 100%",
+        "form_noisy": "51.9% to 48.1%"
+      },
+      "statistics": "clean: 9 better, 0 worse, p = 0.0039; noisy: 7 better, 5 worse",
+      "conclusion": "Clean: large gain. Noisy: the planned improvement FAILED.",
+      "role": "planned in advance, run once"
+    },
+    {
+      "id": "V3-05",
+      "date": "2026-12-25",
+      "question": "Repair for units with noise: development",
+      "binary": "01016cc28c5c",
+      "configuration": "as V3-04",
+      "data": "physics (16), 5% noise",
+      "seeds": "101-103",
+      "runtime": "not recorded",
+      "results": {
+        "form": "about 27/48 to 36/48"
+      },
+      "statistics": "none: used for tuning",
+      "conclusion": "Promising, to be confirmed.",
+      "role": "development"
+    },
+    {
+      "id": "V3-06",
+      "date": "2026-12-25",
+      "question": "Confirmation of V3-05",
+      "binary": "01016cc28c5c",
+      "configuration": "as V3-04",
+      "data": "physics-second (8), written before the repair",
+      "seeds": "1-10",
+      "runtime": "not recorded",
+      "results": {
+        "law_clean": "88.8% to 100%",
+        "form_noisy": "78.8% to 83.8%",
+        "close_noisy": "96.3% to 87.5%"
+      },
+      "statistics": "form noisy: 3 better, 2 worse; close noisy: 0 better, 4 worse, p = 0.13",
+      "conclusion": "NOT confirmed for noisy data. Units are for accurate data.",
+      "role": "unseen, run once"
+    },
+    {
+      "id": "V3-07",
+      "date": "2026-12-25",
+      "question": "Can laws with corners and jumps be found?",
+      "binary": "c101e1e5b3f1",
+      "configuration": "--pieces on against default",
+      "data": "regimes (8)",
+      "seeds": "1-10",
+      "runtime": "6 min 36 s on 5 cores",
+      "results": {
+        "law_clean": "0% to 93.8%",
+        "form_noisy": "0% to 28.8%",
+        "close_noisy": "35.0% to 90.0%"
+      },
+      "statistics": "clean: 8 better, 0 worse, p = 0.0078; noisy form: 6 better, 0 worse, p = 0.031",
+      "conclusion": "Yes on clean data, partly with noise.",
+      "role": "unseen, run once",
+      "note": "Afterwards the threshold was moved away from rows with round values. Random inputs are not affected."
+    },
+    {
+      "id": "V3-08",
+      "date": "2026-12-25",
+      "question": "Does --pieces harm ordinary problems?",
+      "binary": "c101e1e5b3f1",
+      "configuration": "--pieces on against default",
+      "data": "33 core and extended problems, 5% noise",
+      "seeds": "201-203",
+      "runtime": "9 min for V3-08 to V3-12 on 5 cores",
+      "results": {
+        "form": "58.6% to 58.6%"
+      },
+      "statistics": "0 better, 0 worse",
+      "conclusion": "No harm seen."
+    },
+    {
+      "id": "V3-09",
+      "date": "2026-12-25",
+      "question": "Adaptive choice of operators",
+      "binary": "c101e1e5b3f1",
+      "configuration": "--adaptive on",
+      "data": "as V3-08",
+      "seeds": "201-203",
+      "runtime": "not recorded",
+      "results": {
+        "form": "58.6% to 60.6%",
+        "close": "87.9% to 85.9%"
+      },
+      "statistics": "form 2 better, 0 worse, p = 0.50; close 1 better, 3 worse",
+      "conclusion": "No benefit shown. Off."
+    },
+    {
+      "id": "V3-10",
+      "date": "2026-12-25",
+      "question": "Quality-diversity elites",
+      "binary": "c101e1e5b3f1",
+      "configuration": "--diverse-elites on",
+      "data": "as V3-08",
+      "seeds": "201-203",
+      "runtime": "not recorded",
+      "results": {
+        "form": "58.6% to 58.6%",
+        "close": "87.9% to 88.9%"
+      },
+      "statistics": "form 2 better, 2 worse",
+      "conclusion": "No benefit shown. Off."
+    },
+    {
+      "id": "V3-11",
+      "date": "2026-12-25",
+      "question": "Semantic crossover",
+      "binary": "c101e1e5b3f1",
+      "configuration": "--semantic-share 0.3",
+      "data": "as V3-08",
+      "seeds": "201-203",
+      "runtime": "not recorded",
+      "results": {
+        "form": "58.6% to 55.6%",
+        "close": "87.9% to 84.8%"
+      },
+      "statistics": "form 0 better, 2 worse, p = 0.50; close 0 better, 3 worse, p = 0.25",
+      "conclusion": "NEGATIVE. Off."
+    },
+    {
+      "id": "V3-12",
+      "date": "2026-12-25",
+      "question": "All three together",
+      "binary": "c101e1e5b3f1",
+      "configuration": "--adaptive on --diverse-elites on --semantic-share 0.3",
+      "data": "as V3-08",
+      "seeds": "201-203",
+      "runtime": "not recorded",
+      "results": {
+        "form": "58.6% to 54.5%",
+        "close": "87.9% to 85.9%"
+      },
+      "statistics": "form 1 better, 4 worse, p = 0.38",
+      "conclusion": "NEGATIVE. Off."
+    },
+    {
+      "id": "V3-13",
+      "date": "2026-12-25",
+      "question": "Ordinary differential equations",
+      "binary": "library, module Dynamics",
+      "configuration": "defaults",
+      "data": "testSystems (6), 200 rows, noise 0, 1%, 5%",
+      "seeds": "1-10",
+      "runtime": "not recorded",
+      "results": {
+        "right_terms": {
+          "0%": "50/60",
+          "1%": "50/60",
+          "5%": "36/60"
+        }
+      },
+      "statistics": "counts only; no other method was run",
+      "conclusion": "Works on 5 of 6. The sixth cannot be written and still forecasts well.",
+      "role": "unseen, run once"
+    },
+    {
+      "id": "V3-14",
+      "date": "2026-12-25",
+      "question": "Partial differential equations",
+      "binary": "library, module Fields",
+      "configuration": "defaults",
+      "data": "testFields (4), 61 by 101 grid, noise 0, 1%, 5%",
+      "seeds": "1-10",
+      "runtime": "not recorded",
+      "results": {
+        "right_terms": {
+          "0%": "15/40",
+          "1%": "30/40",
+          "5%": "25/40"
+        }
+      },
+      "statistics": "counts only",
+      "conclusion": "Works on 3 of 4 with 1% noise. On exact data tiny false terms remain.",
+      "role": "unseen, run once"
+    },
+    {
+      "id": "V3-15",
+      "date": "2026-12-25",
+      "question": "Are the 95% margins of the differential equations honest?",
+      "binary": "library, module Dynamics",
+      "configuration": "defaults",
+      "data": "developmentSystems (3), noise 1%, 3%, 5%",
+      "seeds": "201-240",
+      "runtime": "not recorded",
+      "results": {
+        "covered": "92% of 960 coefficients; 83% to 98% by case"
+      },
+      "statistics": "coverage",
+      "conclusion": "Slightly too narrow. The program says 9 in 10."
+    },
+    {
+      "id": "V3-16",
+      "date": "2026-12-25",
+      "question": "Is the algebra right?",
+      "binary": "library",
+      "configuration": "random formulas, depth 5",
+      "data": "16,435 formulas at 12 points",
+      "seeds": "20261225",
+      "runtime": "14 s",
+      "results": {
+        "simplify": "0 failures in 197,220",
+        "canonical": "15 in 176,027",
+        "derivative": "0 in 70,090"
+      },
+      "statistics": "counts",
+      "conclusion": "Correct up to rounding and overflow. zeta is inaccurate between -7 and -4: not repaired."
+    },
+    {
+      "id": "V3-17",
+      "date": "2026-12-25",
+      "question": "Difficult data: version 2 against version 3",
+      "binary": "2a95415a46f8",
+      "configuration": "--engine v2 against default",
+      "data": "17 core and extended problems, 12 conditions",
+      "seeds": "301-303",
+      "runtime": "11 min on 5 cores",
+      "results": {
+        "censored": {
+          "law": "59 → 90",
+          "form": "61 → 90",
+          "close": "76 → 94",
+          "undefined": "2 → 0"
+        },
+        "correlated": {
+          "law": "65 → 92",
+          "form": "67 → 92",
+          "close": "82 → 100",
+          "undefined": "2 → 0"
+        },
+        "hetero": {
+          "law": "0 → 0",
+          "form": "43 → 53",
+          "close": "27 → 29",
+          "undefined": "2 → 0"
+        },
+        "inputs": {
+          "law": "0 → 0",
+          "form": "35 → 47",
+          "close": "35 → 43",
+          "undefined": "6 → 0"
+        },
+        "irrelevant": {
+          "law": "57 → 86",
+          "form": "57 → 86",
+          "close": "92 → 100",
+          "undefined": "2 → 0"
+        },
+        "log": {
+          "law": "69 → 90",
+          "form": "69 → 90",
+          "close": "92 → 100",
+          "undefined": "0 → 0"
+        },
+        "narrow": {
+          "law": "53 → 78",
+          "form": "53 → 78",
+          "close": "53 → 82",
+          "undefined": "0 → 0"
+        },
+        "noise1": {
+          "law": "0 → 0",
+          "form": "59 → 84",
+          "close": "90 → 100",
+          "undefined": "2 → 0"
+        },
+        "noise10": {
+          "law": "0 → 0",
+          "form": "51 → 71",
+          "close": "71 → 86",
+          "undefined": "0 → 0"
+        },
+        "noise20": {
+          "law": "0 → 0",
+          "form": "45 → 49",
+          "close": "41 → 45",
+          "undefined": "4 → 0"
+        },
+        "outliers": {
+          "law": "0 → 0",
+          "form": "10 → 8",
+          "close": "2 → 2",
+          "undefined": "12 → 0"
+        },
+        "small": {
+          "law": "49 → 51",
+          "form": "49 → 51",
+          "close": "61 → 61",
+          "undefined": "4 → 0"
+        }
+      },
+      "statistics": "percentages only: these problems had been seen",
+      "conclusion": "Better in most conditions. No better with 15 rows or with outliers.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-18",
+      "date": "2026-12-25",
+      "question": "Is the default engine still the frozen one?",
+      "binary": "final build against 2875eb51cea1",
+      "configuration": "defaults",
+      "data": "core clean, noisy, outliers; extended clean, noisy; livermore clean",
+      "seeds": "601",
+      "runtime": "about 1 min",
+      "results": {
+        "different_lines": 0
+      },
+      "statistics": "exact comparison without times",
+      "conclusion": "Identical."
+    },
+    {
+      "id": "V3-19",
+      "date": "2026-12-25",
+      "question": "Does the repaired units code still find every clean law of the first set?",
+      "binary": "2a95415a46f8",
+      "configuration": "--with-units",
+      "data": "physics (16), clean",
+      "seeds": "201-203",
+      "runtime": "25 s",
+      "results": {
+        "law_clean": "48/48"
+      },
+      "statistics": "counts",
+      "conclusion": "Yes.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-20",
+      "date": "2026-12-25",
+      "question": "Does the neural guide help the full engine?",
+      "binary": "built from version 0.3.0.0 before its release",
+      "configuration": "--guide on",
+      "data": "33 core and extended problems, 5% noise",
+      "seeds": "201-203",
+      "runtime": "2 min 26 s for both arms on 5 cores",
+      "results": {
+        "form": "58.6% to 60.6%",
+        "close": "87.9% to 86.9%"
+      },
+      "statistics": "form 4 better, 2 worse, p = 0.69",
+      "conclusion": "No benefit shown. Off.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-21",
+      "date": "2026-12-25",
+      "question": "Does it help evolution alone?",
+      "binary": "built from version 0.3.0.0 before its release",
+      "configuration": "--stepwise off --links off --solve-first off, with and without --guide on",
+      "data": "the same, clean and 5% noise",
+      "seeds": "201-203",
+      "runtime": "3 min 17 s",
+      "results": {
+        "law_clean": "40.4% to 46.5%",
+        "form_noisy": "37.4% to 39.4%"
+      },
+      "statistics": "law 8 better, 4 worse, p = 0.39",
+      "conclusion": "Inconclusive, so repeated as V3-22.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-22",
+      "date": "2026-12-25",
+      "question": "V3-21 on clean data with new seeds; law was named as the measure beforehand",
+      "binary": "built from version 0.3.0.0 before its release",
+      "configuration": "as V3-21",
+      "data": "the same, clean",
+      "seeds": "211-220",
+      "runtime": "7 min 14 s",
+      "results": {
+        "law_clean": "40.6% to 40.9%"
+      },
+      "statistics": "7 better, 7 worse, p = 1; interval -3.9 to 4.5",
+      "conclusion": "NEGATIVE. No benefit.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-23",
+      "date": "2026-12-25",
+      "question": "Which optimiser finds constants from a bad start?",
+      "binary": "built from version 0.3.0.0 before its release",
+      "configuration": "--optimisers",
+      "data": "laws of core and extended",
+      "seeds": "1-2",
+      "runtime": "15 s",
+      "results": {
+        "variable projection": "95, 90, 84%",
+        "Levenberg-Marquardt": "98, 92, 84%",
+        "BFGS": "100, 89, 85%",
+        "CMA-ES": "97, 95, 92%"
+      },
+      "statistics": "clean data, constants up to 1.2, 2 and 5 times off; counts only",
+      "conclusion": "CMA-ES is most robust and about ten times slower. No change made. A first version of this test omitted the outer scale and offset for variable projection and wrongly gave it 16%.",
+      "role": "seen"
+    },
+    {
+      "id": "V3-24",
+      "date": "2026-12-25",
+      "question": "Does a form that keeps coming back tend to be right?",
+      "binary": "built from version 0.3.0.0 before its release",
+      "configuration": "--calibrate",
+      "data": "33 core and extended problems, 5% noise",
+      "seeds": "401-402",
+      "runtime": "20 min on 5 cores",
+      "results": {
+        "90% or more": "21/23",
+        "50 to 89%": "8/9",
+        "under 50%": "12/34"
+      },
+      "statistics": "counts",
+      "conclusion": "Yes. Both stable mistakes lack a small term.",
+      "role": "seen"
+    },
+    {
+      "id": "V4-01",
+      "date": "2026-12-25",
+      "question": "Phase 1 acceptance: are identities proved, near-identities rejected, and intervals sound?",
+      "binary": "version 0.3.0.0 plus phase 1",
+      "configuration": "typedgp-bench --exact",
+      "data": "random rational terms in x, y, z of depth 2 (pairs) and 4 (intervals)",
+      "seeds": "2026 and 7",
+      "runtime": "3.1 s on 4 cores",
+      "results": {
+        "identities_proved": "9952 of 9952",
+        "near_identities_accepted": "0 of 9713 (239 more are true identities because ab is identically 0)",
+        "version_3_floating_check_accepts": "9080 of 9713",
+        "intervals_holding_exact_value": "981484 of 981484",
+        "undefined_points": 18516
+      },
+      "statistics": "counts; a single failure would reject",
+      "conclusion": "All acceptance criteria met.",
+      "role": "acceptance test fixed in docs/V4_AUDIT.md before the code was written"
+    },
+    {
+      "id": "V4-02",
+      "date": "2026-12-25",
+      "question": "Phase 2 acceptance: are planted false claims refuted with exact witnesses, true ones never, and does every status follow from recorded evidence?",
+      "binary": "version 0.3.0.0 plus phases 1 and 2",
+      "configuration": "typedgp-bench --conjectures",
+      "data": "200 false claims in five families of 40, each false at a known point (generator seed 2027); 200 true claims in five families (seed 2028)",
+      "seeds": "search seed 1; one search of 10,000 values per claim, read off at budgets 10 to 10,000",
+      "runtime": "5.5 s on 4 cores",
+      "results": {
+        "false_refuted_by_budget": {
+          "10": 124,
+          "30": 133,
+          "100": 160,
+          "300": 160,
+          "1000": 200,
+          "3000": 200,
+          "10000": 200
+        },
+        "true_refuted": "0 of 200 at every budget",
+        "true_values_admissible": 1939520,
+        "true_values_shown_to_hold": 1736040,
+        "registry_entries_passing_audit": "400 of 400",
+        "forged_entries_caught": "1194 of 1194",
+        "registry_file_round_trip": true
+      },
+      "statistics": "counts; one refuted true claim would reject",
+      "conclusion": "All acceptance criteria met. The false families are of kinds the search was designed for.",
+      "role": "acceptance test fixed in docs/V4_AUDIT.md before the code was written"
+    },
+    {
+      "id": "V4-03",
+      "date": "2026-12-26",
+      "question": "Phase 3 acceptance: does Lean prove the 50 textbook claims and none of their 50 false variants, using only the standard axioms?",
+      "binary": "version 0.3.0.0 plus phases 1 to 3",
+      "configuration": "typedgp-bench --lean-acceptance --lean-bin <lean 4.37.1> --lean-project lean",
+      "data": "50 true and 50 false claims in src/TypedGP/Exact/Textbook.hs, fixed before the run",
+      "seeds": "none; Lean is deterministic",
+      "runtime": "1347 s on a hard disk with Mathlib cached; proofs alone about 980 s",
+      "toolchain": "Lean 4.37.1, Mathlib v4.37.1 commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "results": {
+        "true_proved": "50 of 50",
+        "false_proved": "0 of 50",
+        "axioms": "propext, Classical.choice, Quot.sound",
+        "per_tactic_true_proved": {
+          "norm_num": 12,
+          "ring": 14,
+          "field_simp, ring": 16,
+          "positivity": 2,
+          "nlinarith with squares": 21,
+          "simp with known facts": 45,
+          "nlinarith with known facts": 30,
+          "facts from the hypotheses": 42
+        },
+        "earlier_runs": "44 of 50 with 7 tactics; 49 of 50 with the eighth; 50 of 50 after adding (v-1)^2 and (v+1)^2 hints; 0 false proved in every run",
+        "example_registry": "7 of 8 open claims formally verified; abs(sin x) <= abs x not proved"
+      },
+      "statistics": "counts; one false claim proved would reject",
+      "conclusion": "All acceptance criteria met. The tactic list was adjusted after seeing failures on these same claims, so 50 of 50 is a fit, not a test on unseen claims.",
+      "role": "acceptance test fixed in docs/V4_AUDIT.md before the code was written"
+    },
+    {
+      "id": "V4-04",
+      "date": "2026-12-26",
+      "question": "Phase 4 acceptance: are recurrences rediscovered on 50 held-out classical sequences, and what share of identity and inequality search outputs is non-trivial and verified?",
+      "binary": "version 0.3.0.0 plus phases 1 to 4",
+      "configuration": "typedgp-bench --sequences acceptance; typedgp --discover --registry experiments/discoveries.json; typedgp --formalise --registry experiments/discoveries.json",
+      "data": "50 sequences in src/TypedGP/Exact/Classics.hs (40 holonomic, 10 not), fixed before the guesser; development set of 11 others",
+      "seeds": "discovery seed 1; the guesser has none",
+      "runtime": "7.4 s for the sequences; 36 s for the search; 3484 s for Lean on the hard disk",
+      "results": {
+        "holonomic_found": "40 of 40",
+        "non_holonomic_nothing_found": "10 of 10",
+        "checked_equations_not_used": "84 to 95",
+        "closed_forms": 16,
+        "seen_before_run": "Catalan and primes, by hand; guesser not changed after",
+        "identity_candidates": 891,
+        "identity_domain_artefacts": 500,
+        "identity_false": 8,
+        "identity_redundant": 333,
+        "identity_survivors": 50,
+        "inequality_candidates": 2376,
+        "inequality_domain_artefacts": 1044,
+        "inequality_false": 29,
+        "inequality_redundant": 1076,
+        "inequality_survivors": 227,
+        "merged_by_normal_form_before_pairing": 7452,
+        "lean_proved": "148 of 277 (23 of 50 identities, 125 of 227 inequalities)",
+        "verified_share": "148 of 3267 candidates (4.5%); of 1723 judged (8.6%)"
+      },
+      "statistics": "counts",
+      "conclusion": "Acceptance met. Survivors still include weakenings and monotone images of earlier ones, so 277 is an upper bound on distinct statements.",
+      "role": "acceptance test fixed in docs/V4_AUDIT.md before the code was written"
+    },
+    {
+      "id": "V4-05",
+      "date": "2026-12-26",
+      "question": "Phase 5 acceptance: what share of 100 summation identities and inequalities, fixed before the proof search, does it prove, and does it prove any of 20 false variants?",
+      "binary": "version 0.3.0.0 plus phases 1 to 5",
+      "configuration": "typedgp-bench --proofs acceptance; typedgp-bench --proofs-lean --lean-bin <lean> --lean-project lean",
+      "data": "100 true and 20 false claims in src/TypedGP/Exact/ProofSet.hs, written before src/TypedGP/Exact/Prove.hs; development set of 12 true and 3 false claims in the same module",
+      "seeds": "none; the search is deterministic",
+      "runtime": "1.5 s for TypedGP on all 120; 2970 s for Lean on the hard disk, loading Mathlib included",
+      "results": {
+        "true_proved": "96 of 100",
+        "false_proved": "0 of 20",
+        "by_group": "polynomial sums 30/30, telescoping 12/12, products 13/13, inequalities with sums 11/15, one real variable 15/15, absolute values 15/15",
+        "checker_before_phase5": "2 of 100 proved, 0 refuted; all 20 false refuted",
+        "lean_true_proved": "54 of 100, all among TypedGP's 96 (30 of 70 with sums, 24 of 30 without)",
+        "lean_false_proved": "0 of 20",
+        "lean_axioms": "propext, Classical.choice, Quot.sound",
+        "acceptance_runs": "1, plus 1 after a change that only prints and re-checks certificates; same verdicts"
+      },
+      "statistics": "counts",
+      "conclusion": "Acceptance met at 96%. Not blind in the strict sense: the methods were chosen after the set was written, by the same author. The four misses need a strengthened lemma, an induction variable inside a product's body, a square root, or a different multiplier. 42 of the 96 proofs rest on TypedGP's exact arithmetic alone.",
+      "role": "acceptance test fixed in docs/V4_AUDIT.md; set written before the code"
+    },
+    {
+      "id": "V4-06",
+      "date": "2026-12-27",
+      "question": "Phase 6 acceptance: can TypedGP enclose the first 100 nontrivial zeros of zeta with proven error bounds, prove there are no others below them, and match the published values?",
+      "binary": "version 0.3.0.0 plus phases 1 to 6",
+      "configuration": "typedgp-bench --zeros-check (precision 96 bits, enclosure width 2^-40)",
+      "data": "none for the search; A. Odlyzko, table zeros1 (first 101 values, stated accuracy 3e-9), in src/TypedGP/Exact/ZetaZeros.hs, for comparison only",
+      "seeds": "none; deterministic",
+      "runtime": "48 s on one core",
+      "results": {
+        "zeros_enclosed": "100 of 100",
+        "widest_enclosure": "9.0e-13",
+        "count": "N(236.888671) in [99.999999, 100.000001], so 100; complete on the first grid",
+        "agree_with_published": "100 of 100 within 3e-9",
+        "largest_distance": "5.0e-10",
+        "zeta_evaluations": 1398,
+        "known_values": "zeta(2), zeta(3), zeta(1/2), zeta(0), zeta(-1), zeta(-2) to 25 digits; zeta(4) overlaps pi^4/90; functional equation at -1/2 + 3i"
+      },
+      "statistics": "counts",
+      "conclusion": "Acceptance met. Rigorous given the correctness of the Haskell code and the DLMF Stirling bound; not formally verified. Proves nothing about RH.",
+      "role": "acceptance test fixed in docs/V4_AUDIT.md before the code was written"
+    },
+    {
+      "id": "V4-07",
+      "date": "2026-12-27",
+      "question": "Phase 7 acceptance: do the 18 known results fixed in docs/RIEMANN_RESEARCH_PLAN.md all check, does Lean confirm the Mathlib theorems named there, and do claims with zeta translate and prove in Lean?",
+      "binary": "version 0.3.0.0 plus phases 1 to 7",
+      "configuration": "typedgp-bench --riemann; typedgp-bench --riemann-lean --lean-bin <lean> --lean-project lean",
+      "data": "none; Odlyzko zeros1 for comparison in R14; 12 true and 5 false claims with zeta in src/TypedGP/Exact/Riemann.hs",
+      "seeds": "none; deterministic",
+      "runtime": "58 s for TypedGP; Lean 2341 s (first run), second run shorter with Mathlib in the disk cache",
+      "results": {
+        "typedgp_known_results": "18 of 18 checked in full",
+        "largest_abs_S_T": "0.3127 against a bound of at least 2.51",
+        "lean_mathlib_statements": "14 of 14 on the second run (first run 13 of 14: missing open scoped ComplexOrder)",
+        "lean_true_claims": "10 of 12 on the second run (first run 1 of 12: proof blocks mis-indented)",
+        "lean_false_claims": "0 of 5 in both runs",
+        "typedgp_checker_claims": "true: 10 proved, 2 undecided equalities with pi; false: 5 of 5 refuted",
+        "lean_axioms": "propext, Classical.choice, Quot.sound"
+      },
+      "statistics": "counts",
+      "conclusion": "Acceptance met. Two Lean runs; the second after fixing two bugs in the generated text, with no tuning to the failing claims. Nothing here bears on RH itself.",
+      "role": "acceptance list fixed in docs/RIEMANN_RESEARCH_PLAN.md before the code was written"
+    }
+  ]
+}

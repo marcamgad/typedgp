@@ -1,0 +1,531 @@
+-- | The language of claims: exact numbers, declared variables, and statements.
+--
+-- The search language "TypedGP.Expr" works in floating point, which is right for
+-- fitting and wrong for saying that something holds. Here numbers are exact
+-- rationals, π and e are symbols, every variable has a declared type, and a claim
+-- states its assumptions:
+--
+-- > forall x y : real. x > 0, y > 0 => sqrt(x)^2 * y = x * y
+--
+-- __Meaning.__ A claim says: for all values of the declared types that satisfy the
+-- assumptions, and at which both sides are defined in ordinary real arithmetic,
+-- the relation holds. Definedness is part of the meaning, and whoever proves a
+-- claim must say where its sides are defined ("TypedGP.Exact.Normal").
+module TypedGP.Exact.Term
+  ( Term (..)
+  , Fun (..)
+  , BigOp (..)
+  , bigLimit
+  , Domain (..)
+  , Op (..)
+  , Relation (..)
+  , Claim (..)
+  , funName
+  , domainName
+  , opSymbol
+    -- * Reading and writing
+  , parseTerm
+  , parseClaim
+  , renderTerm
+  , renderRelation
+  , renderClaim
+  , tidy
+    -- * Values
+  , exactValue
+  , substitute
+  , termVariables
+  , claimIsGround
+    -- * The search language
+  , toExpr
+  , fromExpr
+  ) where
+
+import Data.Char (isAlpha, isAlphaNum, isDigit, isSpace)
+import Data.List (nub)
+import Data.Ratio (denominator, numerator, (%))
+
+import qualified TypedGP.Expr as E
+import TypedGP.Exact.Zeta (bernoulli)
+
+data Fun = Sin | Cos | Exp | Log | Sqrt | Abs | Zeta
+  deriving (Eq, Ord, Show, Enum, Bounded)
+
+-- | Exponents are whole numbers. Roots are written with @sqrt@.
+data Term
+  = Num Rational
+  | Pi
+  | Euler
+  | Var String
+  | Neg Term
+  | Add Term Term
+  | Sub Term Term
+  | Mul Term Term
+  | Div Term Term
+  | Pow Term Integer
+  | Fn Fun Term
+  | Big BigOp String Term Term Term
+    -- ^ @Big op k lo hi body@: the sum or product of @body@ for the whole
+    -- numbers @k@ from @lo@ to @hi@. Empty when @hi < lo@: 0 for a sum, 1 for
+    -- a product. The index @k@ is bound inside @body@ only.
+  deriving (Eq, Ord, Show)
+
+data BigOp = SumOf | ProductOf
+  deriving (Eq, Ord, Show, Enum, Bounded)
+
+-- | The most terms a sum or product is expanded to when computing a value;
+-- beyond it the value is not computed.
+bigLimit :: Integer
+bigLimit = 200
+
+-- | The naturals include 0.
+data Domain = Naturals | Integers | Rationals | Reals
+  deriving (Eq, Ord, Show, Enum, Bounded)
+
+data Op = Equal | Unequal | Less | AtMost | Greater | AtLeast
+  deriving (Eq, Ord, Show, Enum, Bounded)
+
+data Relation = Relation Op Term Term
+  deriving (Eq, Ord, Show)
+
+data Claim = Claim
+  { claimVariables :: ![(String, Domain)]
+  , claimAssumptions :: ![Relation]
+  , claimConclusion :: !Relation
+  } deriving (Eq, Show)
+
+funName :: Fun -> String
+funName f = case f of
+  Sin -> "sin"
+  Cos -> "cos"
+  Exp -> "exp"
+  Log -> "log"
+  Sqrt -> "sqrt"
+  Abs -> "abs"
+  Zeta -> "zeta"
+
+domainName :: Domain -> String
+domainName d = case d of
+  Naturals -> "nat"
+  Integers -> "int"
+  Rationals -> "rat"
+  Reals -> "real"
+
+opSymbol :: Op -> String
+opSymbol o = case o of
+  Equal -> "="
+  Unequal -> "/="
+  Less -> "<"
+  AtMost -> "<="
+  Greater -> ">"
+  AtLeast -> ">="
+
+reserved :: [String]
+reserved = ["pi", "e", "forall", "nat", "int", "rat", "real", "sum", "prod"] ++ map funName [minBound .. maxBound]
+
+-- Values -----------------------------------------------------------------------
+
+-- | The exact value, where rational arithmetic gives one: no π, no e, no
+-- function except @abs@, @sqrt@ of a square, and @zeta@ at 0 and the negative
+-- whole numbers. 'Nothing' also where a side is
+-- undefined.
+exactValue :: [(String, Rational)] -> Term -> Maybe Rational
+exactValue env = go
+  where
+    go t = case t of
+      Num r -> Just r
+      Var v -> lookup v env
+      Neg a -> negate <$> go a
+      Add a b -> (+) <$> go a <*> go b
+      Sub a b -> (-) <$> go a <*> go b
+      Mul a b -> (*) <$> go a <*> go b
+      Div a b -> do { x <- go a; y <- go b; if y == 0 then Nothing else Just (x / y) }
+      Pow a n -> do { x <- go a; if n < 0 && x == 0 then Nothing else Just (x ^^ n) }
+      Fn Abs a -> abs <$> go a
+      Fn Sqrt a -> go a >>= rationalRoot
+      Fn Exp a -> go a >>= \x -> if x == 0 then Just 1 else Nothing
+      Fn Log a -> go a >>= \x -> if x == 1 then Just 0 else Nothing
+      Fn Sin a -> go a >>= \x -> if x == 0 then Just 0 else Nothing
+      Fn Cos a -> go a >>= \x -> if x == 0 then Just 1 else Nothing
+      -- At 0 and the negative whole numbers: zeta(-n) = -B_(n+1) / (n+1).
+      Fn Zeta a -> go a >>= \x -> if x == 0 then Just (-1 / 2)
+        else if denominator x == 1 && x < 0 && x >= -400 then Just (zetaAtNegative (negate (numerator x))) else Nothing
+      Big op k lo hi body -> do
+        (from, to) <- bigRange env lo hi
+        let step acc i = do
+              v <- exactValue ((k, fromInteger i) : env) body
+              let acc' = case op of { SumOf -> acc + v; ProductOf -> acc * v }
+              if tooBig acc' then Nothing else Just acc'
+        foldl (\acc i -> acc >>= \a -> step a i) (Just (case op of { SumOf -> 0; ProductOf -> 1 })) [from .. to]
+      Pi -> Nothing
+      Euler -> Nothing
+
+-- | zeta(-n) for a whole n >= 1.
+zetaAtNegative :: Integer -> Rational
+zetaAtNegative n = negate (bernoulli (fromInteger n + 1)) / fromInteger (n + 1)
+
+-- | Past this many bits in a numerator or denominator, a sum or product is not
+-- computed: the counterexample search would otherwise spend minutes on one
+-- value.
+bigBits :: Int
+bigBits = 4096
+
+tooBig :: Rational -> Bool
+tooBig q = abs (numerator q) >= bigBound || denominator q >= bigBound
+
+bigBound :: Integer
+bigBound = 2 ^ bigBits
+
+-- | The whole-number range of a sum or product, if its bounds have values that
+-- are whole numbers and it has at most 'bigLimit' terms.
+bigRange :: [(String, Rational)] -> Term -> Term -> Maybe (Integer, Integer)
+bigRange env lo hi = do
+  a <- exactValue env lo
+  b <- exactValue env hi
+  if denominator a /= 1 || denominator b /= 1 || numerator b - numerator a + 1 > bigLimit then Nothing else Just (numerator a, numerator b)
+
+-- | The square root of a rational, if it is rational.
+rationalRoot :: Rational -> Maybe Rational
+rationalRoot r
+  | r < 0 = Nothing
+  | otherwise = (%) <$> whole (numerator r) <*> whole (denominator r)
+  where
+    whole n = let s = isqrt n in if s * s == n then Just s else Nothing
+    isqrt :: Integer -> Integer
+    isqrt 0 = 0
+    isqrt n = go n
+      where go x = let y = (x + n `div` x) `div` 2 in if y >= x then x else go y
+
+substitute :: [(String, Rational)] -> Term -> Term
+substitute env = go
+  where
+    go t = case t of
+      Var v -> maybe t Num (lookup v env)
+      Neg a -> Neg (go a)
+      Add a b -> Add (go a) (go b)
+      Sub a b -> Sub (go a) (go b)
+      Mul a b -> Mul (go a) (go b)
+      Div a b -> Div (go a) (go b)
+      Pow a n -> Pow (go a) n
+      Fn f a -> Fn f (go a)
+      Big op k lo hi body -> Big op k (go lo) (go hi) (substitute [ p | p@(v, _) <- env, v /= k ] body)
+      _ -> t
+
+termVariables :: Term -> [String]
+termVariables t = nub (go t)
+  where
+    go u = case u of
+      Var v -> [v]
+      Neg a -> go a
+      Add a b -> go a ++ go b
+      Sub a b -> go a ++ go b
+      Mul a b -> go a ++ go b
+      Div a b -> go a ++ go b
+      Pow a _ -> go a
+      Fn _ a -> go a
+      Big _ k lo hi body -> go lo ++ go hi ++ filter (/= k) (go body)
+      _ -> []
+
+claimIsGround :: Claim -> Bool
+claimIsGround = null . claimVariables
+
+-- | The form a term has after being written and read: a minus sign in front of a
+-- number, and a quotient of two numbers, become a number.
+tidy :: Term -> Term
+tidy t = case t of
+  Neg a -> case tidy a of
+    Num r -> Num (negate r)
+    a' -> Neg a'
+  Div a b -> case (tidy a, tidy b) of
+    (Num x, Num y) | y /= 0 -> Num (x / y)
+    (a', b') -> Div a' b'
+  Add a b -> Add (tidy a) (tidy b)
+  Sub a b -> Sub (tidy a) (tidy b)
+  Mul a b -> Mul (tidy a) (tidy b)
+  Pow a n -> Pow (tidy a) n
+  Fn f a -> Fn f (tidy a)
+  Big op k lo hi body -> Big op k (tidy lo) (tidy hi) (tidy body)
+  _ -> t
+
+-- Writing ------------------------------------------------------------------------
+
+renderTerm :: Term -> String
+renderTerm = at 0
+  where
+    -- 1 sums, 2 products, 3 minus signs, 4 powers, 5 atoms
+    at :: Int -> Term -> String
+    at p t = let (q, s) = shown t in if q < p then "(" ++ s ++ ")" else s
+    shown t = case t of
+      Num r
+        | denominator r /= 1 -> (5, "(" ++ show (numerator r) ++ "/" ++ show (denominator r) ++ ")")
+        | r < 0 -> (3, show (numerator r))
+        | otherwise -> (5, show (numerator r))
+      Pi -> (5, "pi")
+      Euler -> (5, "e")
+      Var v -> (5, v)
+      Neg a -> (3, "-" ++ at 4 a)
+      Add a b -> (1, at 1 a ++ " + " ++ at 2 b)
+      Sub a b -> (1, at 1 a ++ " - " ++ at 2 b)
+      Mul a b -> (2, at 2 a ++ " * " ++ at 3 b)
+      Div a b -> (2, at 2 a ++ " / " ++ at 3 b)
+      Pow a n -> (4, at 5 a ++ "^" ++ show n)
+      Fn f a -> (5, funName f ++ "(" ++ at 0 a ++ ")")
+      Big op k lo hi body -> (5, (case op of { SumOf -> "sum"; ProductOf -> "prod" }) ++ "(" ++ k ++ " = " ++ at 0 lo ++ " .. " ++ at 0 hi ++ ", " ++ at 0 body ++ ")")
+
+renderRelation :: Relation -> String
+renderRelation (Relation o a b) = renderTerm a ++ " " ++ opSymbol o ++ " " ++ renderTerm b
+
+renderClaim :: Claim -> String
+renderClaim c = binders ++ assumptions ++ renderRelation (claimConclusion c)
+  where
+    binders
+      | null (claimVariables c) = ""
+      | otherwise = "forall " ++ commaSep [ unwords (map fst g) ++ " : " ++ domainName d | g@((_, d) : _) <- groups (claimVariables c) ] ++ ". "
+    assumptions
+      | null (claimAssumptions c) = ""
+      | otherwise = commaSep (map renderRelation (claimAssumptions c)) ++ " => "
+    commaSep = foldr1 (\a b -> a ++ ", " ++ b)
+    groups [] = []
+    groups (x : xs) = let (same, rest) = span ((== snd x) . snd) xs in (x : same) : groups rest
+
+-- Reading -------------------------------------------------------------------------
+
+data Token = TNum Rational | TName String | TSym String
+  deriving (Eq, Show)
+
+tokens :: String -> Either String [Token]
+tokens s = case s of
+  [] -> Right []
+  c : rest
+    | isSpace c -> tokens rest
+    | isDigit c -> let (v, more) = number s in (TNum v :) <$> tokens more
+    | isAlpha c -> let (w, more) = span (\x -> isAlphaNum x || x == '_' || x == '\'') s in (TName w :) <$> tokens more
+    | Just sym <- symbolAt s -> (TSym sym :) <$> tokens (drop (length sym) s)
+    | otherwise -> Left ("unexpected character " ++ show c)
+  where
+    symbolAt t = case [ x | x <- ["<=", ">=", "/=", "!=", "=>", "+", "-", "*", "/", "^", "(", ")", "=", "<", ">", ",", ".", ":"], take (length x) t == x ] of
+      (x : _) -> Just (if x == "!=" then "/=" else x)
+      [] -> Nothing
+
+-- | A decimal number, read exactly: @0.1@ is one tenth.
+number :: String -> (Rational, String)
+number s =
+  let (digits, r1) = span isDigit s
+      (fraction, r2) = case r1 of
+        '.' : d : more | isDigit d -> let (f, m) = span isDigit (d : more) in (f, m)
+        _ -> ("", r1)
+      (scale, r3) = case r2 of
+        e : more | e `elem` "eE", (sign, m) <- signed more, (ds@(_ : _), m') <- span isDigit m -> (sign (read ds :: Integer), m')
+        _ -> (0, r2)
+      signed ('-' : m) = (negate, m)
+      signed ('+' : m) = (id, m)
+      signed m = (id, m)
+      mantissa = read (digits ++ fraction) % (10 ^ length fraction) :: Rational
+  in (mantissa * 10 ^^ scale, r3)
+
+newtype Parser a = Parser { runParser :: [Token] -> Either String (a, [Token]) }
+
+instance Functor Parser where
+  fmap f (Parser p) = Parser (\ts -> fmap (\(a, r) -> (f a, r)) (p ts))
+instance Applicative Parser where
+  pure a = Parser (\ts -> Right (a, ts))
+  Parser f <*> Parser p = Parser (\ts -> case f ts of
+    Left e -> Left e
+    Right (g, r) -> fmap (\(a, r') -> (g a, r')) (p r))
+instance Monad Parser where
+  Parser p >>= k = Parser (\ts -> case p ts of
+    Left e -> Left e
+    Right (a, r) -> runParser (k a) r)
+
+peek :: Parser (Maybe Token)
+peek = Parser (\ts -> Right (case ts of { (t : _) -> Just t; [] -> Nothing }, ts))
+
+advance :: Parser ()
+advance = Parser (\ts -> Right ((), drop 1 ts))
+
+failure :: String -> Parser a
+failure e = Parser (\ts -> Left (e ++ case ts of { (t : _) -> " near " ++ describe t; [] -> " at the end" }))
+  where describe t = case t of { TNum r -> show (fromRational r :: Double); TName n -> n; TSym x -> x }
+
+symbol :: String -> Parser ()
+symbol x = peek >>= \t -> if t == Just (TSym x) then advance else failure ("expected " ++ show x)
+
+optionalSymbol :: String -> Parser Bool
+optionalSymbol x = peek >>= \t -> if t == Just (TSym x) then advance >> pure True else pure False
+
+complete :: Parser a -> String -> Either String a
+complete p s = do
+  ts <- tokens s
+  (a, rest) <- runParser p ts
+  case rest of
+    [] -> Right a
+    (t : _) -> Left ("unexpected " ++ show t)
+
+parseTerm :: String -> Either String Term
+parseTerm = complete expr
+
+expr :: Parser Term
+expr = term >>= more
+  where
+    more acc = peek >>= \t -> case t of
+      Just (TSym "+") -> advance >> term >>= more . Add acc
+      Just (TSym "-") -> advance >> term >>= more . Sub acc
+      _ -> pure acc
+
+term :: Parser Term
+term = unary >>= more
+  where
+    more acc = peek >>= \t -> case t of
+      Just (TSym "*") -> advance >> unary >>= more . Mul acc
+      Just (TSym "/") -> advance >> unary >>= more . divide acc
+      Just (TSym "(") -> unary >>= more . Mul acc
+      Just (TNum _) -> unary >>= more . Mul acc
+      Just (TName n) | n `notElem` ["forall"] -> unary >>= more . Mul acc
+      _ -> pure acc
+    divide (Num x) (Num y) | y /= 0 = Num (x / y)
+    divide a b = Div a b
+
+unary :: Parser Term
+unary = peek >>= \t -> case t of
+  Just (TSym "-") -> advance >> unary >>= \u -> pure (case u of { Num r -> Num (negate r); _ -> Neg u })
+  _ -> power
+
+power :: Parser Term
+power = atom >>= \a -> peek >>= \t -> case t of
+  Just (TSym "^") -> advance >> exponent' >>= \n -> pure (Pow a n)
+  _ -> pure a
+  where
+    exponent' = do
+      bracketed <- optionalSymbol "("
+      negative <- optionalSymbol "-"
+      t <- peek
+      n <- case t of
+        Just (TNum r) | denominator r == 1 -> advance >> pure (numerator r)
+        _ -> failure "only whole-number powers can be written; use sqrt for a square root"
+      if bracketed then symbol ")" else pure ()
+      pure (if negative then negate n else n)
+
+atom :: Parser Term
+atom = peek >>= \t -> case t of
+  Just (TNum r) -> advance >> pure (Num r)
+  Just (TSym "(") -> advance >> expr >>= \e -> symbol ")" >> pure e
+  Just (TName "pi") -> advance >> pure Pi
+  Just (TName "e") -> advance >> pure Euler
+  Just (TName n) | n `elem` ["sum", "prod"] -> do
+    advance
+    symbol "("
+    k <- peek >>= \t' -> case t' of
+      Just (TName i) | i `notElem` reserved -> advance >> pure i
+      _ -> failure "expected the index, as in sum(k = 1 .. n, k^2)"
+    symbol "="
+    lo <- expr
+    symbol "."
+    symbol "."
+    hi <- expr
+    symbol ","
+    body <- expr
+    symbol ")"
+    pure (Big (if n == "sum" then SumOf else ProductOf) k lo hi body)
+  Just (TName n)
+    | (f : _) <- [ f | f <- [minBound .. maxBound], funName f == n ] -> advance >> symbol "(" >> expr >>= \e -> symbol ")" >> pure (Fn f e)
+    | n `elem` reserved -> failure ("unexpected " ++ show n)
+    | otherwise -> advance >> pure (Var n)
+  _ -> failure "expected a number, a variable or a bracket"
+
+relation :: Parser Relation
+relation = do
+  a <- expr
+  t <- peek
+  o <- case t of
+    Just (TSym s) | (o : _) <- [ o | o <- [minBound .. maxBound], opSymbol o == s ] -> advance >> pure o
+    _ -> failure "expected =, /=, <, <=, > or >="
+  b <- expr
+  pure (Relation o a b)
+
+-- | @forall x y : real, n : nat. assumptions => conclusion@. The binders and the
+-- assumptions may be left out. Every variable must be declared.
+parseClaim :: String -> Either String Claim
+parseClaim s = do
+  c <- complete claim s
+  let declared = map fst (claimVariables c)
+      used = nub (concat [ termVariables a ++ termVariables b | Relation _ a b <- claimConclusion c : claimAssumptions c ])
+  case ([ v | v <- used, v `notElem` declared ], [ v | (i, v) <- zip [0 :: Int ..] declared, v `elem` drop (i + 1) declared ]) of
+    ((v : _), _) -> Left ("the variable " ++ v ++ " is not declared; begin with \"forall " ++ v ++ " : real.\" or another type")
+    (_, (v : _)) -> Left ("the variable " ++ v ++ " is declared twice")
+    _ -> Right c
+  where
+    claim = do
+      t <- peek
+      vars <- if t == Just (TName "forall") then advance >> binders else pure []
+      first <- relations
+      arrow <- optionalSymbol "=>"
+      if arrow
+        then relation >>= \c -> pure (Claim vars first c)
+        else case first of
+          [c] -> pure (Claim vars [] c)
+          _ -> failure "several relations need \"=>\" before the last"
+    binders = do
+      g <- group
+      more <- optionalSymbol ","
+      if more then (g ++) <$> binders else symbol "." >> pure g
+    group = do
+      names <- many1Name
+      symbol ":"
+      t <- peek
+      d <- case t of
+        Just (TName n) | (d : _) <- [ d | d <- [minBound .. maxBound], domainName d == n ] -> advance >> pure d
+        _ -> failure "expected nat, int, rat or real"
+      pure [ (n, d) | n <- names ]
+    many1Name = peek >>= \t -> case t of
+      Just (TName n) | n `notElem` reserved -> advance >> ((n :) <$> manyName)
+      _ -> failure "expected a variable name"
+    manyName = peek >>= \t -> case t of
+      Just (TName n) | n `notElem` reserved -> advance >> ((n :) <$> manyName)
+      _ -> pure []
+    relations = do
+      r <- relation
+      more <- optionalSymbol ","
+      if more then (r :) <$> relations else pure [r]
+
+-- The search language ---------------------------------------------------------------
+
+-- | For numerical work. The search language protects its functions: @sqrt@ of a
+-- negative number is the root of its magnitude there, so this is only faithful
+-- where the term is defined.
+toExpr :: Term -> E.Expr
+toExpr t = case t of
+  Num r -> E.Const (fromRational r)
+  Pi -> E.Const pi
+  Euler -> E.Const (exp 1)
+  Var v -> E.Var v
+  Neg a -> E.Mul (E.Const (-1)) (toExpr a)
+  Add a b -> E.Add (toExpr a) (toExpr b)
+  Sub a b -> E.Sub (toExpr a) (toExpr b)
+  Mul a b -> E.Mul (toExpr a) (toExpr b)
+  Div a b -> E.Div (toExpr a) (toExpr b)
+  Pow a n -> E.Pow (toExpr a) (E.Const (fromIntegral n))
+  Fn f a -> (case f of { Sin -> E.Sin; Cos -> E.Cos; Exp -> E.Exp; Log -> E.Log; Sqrt -> E.Sqrt; Abs -> E.Abs; Zeta -> E.Zeta }) (toExpr a)
+  Big SumOf k lo hi body -> E.Sum k (toExpr lo) (toExpr hi) (toExpr body)
+  -- The search language has no products: exp of a sum of logs, faithful only
+  -- where every factor is positive.
+  Big ProductOf k lo hi body -> E.Exp (E.Sum k (toExpr lo) (toExpr hi) (E.Log (toExpr body)))
+
+-- | A found formula as a claim term. Its decimal constants become the exact
+-- rationals they are in binary. 'Nothing' for what claims cannot say: a power
+-- that is not a whole number, @tanh@, @gamma@, @zeta@ and sums.
+fromExpr :: E.Expr -> Maybe Term
+fromExpr e = case e of
+  E.Const c | isNaN c || isInfinite c -> Nothing
+            | otherwise -> Just (Num (toRational c))
+  E.Var v -> Just (Var v)
+  E.Add a b -> Add <$> fromExpr a <*> fromExpr b
+  E.Sub a b -> Sub <$> fromExpr a <*> fromExpr b
+  E.Mul a b -> Mul <$> fromExpr a <*> fromExpr b
+  E.Div a b -> Div <$> fromExpr a <*> fromExpr b
+  E.Pow a (E.Const c) | c == fromIntegral (round c :: Integer), abs c < 1.0e6 -> (`Pow` round c) <$> fromExpr a
+  E.Sin a -> Fn Sin <$> fromExpr a
+  E.Cos a -> Fn Cos <$> fromExpr a
+  E.Exp a -> Fn Exp <$> fromExpr a
+  E.Log a -> Fn Log <$> fromExpr a
+  E.Sqrt a -> Fn Sqrt <$> fromExpr a
+  E.Abs a -> Fn Abs <$> fromExpr a
+  _ -> Nothing

@@ -20,7 +20,7 @@
 -- 'crossoverTakesTheOlderParent'.
 module AgeFitnessSpec (tests) where
 
-import TypedGP.Config (Config (..), SelectionStrategy (..), defaultConfig)
+import TypedGP.Config (Config (..), SelectionStrategy (..), classicConfig)
 import TypedGP.Data.Dataset (Dataset, sampleDataset)
 import TypedGP.Expr (Expr (..))
 import TypedGP.Population
@@ -42,7 +42,7 @@ dataset :: Dataset
 dataset = fst (sampleDataset ["x", "y"] (-3.0, 3.0) 30 target (mkSeed 4242))
 
 baseConfig :: Config
-baseConfig = defaultConfig
+baseConfig = classicConfig
   { cfgPopulationSize = 20
   , cfgGenerations = 1
   , cfgElitism = 0

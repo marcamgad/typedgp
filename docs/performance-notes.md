@@ -110,18 +110,56 @@ Two mistaken conclusions came from the same errors, so they are rules now:
 - Use the profiler to find *where* to look, and timing A/Bs to decide whether
   a change paid.
 
-## 6. What would actually be faster
+## 6. Column-wise evaluation: 3.7× on one core, kept (2026-12)
 
-Evaluation is the majority of the cost, and evaluating one point at a time is
-the ceiling. The change with real headroom is **column-wise evaluation**:
-evaluate each node over *all* points at once, so dispatch is paid once per
-node per individual rather than once per node per point, and the inner loops
-run over unboxed `Double` buffers. That stays within the zero-dependency rule
-— `Foreign.Marshal.Array` and `Storable Double` are in `base`. It is a larger
-change than closure compilation and needs its own design note first.
+This section used to predict that evaluating each node over all points at once
+was the change with real headroom. It was built (`Vector`, `Columns`) and is.
 
-Smaller, independent candidates, each needing an A/B before being kept:
+| | row by row | columns |
+|---|---|---|
+| same nine-problem job, `-N1` | 9.5 s | 2.6 s |
+| same, `-N8` | 4.7 s | 2.0 s |
 
-- Constant refinement runs on elites serially and could be parallelised.
-- `shuffle` is O(n²) via list removal. It is harmless for the one-off holdout
-  split, but lexicase calls it once per selection event on the case list.
+Output is identical seed by seed, and a test compares `predictions` with `eval`
+bit for bit. `sum` still falls back to one row at a time, because its body
+depends on an index as well as a row.
+
+## 7. The accuracy-versus-size front: 95% of a large run, fixed (2026-12)
+
+Found while testing whether islands use many cores better. With a population of
+4000, eight cores were *slower* than one: 28 s against 15 s.
+
+The profile named two functions, `paretoRanks` and `dominates`, with 84% of the
+time at a population of 1500 and 96% at 4000. Every run computes the front once
+at the end, and doing so compared every pair of formulas on one core and built a
+list of every dominance relation, for the garbage collector to copy.
+
+With two objectives, sorting and sweeping gives the same ranks. A test compares
+the two on 200 random sets with many ties.
+
+| population 4000, 20 generations | before | after |
+|---|---|---|
+| `-N1` | 14.9 s | 1.3 s |
+| `-N8` | 28.5 s | 0.7 s |
+
+Output is byte-identical under tournament, Pareto and age-fitness selection. The
+last two rank every generation and became about four times faster at a population
+of 300.
+
+**The lesson:** this cost was in the audit's complexity table as "P²" and was
+dismissed because it runs once. Nobody had multiplied it out.
+
+## 8. Tried without effect (2026-12)
+
+- **Islands.** At a population of 4000 on eight cores, eight islands were about
+  15% faster than one population, and no more accurate. Removed.
+- **A larger allocation area** (`-A16m`, `-A64m`, `-n4m`). About 10% faster at a
+  population of 4000, no different or slower at the default size. The default
+  stays `-N`.
+- **Growing terms at every refinement.** 60% slower and no more accurate than
+  doing it once at the end. Off by default.
+
+## 9. What is left
+
+Breeding and selection are serial. At the default population that hardly shows,
+because a whole run takes under half a second. At 4000, eight cores give 1.8×.

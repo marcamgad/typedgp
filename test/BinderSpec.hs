@@ -14,7 +14,7 @@
 module BinderSpec (tests) where
 
 import TypedGP.Checkpoint (parseExprS, renderExprS)
-import TypedGP.Config (Config (..), defaultConfig)
+import TypedGP.Config (Config (..), classicConfig)
 import TypedGP.Differentiate (differentiate)
 import TypedGP.Eval
   ( DomainError (IterationCapped)
@@ -44,7 +44,7 @@ import TypedGP.Random (Seed, mkSeed)
 import TypedGP.Simplify (simplify)
 
 cfg :: Config
-cfg = defaultConfig { cfgVariables = ["x", "y"] }
+cfg = classicConfig { cfgVariables = ["x", "y"] }
 
 -- | @sum(i = 1 .. 3, i * x)@, wrapped so the binder is not at the root.
 --
