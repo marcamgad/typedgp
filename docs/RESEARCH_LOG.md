@@ -1,5 +1,16 @@
 # Research log
 
+<!-- defect-notice -->
+> **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
+> 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
+> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+>
+> "No false claim was proved" is true only of the test sets it is said about. [Details](V5_AUDIT.md).
+<!-- /defect-notice -->
+
 Decisions and what came of them, newest last. Measurements are in
 [experiments/registry.json](../experiments/registry.json).
 
@@ -167,3 +178,65 @@ published version 3 numbers stay true.
 - **What it is not.** Lagarias's inequality holds up to 10,000, and Trudgian's bound holds with a
   wide margin, the largest |S(T)| being 0.31. Both are what everyone expects, and neither is
   evidence that could settle RH.
+
+## 2026-12-27 · Version 4, phase 8
+
+- **The first comparison with other programs.** PySR 2.7.3 and gplearn 0.4.3, on 50 equations TypedGP had not been run
+  on. Results and limits: [SOTA_COMPARISON_REPORT.md](SOTA_COMPARISON_REPORT.md).
+- **The fixed test** at 300 seconds favours TypedGP over PySR by 16 points (p = 0.009 corrected).
+- **It was not believed at first sight,** because PySR got worse with noise as it got more time. Reading all the misses
+  showed why: the judge forgives an added constant, which TypedGP nearly always prints, and not an added small term, which
+  PySR often prints. Under a lenient reading the lead could be chance, and under a strict one PySR wins. All three are
+  reported, and the claim made is the weakest of them.
+- **Lesson for the next comparison:** test the judge on typical flaws of *every* program before fixing the rules. Here it
+  was tested on TypedGP's habits only.
+- **Changes to the protocol after the start:** none. `compare/sensitivity.py` was written after the results and says so.
+- **Found on the way:** searches slowed about 40 times by `zeta`; PySR's `turbo` option breaks when four processes install
+  it at once.
+
+## 2026-12-27 · Version 5, first task: the audit
+
+- **No code was changed.** The results are in [V5_AUDIT.md](V5_AUDIT.md) and the documents it names.
+- **A false claim can be "Proved".** Numbers above 2^1024 become an interval that does not hold them. Every acceptance set had missed it, because all
+  used ordinary sizes.
+- **Lesson: test sets share their author's blind spots.** Interval tests used only points, forged records only the kinds the author thought of, and the judge only TypedGP's
+  flaws. 15 of 36 planted bugs passed the tests.
+- **Evolution matters.** +22 points on 50 equations not used in development, against +4 on familiar ones. The earlier conclusion was drawn from the wrong problems.
+- **Two slips in the audit itself, corrected:** a crashed run had first been counted as "bugs caught", and the script for evolution first read only 36 of 50 problems.
+
+## 2026-12-28 · Version 5, step C1.1: numbers beyond the range of doubles
+
+- **Cause:** a number too large for a double became "infinity", and the code then compared that infinity as if it were an ordinary number. Haskell turns infinity into exactly 2^1024 when
+  asked for a fraction, so the comparison gave an answer instead of an error. The same mistake was in the bounds of sums.
+- **Tests first:** 23 new ones, 20 failed before the repair. All pass after it.
+- **Result:** the gate is met in the first round, on claims written without knowledge of the defect ([RED_TEAM_REPORT.md](RED_TEAM_REPORT.md), 1b).
+- **The published results without Lean were run again and did not move.** Lean is due at the end of step C1.
+- **Two statements about PySR contradicted each other.** One used the frozen judge, the other the second one, and neither said so. They now name the judge.
+
+## 2026-12-28 · Version 5, step C1.4, first part: the limits of sums in Lean
+
+- **Cause:** limits were written in the natural numbers, where `0 - 1` is 0. An empty range then had a term. A second effect of the same oversight: conditions inside an empty sum were assumed.
+- **Tests first:** 15 new ones with a small reader of Lean's rules, 10 failed before the repair. All pass after it.
+- **Result:** Lean itself finds 0 wrong statements among 3,706 (50 claims were wrong before). The gate program prints FAIL all the same, because of 6 texts Lean cannot read (W37).
+- **No published Lean record changes:** the statements of 235 textbook and proof claims, 287 registry claims and 17 zeta claims are the same to the letter.
+- **Lesson: a gate must fail when nothing ran.** A wrong path made the C1.1 gate program print PASS over 13,577 errors (W43). The results recorded for C1.1 are real.
+
+## 2026-12-28 · Version 5, step C1.2, with W37 and W43: the audit of the registry
+
+- **Cause:** the audit believed every text it did not make again. Lean records were one case; the counts of a search were another, and let a false claim stand as *conjectured*.
+- **Rule now:** the same budget and seed must give the same evidence, to the letter, and only a new run of Lean confirms a Lean proof. So `--audit` alone fails on a registry with Lean proofs.
+- **Tests first:** 25 new ones, 21 failed before the repair. All pass after it.
+- **Result:** 0 of 3,135 serious forgeries accepted (583 before), 0 of 1,163 honest entries refused. The gate prints FAIL for one honest file without entries, which the audit refuses on purpose.
+- **Lean proved all 155 published proofs again.** This is part of the rerun due at the end of C1.
+- **W37:** absolute values inside one another, and `log(e)`, can now be read by Lean. One published claim changes its Lean statement, `|x| = ||x||`; it had no proof.
+- **W43:** the gate programs fail when nothing ran.
+
+## 2026-12-28 · Version 5, step C1.3: the registry file
+
+- **Cause:** TypedGP wrote over files it had not fully read, in place. One byte that is not UTF-8 was the known case. The others: unknown or repeated fields, two entries with one identifier, texts the
+  JSON reader changed, a program stopped while writing, two programs at once.
+- **Rule now:** no file means no file, and every other error stops the command. A registry is updated only if TypedGP would write back all it holds. The new version takes the old one's name in one step.
+- **Tests first:** 21 new ones, 15 failed before the repair. All pass after it.
+- **Gate: PASS.** 0 of 4,075 damaged files lost anything (1,046 before), 1,092 of 1,092 intact files accepted.
+- **The audit accepts a registry without entries again**, as Marc agreed, and says that there is nothing to check. A missing file stays an error.
+- **Checkpoints and study reports** are written the same way. Their contents are the same as before, and the frozen search is untouched.

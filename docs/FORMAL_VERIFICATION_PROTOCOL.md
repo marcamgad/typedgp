@@ -1,5 +1,16 @@
 # Formal verification protocol
 
+<!-- defect-notice -->
+> **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
+> 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
+> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+>
+> "No false claim was proved" is true only of the test sets it is said about. [Details](V5_AUDIT.md).
+<!-- /defect-notice -->
+
 Version 4, phase 3. How a TypedGP claim becomes a Lean 4 theorem, how Lean is asked to prove
 it, and what a Lean proof does and does not establish. The claims and their meaning are in
 [MATHEMATICAL_FOUNDATIONS.md](MATHEMATICAL_FOUNDATIONS.md); the registry is in
@@ -35,9 +46,11 @@ Every term is read in the real numbers, as in TypedGP:
 | `a^n`, n ≥ 0 | `(a ^ n)`, a natural-number power |
 | `a^-n` | `(a ^ (-n : ℤ))`, an integer power |
 | `sin cos exp log sqrt` | `Real.sin Real.cos Real.exp Real.log Real.sqrt` |
-| `abs(a)` | `|a|` |
+| `abs(a)` | `|a|`, and `|(|a|)|` for one inside another, since Lean reads `||` as "or" |
 | `pi`, `e` | `Real.pi`, `Real.exp 1` |
 | `= /= < <= > >=` | `= ≠ < ≤ > ≥` |
+| `sum(k = a .. b, t)`, `prod(...)` | `(∑ k ∈ Finset.Icc a b, t)`, `∏`: limits and index in ℕ if the limits use only `+`, `*`, powers, whole numbers from 0 and `nat` variables; otherwise in ℤ, with `-` and `int` variables too |
+| any other limit: division, `abs`, a sum, a negative power, a `rat` or `real` variable | `sorry`, so Lean can never prove it |
 | a name Lean reserves, such as `at` | `«at»` |
 
 **Where terms are defined becomes hypotheses.** In Lean, `x / 0 = 0`, `Real.sqrt` of a negative
@@ -53,6 +66,10 @@ so the theorem assumes it, in this order:
 forall x : real. (x^2 - 1)/(x - 1) = x + 1
 theorem claim : ∀ (x : ℝ), (x - (1 : ℝ)) ≠ 0 → (((x ^ 2) - (1 : ℝ)) / (x - (1 : ℝ))) = (x + (1 : ℝ))
 ```
+
+**Limits are where the two languages differ most.** In ℕ, `0 - 1` is 0. Until 28 December 2026 limits were always written in ℕ, so a range `0 .. n - 1` that is empty at
+n = 0 had one term in Lean, and Lean proved a false claim ([V5_AUDIT.md](V5_AUDIT.md), F3). A condition from inside a sum is assumed only where the sum has terms:
+`(1 ≤ n → x ≠ 0)`. One that uses the index is not stated at all (F4, open).
 
 `x^0` is 1 for every x in both. A claim TypedGP calls *conditionally proved* states its
 conditions as hypotheses in Lean, so a Lean proof of it is a proof of the claim as TypedGP
@@ -111,7 +128,9 @@ A Lean proof is stored with Lean's version, Mathlib's version, the Lean statemen
 and the axioms. It moves any status except *refuted* to *formally verified*; a Lean proof of a
 refuted claim would be a contradiction, and is recorded as one. The audit checks that the stored
 statement is the one TypedGP writes for the claim today, that the axioms are the standard three
-at most, and that the tactic is one TypedGP knows. `--recheck` runs Lean again on each.
+at most, and that the tactic is one TypedGP knows. All of that is text anyone can copy, so it is
+not enough: the entry is confirmed only by `--audit --recheck`, which runs Lean again on the
+statement and the tactic and compares the axioms. Without it the audit fails and says so.
 
 ## 6. Measured
 

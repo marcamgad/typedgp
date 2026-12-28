@@ -1,6 +1,17 @@
 # TypedGP version 4: what was built, what happened, and the results
 
-*Phases 0 to 8, 25 to 28 December 2026.* This is the whole story in one place. Each section
+<!-- defect-notice -->
+> **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
+> 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
+> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+>
+> "No false claim was proved" is true only of the test sets it is said about. [Details](V5_AUDIT.md).
+<!-- /defect-notice -->
+
+*Phases 0 to 8, 25 to 27 December 2026.* This is the whole story in one place. Each section
 links to the document with the full detail, and every number comes from a run recorded in
 [experiments/registry.json](../experiments/registry.json).
 
@@ -27,7 +38,7 @@ independent program check the proof, and look for new ones.
 | 5 | Proof search | 96 of 100 claims proved in 1.5 s, 0 of 20 false ones |
 | 6 | ζ(s) with proven error bounds | the first 100 zeros of ζ enclosed, and proved to be all of them up to height 236.89 |
 | 7 | Known results about ζ and primes | 18 of 18 checked; 14 of 14 statements confirmed in Lean; 10 of 12 ζ claims proved there |
-| 8 | Comparison with PySR and gplearn | <<P8SHORT>> |
+| 8 | Comparison with PySR and gplearn | far better than gplearn; better than PySR with 5 seconds, level with it at 30; at 300 seconds the order depends on how strictly the answers are judged |
 
 Size: 23 new modules, about 6,400 lines of Haskell; the package has 79 modules and 1,231 test
 assertions, passing on GHC 9.10.3 and 9.8.4. It still depends on nothing but `base`. **The
@@ -136,8 +147,9 @@ wrong but does not decide everything.
 
 [CONJECTURE_PROTOCOL.md](CONJECTURE_PROTOCOL.md)
 
-A registry keeps every claim with its history. **A status cannot be written by hand**: it is
-whatever replaying the stored evidence gives, and `--audit` replays all of it. The counterexample
+A registry keeps every claim with its history. A status is
+whatever replaying the stored evidence gives, and `--audit` replays TypedGP's own part of it. *Corrected on 27 December 2026: a
+Lean record written by hand passes `--audit`; only `--recheck` runs Lean again. See [V5_AUDIT.md](V5_AUDIT.md).* The counterexample
 search tries simple values, then values read off the claim itself (constants, their neighbours and
 ratios), then random ones, and judges each exactly.
 
@@ -307,7 +319,46 @@ Tests: 1,231.
 
 ## 6. Phase 8: comparison with PySR and gplearn
 
-<<P8>>
+**Why.** Every earlier number compared TypedGP with itself.
+
+**How.** 50 physics equations TypedGP had never been run on, clean and with 5% noise. One core and the same time for
+each program, and one judge for all. The rules, the scorer, the programs and the tables were fixed with checksums
+before any program saw the problems. 2,100 runs in 5.6 hours, and no answer was unreadable.
+
+**Result.** Right structure, clean and noisy tables together, with recommended settings:
+
+| Time per table | TypedGP | PySR | gplearn |
+|---|---:|---:|---:|
+| 5 s | **67%** | 40.5% | 4% |
+| 30 s | **70%** | 65% | 16% |
+| 300 s | **75%** | 59% | 27% |
+
+- **gplearn:** TypedGP is far better at every limit (at 300 s better on 29 problems, worse on 1).
+- **PySR, 5 s:** TypedGP is clearly better (better on 26, worse on none).
+- **PySR, 30 s:** no significant difference (+5 points, p = 0.29).
+- **PySR, 300 s:** +16 points under the fixed rules, **but see the next table.**
+- **Exact constants:** PySR is ahead at 30 and 300 s (64% against 54% and 58% on clean tables), because TypedGP often
+  prints only four digits.
+
+**The catch.** PySR got worse with noise when it had more time, so all the misses were read by hand. Both programs add
+something meaningless to correct laws: TypedGP a constant such as `+ 0.0095`, PySR a small wiggle. The judge forgives
+the first and not the second. The author of TypedGP wrote that judge, and the rule suits TypedGP. Two other
+readings, made after the results were known:
+
+| Reading of the 300 s answers | TypedGP minus PySR |
+|---|---|
+| The rules fixed in advance | **+16 points** (p = 0.004; 0.009 corrected) |
+| Also accept the law plus tiny extra terms, PySR's usual flaw | +7 (p = 0.23) |
+| Also reject a leftover constant, TypedGP's usual flaw | **−14** (p = 0.02) |
+
+**Conclusion.** TypedGP is quicker to an answer on clean tables; a second judge does not confirm this with noise. **It cannot be said to be better than PySR.** The comparison also
+showed what to repair: the leftover constant, the four digits, and `zeta`.
+
+**The slow searches.** One search takes about 3 seconds, but in rare cases 2 minutes. The cause is `zeta` in evolved
+formulas, which is expensive while constants are tuned. It is in the frozen engine and was not changed.
+`--weights "zeta=0, gamma=0"` avoids it.
+
+Everything, with limits: [SOTA_COMPARISON_REPORT.md](SOTA_COMPARISON_REPORT.md).
 
 ## 7. Everything that went wrong
 
@@ -325,9 +376,12 @@ Tests: 1,231.
 | 7 | A layout error in the generated Lean text meant no fact about ζ was ever set up; one statement lacked `open scoped ComplexOrder` | both fixed; Lean run a second time |
 | 8 | A single TypedGP search can take 2 minutes instead of 3 seconds (section 6) | documented, not fixed: it is in the frozen engine |
 | 8 | Installing PySR's optional `turbo` package from four processes at once left it broken, and it then took minutes to compile | reinstalled; `turbo` not used |
+| 8 | **The judge suited our own program**: it forgives a leftover constant and not a leftover small term | found by reading the misses after the run; the fixed result is reported together with two other readings |
 
 ## 8. Limits: what you may not claim
 
+- **Not free of error.** The version 5 audit found that `--check` can call a false claim proved when a number has more than 308
+  digits. The results in this report use ordinary numbers and are not known to be affected. [V5_AUDIT.md](V5_AUDIT.md)
 - **No new mathematics.** Everything found or proved here is known. No literature search for
   novelty was made.
 - **Nothing about the Riemann Hypothesis.** Checking 100 zeros, or 10,000 cases of an equivalent
@@ -339,6 +393,7 @@ Tests: 1,231.
   Only the 50 sequences of phase 4 and the problems of phase 8 come close to a blind test.
 - **Small world.** Discovery covers one real variable and tiny expressions. There are no limits,
   integrals or infinite sums in claims, and proofs by induction handle finite sums and products only.
+- **Not better than PySR.** The lead at 300 seconds depends on the judge's rules (section 6).
 - **Used-up tests.** The claim sets, the 50 sequences and all 100 Feynman equations have now been
   seen. A future improvement needs new ones.
 
@@ -380,7 +435,7 @@ With `cabal run typedgp-bench --` in front, to repeat each result:
 | `--proofs acceptance`, `--proofs-lean` | 5 | 2 s, 50 min |
 | `--zeros-check` | 6 | 50 s |
 | `--riemann`, `--riemann-lean` | 7 | 1 min, 40 min |
-| `compare/run.py`, `compare/score.py` | 8 | <<P8TIME>> |
+| `compare/run.py`, `compare/score.py` | 8 | 5.6 h, 5 min |
 
 The Lean commands need `--lean-bin` and `--lean-project`; see [REPRODUCE.md](REPRODUCE.md). All
 times are from a laptop with an Intel i7-8565U, 16 GB of memory and a hard disk.
@@ -403,4 +458,4 @@ times are from a laptop with an Intel i7-8565U, 16 GB of memory and a hard disk.
 | `experiments/registry.json` | every experiment; V4-01 to V4-08 are version 4 |
 | `experiments/conjectures.json`, `discoveries.json` | the 10 example claims; the 277 statements found |
 | `lean/` | the pinned Lean project |
-| `compare/` | phase 8: the runner, the scorer, and every answer |
+| `compare/` | phase 8: the runner, the scorer, the check of the judge, and every answer |

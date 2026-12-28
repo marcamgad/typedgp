@@ -40,7 +40,7 @@ the test runner.
   never tuned on, it finds the law itself in **59%** of runs and a close fit in
   **77%**. [All results](docs/v3-results.md), including the problems it fails on.
 - **It can say that there is nothing there.** On 40 tables of pure noise it
-  answered with a plain constant every time.
+  answered with a plain constant every time. (Rows that depend on each other, as in a random walk, still fool it.)
 - **You can test your own idea.** `--compare "0.5 m v^2"` says whether the data
   prefer your formula or the one it found, and where to measure next.
 - **It tells you when not to believe it.** Holdout error, confidence intervals,
@@ -110,6 +110,17 @@ the time had the right form **21 times out of 23**; those below 50%, 12 out of 3
 
 ## Check a claim exactly
 
+<!-- defect-notice -->
+> **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
+> 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
+> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+>
+> "No false claim was proved" is true only of the test sets it is said about. [Details](docs/V5_AUDIT.md).
+<!-- /defect-notice -->
+
 ```bash
 cabal run typedgp -- --check "forall x : real. (x^2 - 1)/(x - 1) = x + 1"
 ```
@@ -132,7 +143,8 @@ cabal run typedgp -- --audit
 ```
 
 Each entry keeps every check made on it. A claim that survives a search is *conjectured*,
-never proved, and `--audit` replays the evidence, so a status edited by hand is caught.
+never proved, and `--audit` makes every check again and compares. A recorded Lean proof counts only
+with `--audit --recheck`, which runs Lean.
 In the acceptance test, 200 planted false claims were all refuted with exact values and
 200 true ones never were. [The protocol](docs/CONJECTURE_PROTOCOL.md).
 
@@ -315,9 +327,20 @@ Four things worth knowing before you rely on it:
   gets close in about 30% of runs and absolute error in 86%. The program often
   warns you, but its silence proves nothing.
 
-These numbers come from this repository's own benchmark. They are not comparable
-with published results for other systems, which use different samples and budgets.
-The benchmark can [export its tables and judge any program's answers](docs/SOTA_COMPARISON_REPORT.md).
+**Against established tools**, on 50 more physics equations it had never been run on, half of the tables noisy, with one
+core and the same time for each. The share of runs with the right structure:
+
+| Time per table | TypedGP | PySR | gplearn |
+|---|---:|---:|---:|
+| 5 s | **67%** | 40.5% | 4% |
+| 30 s | **70%** | 65% | 16% |
+| 300 s | **75%** | 59% | 27% |
+
+TypedGP is quick: it needed a median of 2 seconds in the first row. **These shares come from a rule written by TypedGP's author.** A second judge,
+following a published definition, confirms the lead over PySR only at 5 seconds on clean tables (65% against 43%). It finds none with noise,
+and none that is reliable at 30 or 300 seconds; with noise at 30 seconds PySR is ahead (44% against 28%). PySR also gets more constants exact. [Everything, including where TypedGP loses](docs/SOTA_COMPARISON_REPORT.md).
+
+The other numbers here come from this repository's own benchmark and are not comparable with published results.
 
 ## How it works
 
@@ -475,7 +498,7 @@ src/TypedGP/
   Laws.hs             the benchmark truths as formulas
 app/Main.hs           the command line
 bench/Main.hs         the benchmark
-test/                 1231 assertions, no test framework
+test/                 1315 assertions, no test framework
 ```
 
 Four properties hold throughout, and are the reason the code is shaped this way:
@@ -557,7 +580,7 @@ including the part that is actually hard — making crossover type-aware so a
 cabal test
 ```
 
-1231 hand-written assertions, with no test framework, because the
+1315 hand-written assertions, with no test framework, because the
 zero-dependency rule applies to the tests too. They check properties rather than
 examples wherever possible: column evaluation is bit-identical to the
 interpreter, solving never makes a formula worse, the formula shown has the error
@@ -583,6 +606,8 @@ so you can check any claim made here by turning it off.
 | | |
 |---|---|
 | [How it works, in depth](docs/HOW-IT-WORKS.md) | from zero, with real runs |
+| [From version 1 to today](docs/PROJECT_HISTORY.md) | everything built, why, what came of it, and where it leads |
+| [Version 4 in full](docs/V4_REPORT.md) | exact claims, proofs, zeta, and the comparison with other programs |
 | [Version 3 results](docs/v3-results.md) | the blind test, missed targets, limits |
 | [Mathematical foundations](docs/MATHEMATICAL_FOUNDATIONS.md) | exact claims and what "proved" means; [version 4 plan](docs/V4_ROADMAP.md) |
 | [Conjecture protocol](docs/CONJECTURE_PROTOCOL.md) | the registry, its statuses and the counterexample search |

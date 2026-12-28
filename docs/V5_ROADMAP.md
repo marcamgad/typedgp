@@ -1,0 +1,94 @@
+# Version 5: what is missing, and the plan
+
+*27 December 2026. Deliverables F and G. **Waiting for approval: no code has been changed.*** W numbers are in [WEAKNESS_REGISTER.md](WEAKNESS_REGISTER.md).
+
+## 1. Missing capabilities, in order
+
+Mathematical importance, research impact, difficulty, risk reduction and benefit: H high, M medium, L low.
+
+| # | Missing | Severity | Math. | Research | Difficulty | Risk reduction | Benefit |
+|---:|---|---|---|---|---|---|---|
+| 1 | A checker and a translation that never prove something false (W22, W24, W26) | Critical | H | H | L | H | H |
+| 2 | An audit that cannot be fooled, and does not lose files (W23, W25) | Critical | M | H | L | H | H |
+| 3 | Tests that notice unsound changes (W28) | High | M | M | M | H | M |
+| 4 | Evidence on measured data (W01) | Critical | L | H | M | H | H |
+| 5 | One command from a table to a Lean-verified statement (W03) | Critical | M | H | M | M | H |
+| 6 | Operon, SRBench, and a fair judge (W02, W35) | High | L | H | M | H | M |
+| 7 | "No reliable law" as an answer (W33) | High | M | H | M | H | H |
+| 8 | A download, CSV headers, a time limit, a Python wrapper (W14, W29, W32) | High | L | M | M | M | H |
+| 9 | Another person's repetition (W13) | High | L | H | L here, depends on others | H | H |
+| 10 | Lean on Linux and macOS (W27) | High | L | M | L | M | M |
+| 11 | Clean constants: no useless offset, more digits | Medium | L | M | L | L | M |
+| 12 | Lean replay of the 42 internal proofs (W11) | High | H | M | H | H | M |
+| 13 | Composed outer functions (W08) | High | M | M | H | L | M |
+| 14 | A filter for interesting conjectures (W17) | Medium | M | L | H | L | L |
+
+## 2. The plan
+
+One research question and one engineering task at a time. **A step that misses its exit test twice is stopped**, and the reason is written down. "Compute" is for this laptop. Nothing here needs paid services.
+
+### Step A. Finish the audit
+Nearly done. Left: about 40 engine modules to read (W39). **Exit:** ledger complete.
+
+### Step C1. Soundness repairs *(first, before the external tests)*
+The plan of record puts step B before step C. **Swapped, approved on 28 December 2026**, because the repairs are small, are independent of the search, and every exact-layer score is capped at 3 until they are done.
+
+| Task | Change | Acceptance test |
+|---|---|---|
+| C1.1 | `Interval.exact` outside the range of doubles | red team with a **new** generator, 3,000 or more false claims, a third with huge numbers: 0 accepted, 0 true ones refuted. **Done, 28 December 2026: met in the first round** |
+| C1.2 | the audit marks Lean records "not checked again" and fails on them without `--recheck` | `forged.json` refused; new kinds of forgery, written by someone else. **Done, 28 December 2026** ([report](RED_TEAM_REPORT.md), 1d) |
+| C1.3 | registry: stop on any reading error, write safely | damaged file unchanged, exit 1. **Done, 28 December 2026** ([report](RED_TEAM_REPORT.md), 1e) |
+| C1.4 | bounds with subtraction; conditions inside sums; impossible assumptions labelled | F3, F4 examples; a table of every difference between Lean's functions and TypedGP's, one test each. **Bounds: repaired on 28 December 2026** ([report](RED_TEAM_REPORT.md), 1c). The rest is open |
+| C1.5 | limits on the size of numbers | F7 examples answered in 1 s |
+| C1.6 | tests for the 15 surviving bugs | 80% or more of a **new** list of bugs caught; 90% of expressions run |
+
+**Must not change:** the frozen search (`same.sh` identical on six suites). Published numbers may change: after C1 every proof, Lean, refutation and zeta result is run again and
+reported old against new.
+**Version:** 0.4.0, with 0.3.0 tagged as it is, and a public note about the defect.
+**Compute:** under one hour. **Not done:** new mathematics.
+**Stop rule:** if a second round of new false claims still finds an accepted one, remove interval proofs from `--check` and keep only normal forms and ball arithmetic.
+
+### Step B. Outside evidence
+| Task | Exit test |
+|---|---|
+| B1. Freeze the judge: one rule for added constants and small terms, tried on typical flaws of every program | published before any run |
+| B2. Operon on the 50 spent equations, as a labelled later arm | table published |
+| B3. [Real-data study](REAL_DATA_STUDY.md) | results for each data set, losses included |
+| B4. Evolution on and off, at equal computing time, on a second new set | §10A rule applied |
+
+**Compute:** about 23 hours for B3 with four runs at a time, 5 to 6 for B2 and B4 together. **Needs from you:** permission to install Operon and download the data, and someone else to seal one problem set.
+**Stop rule:** if TypedGP loses to linear regression with extra features on most data sets, stop work on the search and keep only the chain and the paper.
+
+### Step D. The chain, thin and complete
+One command: table → formula with exact constants → claim with its domain → counterexample search → Lean → report.
+
+| Decision | Proposal |
+|---|---|
+| Class of laws | rational functions with rational constants, on a stated box of inputs |
+| Statements | the formula is defined on the box; bounds; increasing or decreasing in an input; a conserved quantity when one is claimed |
+| Constants | the simplest fraction inside the 95% interval, with the interval printed |
+| Refusal | when repeated searches disagree, or rows are dependent, or the error is not explained by noise |
+| The report must say | "Lean checked this consequence of the fitted formula. The data do not prove that nature obeys the formula." |
+
+**Exit:** 30 tables prepared by someone else, 10 of them without a law. All Lean-checked statements true, none of the 10 accepted, and 15 or more of the 20 completed.
+**Depends on:** C1, W27. **Stop rule:** two misses, and the project falls back to paper 1.
+**With it:** CSV headers, a time limit, a download for Windows and Linux, a small Python wrapper.
+
+### Step E. Someone else runs it
+[REPRODUCTION.md](REPRODUCTION.md) on another machine, and three strangers for at most one hour each. **Exit:** the same numbers, and a first formula within 15 minutes.
+
+### Step F. Repair what the measurements show to be weak
+Candidates: useless offsets and digits; roots around products; noise. Each on new problems, each with an ablation.
+
+### Step G. Release and papers
+
+```mermaid
+flowchart LR
+  A[A audit] --> C[C1 soundness] --> D[D chain] --> E[E other people] --> G[G release, paper 2]
+  C --> B[B outside evidence] --> F[F repairs] --> G
+  B --> P[paper 1]
+```
+
+## 3. Not now
+
+More work on ζ or the Riemann Hypothesis; more conjectures; neural or language-model guidance; new evolutionary operators; equality graphs before `eggp` has been compared; more functions in the claim language.

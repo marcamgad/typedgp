@@ -1,0 +1,2101 @@
+budget,setting,system,problem,variant,seed,frozen,A,N,E,why
+5,default,gplearn,I.50.26,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,I.50.26,clean,2,different,0,0,0,R2
+5,default,gplearn,I.50.26,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,I.50.26,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.10.9,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.10.9,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.10.9,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.10.9,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.11.17,clean,1,different,0,0,0,R2
+5,default,gplearn,II.11.17,clean,2,different,0,0,0,R2
+5,default,gplearn,II.11.17,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.11.17,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.11.20,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.11.20,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.11.20,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.11.20,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.11.27,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.11.27,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.11.27,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.11.27,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.11.28,clean,1,different,0,0,0,
+5,default,gplearn,II.11.28,clean,2,different,0,0,0,
+5,default,gplearn,II.11.28,noisy,1,different,0,0,0,
+5,default,gplearn,II.11.28,noisy,2,different,0,0,0,
+5,default,gplearn,II.11.3,clean,1,different,0,0,0,R2
+5,default,gplearn,II.11.3,clean,2,different,0,0,0,R2
+5,default,gplearn,II.11.3,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.11.3,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.13.17,clean,1,different,0,0,0,R2
+5,default,gplearn,II.13.17,clean,2,different,0,0,0,R2
+5,default,gplearn,II.13.17,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.13.17,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.13.23,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.13.23,clean,2,different,0,0,0,
+5,default,gplearn,II.13.23,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.13.23,noisy,2,different,0,0,0,
+5,default,gplearn,II.13.34,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.13.34,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.13.34,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.13.34,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.15.4,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.15.4,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.15.4,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.15.4,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.15.5,clean,1,different,0,0,0,R2
+5,default,gplearn,II.15.5,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.15.5,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.15.5,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.2.42,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.2.42,clean,2,different,0,0,0,R2
+5,default,gplearn,II.2.42,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.2.42,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.21.32,clean,1,different,0,0,0,R2
+5,default,gplearn,II.21.32,clean,2,different,0,0,0,R2
+5,default,gplearn,II.21.32,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.21.32,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.24.17,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.24.17,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.24.17,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.24.17,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.27.16,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.27.16,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.27.16,noisy,1,different,0,0,0,
+5,default,gplearn,II.27.16,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.27.18,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.27.18,clean,2,same canonical form,1,1,1,
+5,default,gplearn,II.27.18,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.27.18,noisy,2,same canonical form,1,1,1,
+5,default,gplearn,II.3.24,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.3.24,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.3.24,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.3.24,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.34.11,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.11,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.34.11,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.11,noisy,2,same structure; other constants,0,0,0,numerically apart
+5,default,gplearn,II.34.2,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.2,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.34.2,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.2,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.34.29a,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.29a,clean,2,different,0,0,0,
+5,default,gplearn,II.34.29a,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.29a,noisy,2,same structure; other constants,1,1,0,
+5,default,gplearn,II.34.29b,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.29b,clean,2,different,0,0,0,R2
+5,default,gplearn,II.34.29b,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.29b,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.34.2a,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.2a,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.34.2a,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.34.2a,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.35.18,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.35.18,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.35.18,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.35.18,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.35.21,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.35.21,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.35.21,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.35.21,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.36.38,clean,1,different,0,0,0,R2
+5,default,gplearn,II.36.38,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.36.38,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.36.38,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.37.1,clean,1,equal values (numerical check),0,1,1,
+5,default,gplearn,II.37.1,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.37.1,noisy,1,different,0,0,0,
+5,default,gplearn,II.37.1,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.38.14,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.38.14,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.38.14,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.38.14,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.38.3,clean,1,equal values (numerical check),1,1,1,
+5,default,gplearn,II.38.3,clean,2,same structure; other constants,0,0,0,numerically apart
+5,default,gplearn,II.38.3,noisy,1,same canonical form,1,1,1,
+5,default,gplearn,II.38.3,noisy,2,same structure; other constants,0,0,0,numerically apart
+5,default,gplearn,II.4.23,clean,1,different,0,0,0,R2
+5,default,gplearn,II.4.23,clean,2,different,0,0,0,R2
+5,default,gplearn,II.4.23,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.4.23,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.6.11,clean,1,different,0,0,0,R2
+5,default,gplearn,II.6.11,clean,2,different,0,0,0,R2
+5,default,gplearn,II.6.11,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.6.11,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.6.15a,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.6.15a,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.6.15a,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.6.15a,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.6.15b,clean,1,different,0,0,0,R2
+5,default,gplearn,II.6.15b,clean,2,different,0,0,0,R2
+5,default,gplearn,II.6.15b,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.6.15b,noisy,2,different,0,0,0,R2
+5,default,gplearn,II.8.31,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,II.8.31,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.8.31,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,II.8.31,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,II.8.7,clean,1,different,0,0,0,R2
+5,default,gplearn,II.8.7,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,II.8.7,noisy,1,different,0,0,0,R2
+5,default,gplearn,II.8.7,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.10.19,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.10.19,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.10.19,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,III.10.19,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.12.43,clean,1,identical,1,1,1,
+5,default,gplearn,III.12.43,clean,2,identical,1,1,1,
+5,default,gplearn,III.12.43,noisy,1,different,0,0,0,
+5,default,gplearn,III.12.43,noisy,2,identical,1,1,1,
+5,default,gplearn,III.13.18,clean,1,different,0,0,0,R2
+5,default,gplearn,III.13.18,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.13.18,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.13.18,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.14.14,clean,1,different,0,0,0,R2
+5,default,gplearn,III.14.14,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.14.14,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.14.14,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.15.12,clean,1,different,0,0,0,R2
+5,default,gplearn,III.15.12,clean,2,different,0,0,0,R2
+5,default,gplearn,III.15.12,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.15.12,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.15.14,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.15.14,clean,2,different,0,0,0,R2
+5,default,gplearn,III.15.14,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.15.14,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.15.27,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.15.27,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.15.27,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,III.15.27,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.17.37,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.17.37,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.17.37,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,III.17.37,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.19.51,clean,1,different,0,0,0,R2
+5,default,gplearn,III.19.51,clean,2,different,0,0,0,R2
+5,default,gplearn,III.19.51,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.19.51,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.21.20,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.21.20,clean,2,different,0,0,0,R2
+5,default,gplearn,III.21.20,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.21.20,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.4.32,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.4.32,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.4.32,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,III.4.32,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.4.33,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.4.33,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.4.33,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,III.4.33,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.7.38,clean,1,different,0,0,0,numerically apart
+5,default,gplearn,III.7.38,clean,2,different,0,0,0,numerically apart
+5,default,gplearn,III.7.38,noisy,1,different,0,0,0,numerically apart
+5,default,gplearn,III.7.38,noisy,2,different,0,0,0,numerically apart
+5,default,gplearn,III.8.54,clean,1,different,0,0,0,R2
+5,default,gplearn,III.8.54,clean,2,different,0,0,0,R2
+5,default,gplearn,III.8.54,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.8.54,noisy,2,different,0,0,0,R2
+5,default,gplearn,III.9.52,clean,1,different,0,0,0,R2
+5,default,gplearn,III.9.52,clean,2,different,0,0,0,R2
+5,default,gplearn,III.9.52,noisy,1,different,0,0,0,R2
+5,default,gplearn,III.9.52,noisy,2,different,0,0,0,R2
+5,default,pysr,I.50.26,clean,1,different,0,0,0,R2
+5,default,pysr,I.50.26,clean,2,different,0,0,0,R2
+5,default,pysr,I.50.26,noisy,1,different,0,0,0,R2
+5,default,pysr,I.50.26,noisy,2,different,0,0,0,R2
+5,default,pysr,II.10.9,clean,1,equal as fractions,1,1,1,
+5,default,pysr,II.10.9,clean,2,different,0,0,0,
+5,default,pysr,II.10.9,noisy,1,same structure; other constants,0,1,1,
+5,default,pysr,II.10.9,noisy,2,same structure; other constants,0,1,1,
+5,default,pysr,II.11.17,clean,1,different,0,0,0,R2
+5,default,pysr,II.11.17,clean,2,different,0,0,0,R2
+5,default,pysr,II.11.17,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.11.17,noisy,2,different,0,0,0,R2
+5,default,pysr,II.11.20,clean,1,different,0,0,0,
+5,default,pysr,II.11.20,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.11.20,noisy,1,same structure; other constants,1,1,1,
+5,default,pysr,II.11.20,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.11.27,clean,1,different,0,0,0,
+5,default,pysr,II.11.27,clean,2,different,0,0,0,
+5,default,pysr,II.11.27,noisy,1,different,0,0,0,
+5,default,pysr,II.11.27,noisy,2,different,0,0,0,
+5,default,pysr,II.11.28,clean,1,different,0,0,0,
+5,default,pysr,II.11.28,clean,2,different,0,0,0,
+5,default,pysr,II.11.28,noisy,1,different,0,0,0,
+5,default,pysr,II.11.28,noisy,2,different,0,0,0,
+5,default,pysr,II.11.3,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.11.3,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.11.3,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.11.3,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.13.17,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.13.17,clean,2,different,0,0,0,
+5,default,pysr,II.13.17,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.13.17,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.13.23,clean,1,different,0,0,0,
+5,default,pysr,II.13.23,clean,2,different,0,0,0,
+5,default,pysr,II.13.23,noisy,1,different,0,0,0,
+5,default,pysr,II.13.23,noisy,2,different,0,0,0,
+5,default,pysr,II.13.34,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.13.34,clean,2,different,0,0,0,
+5,default,pysr,II.13.34,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.13.34,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.15.4,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.15.4,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.15.4,noisy,1,same structure; other constants,1,1,1,
+5,default,pysr,II.15.4,noisy,2,same structure; other constants,1,1,1,
+5,default,pysr,II.15.5,clean,1,same canonical form,1,1,1,
+5,default,pysr,II.15.5,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.15.5,noisy,1,same structure; other constants,0,0,0,
+5,default,pysr,II.15.5,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.2.42,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.2.42,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.2.42,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.2.42,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.21.32,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.21.32,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.21.32,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.21.32,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.24.17,clean,1,different,0,0,0,
+5,default,pysr,II.24.17,clean,2,different,0,0,0,
+5,default,pysr,II.24.17,noisy,1,different,0,0,0,
+5,default,pysr,II.24.17,noisy,2,different,0,0,0,
+5,default,pysr,II.27.16,clean,1,same canonical form,1,1,1,
+5,default,pysr,II.27.16,clean,2,equal values (numerical check),1,1,1,
+5,default,pysr,II.27.16,noisy,1,same canonical form,1,1,1,
+5,default,pysr,II.27.16,noisy,2,same canonical form,1,1,1,
+5,default,pysr,II.27.18,clean,1,equal values (numerical check),1,1,1,
+5,default,pysr,II.27.18,clean,2,same canonical form,1,1,1,
+5,default,pysr,II.27.18,noisy,1,same canonical form,1,1,1,
+5,default,pysr,II.27.18,noisy,2,same canonical form,1,1,1,
+5,default,pysr,II.3.24,clean,1,equal values (numerical check),1,1,1,
+5,default,pysr,II.3.24,clean,2,equal values (numerical check),1,1,1,
+5,default,pysr,II.3.24,noisy,1,same structure; other constants,1,1,1,
+5,default,pysr,II.3.24,noisy,2,same structure; other constants,1,1,0,
+5,default,pysr,II.34.11,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.34.11,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.34.11,noisy,1,same structure; other constants,1,1,1,
+5,default,pysr,II.34.11,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.34.2,clean,1,different,1,1,1,
+5,default,pysr,II.34.2,clean,2,same canonical form,1,1,1,
+5,default,pysr,II.34.2,noisy,1,different,0,0,0,
+5,default,pysr,II.34.2,noisy,2,different,0,0,0,
+5,default,pysr,II.34.29a,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.34.29a,clean,2,equal values (numerical check),1,1,1,
+5,default,pysr,II.34.29a,noisy,1,different,0,0,0,
+5,default,pysr,II.34.29a,noisy,2,different,0,0,0,
+5,default,pysr,II.34.29b,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.34.29b,clean,2,equal values (numerical check),1,1,1,
+5,default,pysr,II.34.29b,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.34.29b,noisy,2,same structure; other constants,0,0,0,numerically apart
+5,default,pysr,II.34.2a,clean,1,equal values (numerical check),1,1,1,
+5,default,pysr,II.34.2a,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.34.2a,noisy,1,same structure; other constants,0,0,0,
+5,default,pysr,II.34.2a,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.35.18,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.35.18,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.35.18,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.35.18,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.35.21,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.35.21,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.35.21,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.35.21,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.36.38,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.36.38,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.36.38,noisy,1,different,0,0,0,R2
+5,default,pysr,II.36.38,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.37.1,clean,1,same canonical form,1,1,1,
+5,default,pysr,II.37.1,clean,2,same canonical form,1,1,1,
+5,default,pysr,II.37.1,noisy,1,same structure; other constants,0,1,1,
+5,default,pysr,II.37.1,noisy,2,same canonical form,1,1,1,
+5,default,pysr,II.38.14,clean,1,same structure; other constants,0,0,0,
+5,default,pysr,II.38.14,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.38.14,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.38.14,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.38.3,clean,1,same canonical form,1,1,1,
+5,default,pysr,II.38.3,clean,2,same structure; other constants,1,1,1,
+5,default,pysr,II.38.3,noisy,1,same canonical form,1,1,1,
+5,default,pysr,II.38.3,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.4.23,clean,1,equal values (numerical check),1,1,1,
+5,default,pysr,II.4.23,clean,2,different,0,0,0,
+5,default,pysr,II.4.23,noisy,1,same structure; other constants,1,1,1,
+5,default,pysr,II.4.23,noisy,2,different,0,0,0,
+5,default,pysr,II.6.11,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.6.11,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.6.11,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.6.11,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.6.15a,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.6.15a,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.6.15a,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.6.15a,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.6.15b,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.6.15b,clean,2,different,0,0,0,numerically apart
+5,default,pysr,II.6.15b,noisy,1,different,0,0,0,R2
+5,default,pysr,II.6.15b,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,II.8.31,clean,1,same structure; other constants,1,1,1,
+5,default,pysr,II.8.31,clean,2,same canonical form,1,1,1,
+5,default,pysr,II.8.31,noisy,1,same structure; other constants,0,0,0,
+5,default,pysr,II.8.31,noisy,2,same structure; other constants,0,0,0,
+5,default,pysr,II.8.7,clean,1,different,0,0,0,numerically apart
+5,default,pysr,II.8.7,clean,2,same structure; other constants,1,1,1,
+5,default,pysr,II.8.7,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,II.8.7,noisy,2,same structure; other constants,1,1,1,
+5,default,pysr,III.10.19,clean,1,different,0,0,0,numerically apart
+5,default,pysr,III.10.19,clean,2,different,0,0,0,
+5,default,pysr,III.10.19,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.10.19,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.12.43,clean,1,identical,1,1,1,
+5,default,pysr,III.12.43,clean,2,same canonical form,1,1,1,
+5,default,pysr,III.12.43,noisy,1,identical,1,1,1,
+5,default,pysr,III.12.43,noisy,2,same canonical form,1,1,1,
+5,default,pysr,III.13.18,clean,1,same canonical form,1,1,1,
+5,default,pysr,III.13.18,clean,2,different,0,0,0,numerically apart
+5,default,pysr,III.13.18,noisy,1,same structure; other constants,1,1,0,
+5,default,pysr,III.13.18,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.14.14,clean,1,different,0,1,0,
+5,default,pysr,III.14.14,clean,2,different,0,0,0,
+5,default,pysr,III.14.14,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.14.14,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.15.12,clean,1,different,0,0,0,R2
+5,default,pysr,III.15.12,clean,2,different,0,0,0,R2
+5,default,pysr,III.15.12,noisy,1,different,0,0,0,R2
+5,default,pysr,III.15.12,noisy,2,different,0,0,0,R2
+5,default,pysr,III.15.14,clean,1,same canonical form,1,1,1,
+5,default,pysr,III.15.14,clean,2,different,0,0,0,numerically apart
+5,default,pysr,III.15.14,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.15.14,noisy,2,same structure; other constants,1,1,1,
+5,default,pysr,III.15.27,clean,1,different,0,0,0,numerically apart
+5,default,pysr,III.15.27,clean,2,equal values (numerical check),1,1,1,
+5,default,pysr,III.15.27,noisy,1,same structure; other constants,1,1,0,
+5,default,pysr,III.15.27,noisy,2,same structure; other constants,1,1,1,
+5,default,pysr,III.17.37,clean,1,same canonical form,1,1,1,
+5,default,pysr,III.17.37,clean,2,same canonical form,1,1,1,
+5,default,pysr,III.17.37,noisy,1,same canonical form,1,1,1,
+5,default,pysr,III.17.37,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.19.51,clean,1,different,0,0,0,numerically apart
+5,default,pysr,III.19.51,clean,2,different,0,0,0,numerically apart
+5,default,pysr,III.19.51,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.19.51,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.21.20,clean,1,same structure; other constants,1,1,1,
+5,default,pysr,III.21.20,clean,2,equal values (numerical check),1,1,1,
+5,default,pysr,III.21.20,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.21.20,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.4.32,clean,1,different,0,0,0,numerically apart
+5,default,pysr,III.4.32,clean,2,different,0,0,0,numerically apart
+5,default,pysr,III.4.32,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.4.32,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.4.33,clean,1,different,0,0,0,numerically apart
+5,default,pysr,III.4.33,clean,2,different,0,0,0,numerically apart
+5,default,pysr,III.4.33,noisy,1,different,0,0,0,numerically apart
+5,default,pysr,III.4.33,noisy,2,different,0,0,0,numerically apart
+5,default,pysr,III.7.38,clean,1,same canonical form,1,1,1,
+5,default,pysr,III.7.38,clean,2,same canonical form,1,1,1,
+5,default,pysr,III.7.38,noisy,1,same canonical form,1,1,1,
+5,default,pysr,III.7.38,noisy,2,same canonical form,1,1,1,
+5,default,pysr,III.8.54,clean,1,different,0,0,0,numerically apart
+5,default,pysr,III.8.54,clean,2,different,0,0,0,R2
+5,default,pysr,III.8.54,noisy,1,different,0,0,0,R2
+5,default,pysr,III.8.54,noisy,2,different,0,0,0,R2
+5,default,pysr,III.9.52,clean,1,different,0,0,0,R2
+5,default,pysr,III.9.52,clean,2,,0,0,0,no answer
+5,default,pysr,III.9.52,noisy,1,different,0,0,0,R2
+5,default,pysr,III.9.52,noisy,2,different,0,0,0,R2
+5,default,typedgp,I.50.26,clean,1,different,0,0,0,R2
+5,default,typedgp,I.50.26,clean,2,same canonical form,1,1,1,
+5,default,typedgp,I.50.26,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,I.50.26,noisy,2,different,0,0,0,R2
+5,default,typedgp,II.10.9,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.10.9,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.10.9,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.10.9,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.11.17,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,II.11.17,clean,2,different,0,0,0,numerically apart
+5,default,typedgp,II.11.17,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,II.11.17,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,II.11.20,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.11.20,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.11.20,noisy,1,same structure; other constants,1,1,0,
+5,default,typedgp,II.11.20,noisy,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.11.27,clean,1,different,0,0,0,
+5,default,typedgp,II.11.27,clean,2,different,0,0,0,
+5,default,typedgp,II.11.27,noisy,1,different,0,0,0,
+5,default,typedgp,II.11.27,noisy,2,different,0,0,0,
+5,default,typedgp,II.11.28,clean,1,equal as fractions,1,1,1,
+5,default,typedgp,II.11.28,clean,2,equal as fractions,1,1,1,
+5,default,typedgp,II.11.28,noisy,1,different,0,1,1,
+5,default,typedgp,II.11.28,noisy,2,different,0,0,0,
+5,default,typedgp,II.11.3,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,II.11.3,clean,2,different,0,0,0,
+5,default,typedgp,II.11.3,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,II.11.3,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,II.13.17,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.13.17,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.13.17,noisy,1,same structure; other constants,1,1,0,
+5,default,typedgp,II.13.17,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.13.23,clean,1,different,0,0,0,
+5,default,typedgp,II.13.23,clean,2,different,0,1,1,
+5,default,typedgp,II.13.23,noisy,1,different,0,0,0,
+5,default,typedgp,II.13.23,noisy,2,different,0,0,0,
+5,default,typedgp,II.13.34,clean,1,equal values (numerical check),0,1,1,
+5,default,typedgp,II.13.34,clean,2,equal values (numerical check),0,1,1,
+5,default,typedgp,II.13.34,noisy,1,different,0,0,0,
+5,default,typedgp,II.13.34,noisy,2,different,0,0,0,
+5,default,typedgp,II.15.4,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.15.4,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.15.4,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.15.4,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.15.5,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.15.5,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.15.5,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.15.5,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.2.42,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.2.42,clean,2,equal values (numerical check),1,1,1,
+5,default,typedgp,II.2.42,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.2.42,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.21.32,clean,1,different,0,0,0,
+5,default,typedgp,II.21.32,clean,2,same structure; other constants,1,1,0,
+5,default,typedgp,II.21.32,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,II.21.32,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.24.17,clean,1,equal values (numerical check),0,1,1,
+5,default,typedgp,II.24.17,clean,2,equal values (numerical check),0,1,1,
+5,default,typedgp,II.24.17,noisy,1,different,0,0,0,
+5,default,typedgp,II.24.17,noisy,2,different,0,0,0,
+5,default,typedgp,II.27.16,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.27.16,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.27.16,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.27.16,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.27.18,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.27.18,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.27.18,noisy,1,same structure; other constants,0,1,1,
+5,default,typedgp,II.27.18,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.3.24,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.3.24,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.3.24,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.3.24,noisy,2,same structure; other constants,1,1,0,
+5,default,typedgp,II.34.11,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.34.11,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.34.11,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.34.11,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.34.2,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.34.2,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.34.2,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.2,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.34.29a,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.29a,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.29a,noisy,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.29b,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.34.29b,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.34.29b,noisy,1,same structure; other constants,1,1,0,
+5,default,typedgp,II.34.29b,noisy,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.2a,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.2a,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.34.2a,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.34.2a,noisy,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.35.18,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,II.35.18,clean,2,different,0,0,0,numerically apart
+5,default,typedgp,II.35.18,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,II.35.18,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,II.35.21,clean,1,,0,0,0,no answer
+5,default,typedgp,II.35.21,clean,2,different,0,0,0,numerically apart
+5,default,typedgp,II.35.21,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,II.35.21,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,II.36.38,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,II.36.38,clean,2,different,0,0,0,numerically apart
+5,default,typedgp,II.36.38,noisy,1,,0,0,0,no answer
+5,default,typedgp,II.36.38,noisy,2,,0,0,0,no answer
+5,default,typedgp,II.37.1,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.37.1,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.37.1,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.37.1,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.38.14,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.38.14,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.38.14,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.38.14,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.38.3,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.38.3,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.38.3,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,II.38.3,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.4.23,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.4.23,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.4.23,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.4.23,noisy,2,same structure; other constants,1,1,0,
+5,default,typedgp,II.6.11,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.6.11,clean,2,same structure; other constants,0,1,1,
+5,default,typedgp,II.6.11,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.6.11,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,II.6.15a,clean,1,,0,0,0,no answer
+5,default,typedgp,II.6.15a,clean,2,different,0,0,0,
+5,default,typedgp,II.6.15a,noisy,1,,0,0,0,no answer
+5,default,typedgp,II.6.15a,noisy,2,different,0,0,0,
+5,default,typedgp,II.6.15b,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,II.6.15b,clean,2,different,0,0,0,R2
+5,default,typedgp,II.6.15b,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,II.6.15b,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,II.8.31,clean,1,same canonical form,1,1,1,
+5,default,typedgp,II.8.31,clean,2,same canonical form,1,1,1,
+5,default,typedgp,II.8.31,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.8.31,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,II.8.7,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.8.7,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,II.8.7,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,II.8.7,noisy,2,same structure; other constants,1,1,0,
+5,default,typedgp,III.10.19,clean,1,equal values (numerical check),1,1,1,
+5,default,typedgp,III.10.19,clean,2,equal values (numerical check),1,1,1,
+5,default,typedgp,III.10.19,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.10.19,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,III.12.43,clean,1,same canonical form,1,1,1,
+5,default,typedgp,III.12.43,clean,2,same canonical form,1,1,1,
+5,default,typedgp,III.12.43,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,III.12.43,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,III.13.18,clean,1,same canonical form,1,1,1,
+5,default,typedgp,III.13.18,clean,2,equal values (numerical check),1,1,1,
+5,default,typedgp,III.13.18,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.13.18,noisy,2,same structure; other constants,1,1,0,
+5,default,typedgp,III.14.14,clean,1,different,0,1,0,
+5,default,typedgp,III.14.14,clean,2,different,0,0,0,
+5,default,typedgp,III.14.14,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,III.14.14,noisy,2,different,0,0,0,
+5,default,typedgp,III.15.12,clean,1,different,0,0,0,R2
+5,default,typedgp,III.15.12,clean,2,different,0,0,0,R2
+5,default,typedgp,III.15.12,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.15.12,noisy,2,different,0,0,0,R2
+5,default,typedgp,III.15.14,clean,1,equal values (numerical check),1,1,1,
+5,default,typedgp,III.15.14,clean,2,equal values (numerical check),1,1,1,
+5,default,typedgp,III.15.14,noisy,1,same structure; other constants,1,1,1,
+5,default,typedgp,III.15.14,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,III.15.27,clean,1,same structure; other constants,1,1,1,
+5,default,typedgp,III.15.27,clean,2,same structure; other constants,1,1,1,
+5,default,typedgp,III.15.27,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.15.27,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,III.17.37,clean,1,same canonical form,1,1,1,
+5,default,typedgp,III.17.37,clean,2,same canonical form,1,1,1,
+5,default,typedgp,III.17.37,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.17.37,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,III.19.51,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,III.19.51,clean,2,different,0,0,0,numerically apart
+5,default,typedgp,III.19.51,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,III.19.51,noisy,2,different,0,0,0,numerically apart
+5,default,typedgp,III.21.20,clean,1,same canonical form,1,1,1,
+5,default,typedgp,III.21.20,clean,2,same canonical form,1,1,1,
+5,default,typedgp,III.21.20,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.21.20,noisy,2,same structure; other constants,0,1,1,
+5,default,typedgp,III.4.32,clean,1,different,0,0,0,
+5,default,typedgp,III.4.32,clean,2,different,0,0,0,
+5,default,typedgp,III.4.32,noisy,1,different,0,0,0,
+5,default,typedgp,III.4.32,noisy,2,different,0,0,0,
+5,default,typedgp,III.4.33,clean,1,different,0,0,0,
+5,default,typedgp,III.4.33,clean,2,different,0,0,0,
+5,default,typedgp,III.4.33,noisy,1,different,0,0,0,
+5,default,typedgp,III.4.33,noisy,2,different,0,0,0,
+5,default,typedgp,III.7.38,clean,1,same canonical form,1,1,1,
+5,default,typedgp,III.7.38,clean,2,same canonical form,1,1,1,
+5,default,typedgp,III.7.38,noisy,1,same structure; other constants,0,0,0,
+5,default,typedgp,III.7.38,noisy,2,same structure; other constants,0,0,0,
+5,default,typedgp,III.8.54,clean,1,different,0,0,0,R2
+5,default,typedgp,III.8.54,clean,2,different,0,0,0,R2
+5,default,typedgp,III.8.54,noisy,1,different,0,0,0,R2
+5,default,typedgp,III.8.54,noisy,2,,0,0,0,no answer
+5,default,typedgp,III.9.52,clean,1,different,0,0,0,numerically apart
+5,default,typedgp,III.9.52,clean,2,,0,0,0,no answer
+5,default,typedgp,III.9.52,noisy,1,different,0,0,0,numerically apart
+5,default,typedgp,III.9.52,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,I.50.26,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,I.50.26,clean,2,different,0,0,0,R2
+5,tuned,gplearn,I.50.26,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,I.50.26,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.10.9,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.10.9,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.10.9,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.10.9,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.11.17,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.11.17,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.11.17,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.11.17,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.11.20,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.11.20,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.11.20,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.11.20,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.11.27,clean,1,,0,0,0,no answer
+5,tuned,gplearn,II.11.27,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.11.27,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.11.27,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.11.28,clean,1,different,0,0,0,
+5,tuned,gplearn,II.11.28,clean,2,different,0,0,0,
+5,tuned,gplearn,II.11.28,noisy,1,different,0,0,0,
+5,tuned,gplearn,II.11.28,noisy,2,different,0,0,0,
+5,tuned,gplearn,II.11.3,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.11.3,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.11.3,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.11.3,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.13.17,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.13.17,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.13.17,noisy,1,,0,0,0,no answer
+5,tuned,gplearn,II.13.17,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.13.23,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.13.23,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.13.23,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.13.23,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.13.34,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.13.34,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.13.34,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.13.34,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.15.4,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.15.4,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.15.4,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.15.4,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.15.5,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.15.5,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.15.5,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.15.5,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.2.42,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.2.42,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.2.42,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.2.42,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.21.32,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.21.32,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.21.32,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.21.32,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.24.17,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.24.17,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.24.17,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.24.17,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.27.16,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.27.16,clean,2,,0,0,0,no answer
+5,tuned,gplearn,II.27.16,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.27.16,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.27.18,clean,1,different,0,0,0,
+5,tuned,gplearn,II.27.18,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.27.18,noisy,1,different,0,0,0,
+5,tuned,gplearn,II.27.18,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.3.24,clean,1,,0,0,0,no answer
+5,tuned,gplearn,II.3.24,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.3.24,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.3.24,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.11,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.34.11,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.34.11,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.34.11,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.34.2,clean,1,same structure; other constants,0,0,0,numerically apart
+5,tuned,gplearn,II.34.2,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.2,noisy,1,same structure; other constants,0,0,0,numerically apart
+5,tuned,gplearn,II.34.2,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.29a,clean,1,,0,0,0,no answer
+5,tuned,gplearn,II.34.29a,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.29a,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.29a,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.29b,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.29b,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.34.29b,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.29b,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.34.2a,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.2a,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.34.2a,noisy,1,,0,0,0,no answer
+5,tuned,gplearn,II.34.2a,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.35.18,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.35.18,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.35.18,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.35.18,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.35.21,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.35.21,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.35.21,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.35.21,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.36.38,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.36.38,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.36.38,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.36.38,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.37.1,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.37.1,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.37.1,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.37.1,noisy,2,,0,0,0,no answer
+5,tuned,gplearn,II.38.14,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.38.14,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.38.14,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.38.14,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.38.3,clean,1,same canonical form,1,1,1,
+5,tuned,gplearn,II.38.3,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.38.3,noisy,1,same canonical form,1,1,1,
+5,tuned,gplearn,II.38.3,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.4.23,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.4.23,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.4.23,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.4.23,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.6.11,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.6.11,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.6.11,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.6.11,noisy,2,,0,0,0,no answer
+5,tuned,gplearn,II.6.15a,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.6.15a,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.6.15a,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.6.15a,noisy,2,,0,0,0,no answer
+5,tuned,gplearn,II.6.15b,clean,1,different,0,0,0,R2
+5,tuned,gplearn,II.6.15b,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.6.15b,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.6.15b,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,II.8.31,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.8.31,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.8.31,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,II.8.31,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,II.8.7,clean,1,,0,0,0,no answer
+5,tuned,gplearn,II.8.7,clean,2,different,0,0,0,R2
+5,tuned,gplearn,II.8.7,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,II.8.7,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.10.19,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.10.19,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.10.19,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.10.19,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.12.43,clean,1,equal values (numerical check),1,1,1,
+5,tuned,gplearn,III.12.43,clean,2,same canonical form,1,1,1,
+5,tuned,gplearn,III.12.43,noisy,1,equal values (numerical check),1,1,1,
+5,tuned,gplearn,III.12.43,noisy,2,same structure; other constants,1,1,0,
+5,tuned,gplearn,III.13.18,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.13.18,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.13.18,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.13.18,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.14.14,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.14.14,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.14.14,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.14.14,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.15.12,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.15.12,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.15.12,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.15.12,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.15.14,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.15.14,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.15.14,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.15.14,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.15.27,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.15.27,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.15.27,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.15.27,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.17.37,clean,1,,0,0,0,no answer
+5,tuned,gplearn,III.17.37,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.17.37,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.17.37,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.19.51,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.19.51,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.19.51,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.19.51,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.21.20,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.21.20,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.21.20,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.21.20,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.4.32,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.4.32,clean,2,,0,0,0,no answer
+5,tuned,gplearn,III.4.32,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.4.32,noisy,2,different,0,0,0,R2
+5,tuned,gplearn,III.4.33,clean,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.4.33,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.4.33,noisy,1,different,0,0,0,numerically apart
+5,tuned,gplearn,III.4.33,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.7.38,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.7.38,clean,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.7.38,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.7.38,noisy,2,different,0,0,0,numerically apart
+5,tuned,gplearn,III.8.54,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.8.54,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.8.54,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.8.54,noisy,2,,0,0,0,no answer
+5,tuned,gplearn,III.9.52,clean,1,different,0,0,0,R2
+5,tuned,gplearn,III.9.52,clean,2,different,0,0,0,R2
+5,tuned,gplearn,III.9.52,noisy,1,different,0,0,0,R2
+5,tuned,gplearn,III.9.52,noisy,2,different,0,0,0,R2
+5,tuned,pysr,I.50.26,clean,1,different,0,0,0,R2
+5,tuned,pysr,I.50.26,clean,2,different,0,0,0,R2
+5,tuned,pysr,I.50.26,noisy,1,different,0,0,0,R2
+5,tuned,pysr,I.50.26,noisy,2,different,0,0,0,R2
+5,tuned,pysr,II.10.9,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,II.10.9,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.10.9,noisy,1,same structure; other constants,0,1,1,
+5,tuned,pysr,II.10.9,noisy,2,different,0,0,0,
+5,tuned,pysr,II.11.17,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.17,clean,2,different,0,0,0,R2
+5,tuned,pysr,II.11.17,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.17,noisy,2,different,0,0,0,R2
+5,tuned,pysr,II.11.20,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.20,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.20,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.20,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.27,clean,1,different,0,0,0,
+5,tuned,pysr,II.11.27,clean,2,different,0,0,0,
+5,tuned,pysr,II.11.27,noisy,1,different,0,0,0,
+5,tuned,pysr,II.11.27,noisy,2,different,0,0,0,
+5,tuned,pysr,II.11.28,clean,1,different,0,1,1,
+5,tuned,pysr,II.11.28,clean,2,different,0,0,0,
+5,tuned,pysr,II.11.28,noisy,1,different,0,0,0,
+5,tuned,pysr,II.11.28,noisy,2,different,0,0,0,
+5,tuned,pysr,II.11.3,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.3,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.3,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.11.3,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.13.17,clean,1,different,0,0,0,
+5,tuned,pysr,II.13.17,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.13.17,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.13.17,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.13.23,clean,1,different,0,0,0,
+5,tuned,pysr,II.13.23,clean,2,different,0,0,0,
+5,tuned,pysr,II.13.23,noisy,1,different,0,0,0,
+5,tuned,pysr,II.13.23,noisy,2,different,0,0,0,
+5,tuned,pysr,II.13.34,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.13.34,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.13.34,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.13.34,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.15.4,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.15.4,clean,2,different,0,0,0,
+5,tuned,pysr,II.15.4,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,II.15.4,noisy,2,same structure; other constants,1,1,1,
+5,tuned,pysr,II.15.5,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.15.5,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.15.5,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,II.15.5,noisy,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.2.42,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.2.42,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.2.42,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,II.2.42,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.21.32,clean,1,,0,0,0,no answer
+5,tuned,pysr,II.21.32,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.21.32,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.21.32,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.24.17,clean,1,different,0,0,0,
+5,tuned,pysr,II.24.17,clean,2,different,0,0,0,
+5,tuned,pysr,II.24.17,noisy,1,different,0,0,0,
+5,tuned,pysr,II.24.17,noisy,2,different,0,0,0,
+5,tuned,pysr,II.27.16,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,II.27.16,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.27.16,noisy,1,same canonical form,1,1,1,
+5,tuned,pysr,II.27.16,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,II.27.18,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,II.27.18,clean,2,different,1,1,1,
+5,tuned,pysr,II.27.18,noisy,1,same canonical form,1,1,1,
+5,tuned,pysr,II.27.18,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,II.3.24,clean,1,same structure; other constants,1,1,1,
+5,tuned,pysr,II.3.24,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.3.24,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,II.3.24,noisy,2,same structure; other constants,1,1,0,
+5,tuned,pysr,II.34.11,clean,1,same structure; other constants,1,1,1,
+5,tuned,pysr,II.34.11,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.34.11,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.34.11,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,II.34.2,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,II.34.2,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.34.2,noisy,1,different,0,0,0,
+5,tuned,pysr,II.34.2,noisy,2,different,0,0,0,
+5,tuned,pysr,II.34.29a,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.34.29a,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.34.29a,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,II.34.29a,noisy,2,different,0,0,0,
+5,tuned,pysr,II.34.29b,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.34.29b,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.34.29b,noisy,1,same canonical form,1,1,1,
+5,tuned,pysr,II.34.29b,noisy,2,different,0,0,0,
+5,tuned,pysr,II.34.2a,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.34.2a,clean,2,same structure; other constants,0,1,1,
+5,tuned,pysr,II.34.2a,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.34.2a,noisy,2,same structure; other constants,1,1,0,
+5,tuned,pysr,II.35.18,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.18,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.18,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.18,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.21,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.21,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.21,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.35.21,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.36.38,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.36.38,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.36.38,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.36.38,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.37.1,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,II.37.1,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.37.1,noisy,1,same canonical form,1,1,1,
+5,tuned,pysr,II.37.1,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,II.38.14,clean,1,same structure; other constants,1,1,1,
+5,tuned,pysr,II.38.14,clean,2,same structure; other constants,1,1,1,
+5,tuned,pysr,II.38.14,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,II.38.14,noisy,2,different,0,0,0,
+5,tuned,pysr,II.38.3,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,II.38.3,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.38.3,noisy,1,same canonical form,1,1,1,
+5,tuned,pysr,II.38.3,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,II.4.23,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.4.23,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.4.23,noisy,1,same structure; other constants,1,1,1,
+5,tuned,pysr,II.4.23,noisy,2,same structure; other constants,1,1,1,
+5,tuned,pysr,II.6.11,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.11,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.11,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.11,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15a,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15a,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15a,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15a,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15b,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15b,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15b,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,II.6.15b,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,II.8.31,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.8.31,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,II.8.31,noisy,1,same structure; other constants,1,1,1,
+5,tuned,pysr,II.8.31,noisy,2,same structure; other constants,1,1,1,
+5,tuned,pysr,II.8.7,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.8.7,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,II.8.7,noisy,1,same structure; other constants,1,1,1,
+5,tuned,pysr,II.8.7,noisy,2,same structure; other constants,1,1,1,
+5,tuned,pysr,III.10.19,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.10.19,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.10.19,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.10.19,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.12.43,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,III.12.43,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,III.12.43,noisy,1,identical,1,1,1,
+5,tuned,pysr,III.12.43,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,III.13.18,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,III.13.18,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.13.18,noisy,1,same canonical form,1,1,1,
+5,tuned,pysr,III.13.18,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.14.14,clean,1,different,0,0,0,
+5,tuned,pysr,III.14.14,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.14.14,noisy,1,different,0,0,0,
+5,tuned,pysr,III.14.14,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.15.12,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,III.15.12,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,III.15.12,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.15.12,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.15.14,clean,1,different,0,0,0,
+5,tuned,pysr,III.15.14,clean,2,same structure; other constants,1,1,1,
+5,tuned,pysr,III.15.14,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,III.15.14,noisy,2,different,0,0,0,
+5,tuned,pysr,III.15.27,clean,1,same structure; other constants,1,1,1,
+5,tuned,pysr,III.15.27,clean,2,equal values (numerical check),1,1,1,
+5,tuned,pysr,III.15.27,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,III.15.27,noisy,2,same structure; other constants,1,1,1,
+5,tuned,pysr,III.17.37,clean,1,equal values (numerical check),0,1,1,
+5,tuned,pysr,III.17.37,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,III.17.37,noisy,1,different,0,0,0,
+5,tuned,pysr,III.17.37,noisy,2,same canonical form,1,1,1,
+5,tuned,pysr,III.19.51,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.19.51,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.19.51,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.19.51,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.21.20,clean,1,equal values (numerical check),1,1,1,
+5,tuned,pysr,III.21.20,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,III.21.20,noisy,1,same structure; other constants,0,0,0,
+5,tuned,pysr,III.21.20,noisy,2,different,0,0,0,
+5,tuned,pysr,III.4.32,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.32,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.32,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.32,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.33,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.33,clean,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.33,noisy,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.4.33,noisy,2,different,0,0,0,numerically apart
+5,tuned,pysr,III.7.38,clean,1,same canonical form,1,1,1,
+5,tuned,pysr,III.7.38,clean,2,same canonical form,1,1,1,
+5,tuned,pysr,III.7.38,noisy,1,same structure; other constants,1,1,1,
+5,tuned,pysr,III.7.38,noisy,2,same structure; other constants,1,1,1,
+5,tuned,pysr,III.8.54,clean,1,different,0,0,0,R2
+5,tuned,pysr,III.8.54,clean,2,different,0,0,0,R2
+5,tuned,pysr,III.8.54,noisy,1,different,0,0,0,R2
+5,tuned,pysr,III.8.54,noisy,2,different,0,0,0,R2
+5,tuned,pysr,III.9.52,clean,1,different,0,0,0,numerically apart
+5,tuned,pysr,III.9.52,clean,2,different,0,0,0,R2
+5,tuned,pysr,III.9.52,noisy,1,different,0,0,0,R2
+5,tuned,pysr,III.9.52,noisy,2,different,0,0,0,R2
+5,tuned,typedgp,I.50.26,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,I.50.26,clean,2,different,0,0,0,R2
+5,tuned,typedgp,I.50.26,noisy,1,,0,0,0,no answer
+5,tuned,typedgp,I.50.26,noisy,2,different,0,0,0,R2
+5,tuned,typedgp,II.10.9,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.10.9,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.10.9,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.10.9,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.11.17,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.11.17,clean,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.11.17,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.11.17,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.11.20,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.11.20,clean,2,equal values (numerical check),0,0,0,
+5,tuned,typedgp,II.11.20,noisy,1,same structure; other constants,1,1,0,
+5,tuned,typedgp,II.11.20,noisy,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.11.27,clean,1,different,0,0,0,
+5,tuned,typedgp,II.11.27,clean,2,different,0,0,0,
+5,tuned,typedgp,II.11.27,noisy,1,different,0,0,0,
+5,tuned,typedgp,II.11.27,noisy,2,different,0,0,0,
+5,tuned,typedgp,II.11.28,clean,1,equal as fractions,1,1,1,
+5,tuned,typedgp,II.11.28,clean,2,equal as fractions,1,1,1,
+5,tuned,typedgp,II.11.28,noisy,1,different,0,1,1,
+5,tuned,typedgp,II.11.28,noisy,2,different,0,0,0,
+5,tuned,typedgp,II.11.3,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.11.3,clean,2,different,0,0,0,
+5,tuned,typedgp,II.11.3,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.11.3,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.13.17,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.13.17,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.13.17,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.13.17,noisy,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.13.23,clean,1,different,0,0,0,
+5,tuned,typedgp,II.13.23,clean,2,different,0,1,1,
+5,tuned,typedgp,II.13.23,noisy,1,different,0,0,0,
+5,tuned,typedgp,II.13.23,noisy,2,different,0,0,0,
+5,tuned,typedgp,II.13.34,clean,1,equal values (numerical check),0,1,1,
+5,tuned,typedgp,II.13.34,clean,2,equal values (numerical check),0,1,1,
+5,tuned,typedgp,II.13.34,noisy,1,different,0,0,0,
+5,tuned,typedgp,II.13.34,noisy,2,different,0,0,0,
+5,tuned,typedgp,II.15.4,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.15.4,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.15.4,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.15.4,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.15.5,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.15.5,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.15.5,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.15.5,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.2.42,clean,1,equal values (numerical check),1,1,1,
+5,tuned,typedgp,II.2.42,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.2.42,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.2.42,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.21.32,clean,1,different,0,0,0,
+5,tuned,typedgp,II.21.32,clean,2,same structure; other constants,1,1,0,
+5,tuned,typedgp,II.21.32,noisy,1,different,0,0,0,
+5,tuned,typedgp,II.21.32,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.24.17,clean,1,equal values (numerical check),0,1,1,
+5,tuned,typedgp,II.24.17,clean,2,equal values (numerical check),0,1,1,
+5,tuned,typedgp,II.24.17,noisy,1,different,0,0,0,
+5,tuned,typedgp,II.24.17,noisy,2,different,0,0,0,
+5,tuned,typedgp,II.27.16,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.27.16,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.27.16,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.27.16,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.27.18,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.27.18,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.27.18,noisy,1,same structure; other constants,0,1,1,
+5,tuned,typedgp,II.27.18,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.3.24,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.3.24,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.3.24,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.3.24,noisy,2,same structure; other constants,1,1,0,
+5,tuned,typedgp,II.34.11,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.34.11,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.34.11,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.34.11,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.34.2,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.34.2,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.34.2,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.2,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.34.29a,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.29a,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.29a,noisy,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.29b,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.34.29b,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.34.29b,noisy,1,same structure; other constants,1,1,0,
+5,tuned,typedgp,II.34.29b,noisy,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.2a,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.2a,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.34.2a,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.34.2a,noisy,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.35.18,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.18,clean,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.18,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.18,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.21,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.21,clean,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.21,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.35.21,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.36.38,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.36.38,clean,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.36.38,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.36.38,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.37.1,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.37.1,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.37.1,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.37.1,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.38.14,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.38.14,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.38.14,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.38.14,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.38.3,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.38.3,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.38.3,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.38.3,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.4.23,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.4.23,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.4.23,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.4.23,noisy,2,same structure; other constants,1,1,0,
+5,tuned,typedgp,II.6.11,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.6.11,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.6.11,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.6.11,noisy,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.6.15a,clean,1,different,0,0,0,
+5,tuned,typedgp,II.6.15a,clean,2,,0,0,0,no answer
+5,tuned,typedgp,II.6.15a,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.6.15a,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.6.15b,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,II.6.15b,clean,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.6.15b,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.6.15b,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,II.8.31,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,II.8.31,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,II.8.31,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.8.31,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,II.8.7,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.8.7,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.8.7,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,II.8.7,noisy,2,same structure; other constants,1,1,0,
+5,tuned,typedgp,III.10.19,clean,1,equal values (numerical check),1,1,1,
+5,tuned,typedgp,III.10.19,clean,2,equal values (numerical check),1,1,1,
+5,tuned,typedgp,III.10.19,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.10.19,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.12.43,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,III.12.43,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.12.43,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,III.12.43,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.13.18,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,III.13.18,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.13.18,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.13.18,noisy,2,same structure; other constants,1,1,0,
+5,tuned,typedgp,III.14.14,clean,1,different,0,1,0,
+5,tuned,typedgp,III.14.14,clean,2,different,0,0,0,
+5,tuned,typedgp,III.14.14,noisy,1,different,0,0,0,
+5,tuned,typedgp,III.14.14,noisy,2,different,0,0,0,R2
+5,tuned,typedgp,III.15.12,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,III.15.12,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.15.12,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.15.12,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.15.14,clean,1,equal values (numerical check),1,1,1,
+5,tuned,typedgp,III.15.14,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.15.14,noisy,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,III.15.14,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.15.27,clean,1,same structure; other constants,1,1,1,
+5,tuned,typedgp,III.15.27,clean,2,same structure; other constants,1,1,1,
+5,tuned,typedgp,III.15.27,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.15.27,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.17.37,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,III.17.37,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.17.37,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.17.37,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.19.51,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,III.19.51,clean,2,different,0,0,0,numerically apart
+5,tuned,typedgp,III.19.51,noisy,1,different,0,0,0,
+5,tuned,typedgp,III.19.51,noisy,2,different,0,0,0,numerically apart
+5,tuned,typedgp,III.21.20,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,III.21.20,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.21.20,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.21.20,noisy,2,same structure; other constants,0,1,1,
+5,tuned,typedgp,III.4.32,clean,1,different,0,0,0,
+5,tuned,typedgp,III.4.32,clean,2,different,0,0,0,
+5,tuned,typedgp,III.4.32,noisy,1,different,0,0,0,
+5,tuned,typedgp,III.4.32,noisy,2,different,0,0,0,
+5,tuned,typedgp,III.4.33,clean,1,different,0,0,0,
+5,tuned,typedgp,III.4.33,clean,2,different,0,0,0,
+5,tuned,typedgp,III.4.33,noisy,1,different,0,0,0,
+5,tuned,typedgp,III.4.33,noisy,2,different,0,0,0,
+5,tuned,typedgp,III.7.38,clean,1,same canonical form,1,1,1,
+5,tuned,typedgp,III.7.38,clean,2,same canonical form,1,1,1,
+5,tuned,typedgp,III.7.38,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.7.38,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.8.54,clean,1,equal by trigonometry,1,1,1,
+5,tuned,typedgp,III.8.54,clean,2,equal by trigonometry,1,1,1,
+5,tuned,typedgp,III.8.54,noisy,1,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.8.54,noisy,2,same structure; other constants,0,0,0,
+5,tuned,typedgp,III.9.52,clean,1,different,0,0,0,numerically apart
+5,tuned,typedgp,III.9.52,clean,2,different,0,0,0,R2
+5,tuned,typedgp,III.9.52,noisy,1,different,0,0,0,numerically apart
+5,tuned,typedgp,III.9.52,noisy,2,different,0,0,0,numerically apart
+30,default,gplearn,I.50.26,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,I.50.26,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.10.9,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.10.9,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.17,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.17,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.20,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.20,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.27,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.27,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.11.28,clean,1,different,0,0,0,
+30,default,gplearn,II.11.28,noisy,1,different,0,0,0,
+30,default,gplearn,II.11.3,clean,1,different,0,0,0,R2
+30,default,gplearn,II.11.3,noisy,1,different,0,0,0,R2
+30,default,gplearn,II.13.17,clean,1,different,0,0,0,R2
+30,default,gplearn,II.13.17,noisy,1,different,0,0,0,R2
+30,default,gplearn,II.13.23,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.13.23,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.13.34,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.13.34,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.15.4,clean,1,different,0,0,0,undefined on a row
+30,default,gplearn,II.15.4,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.15.5,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.15.5,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.2.42,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.2.42,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.21.32,clean,1,different,0,0,0,R2
+30,default,gplearn,II.21.32,noisy,1,different,0,0,0,R2
+30,default,gplearn,II.24.17,clean,1,different,0,0,0,
+30,default,gplearn,II.24.17,noisy,1,different,0,0,0,
+30,default,gplearn,II.27.16,clean,1,identical,1,1,1,
+30,default,gplearn,II.27.16,noisy,1,same canonical form,1,1,1,
+30,default,gplearn,II.27.18,clean,1,different,0,0,0,
+30,default,gplearn,II.27.18,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.3.24,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.3.24,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.11,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.11,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.2,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.2,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.29a,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.29a,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.29b,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.29b,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.2a,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.34.2a,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.35.18,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.35.18,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.35.21,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.35.21,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.36.38,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.36.38,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.37.1,clean,1,equal values (numerical check),0,1,1,
+30,default,gplearn,II.37.1,noisy,1,different,0,0,0,
+30,default,gplearn,II.38.14,clean,1,different,0,0,0,
+30,default,gplearn,II.38.14,noisy,1,different,0,0,0,
+30,default,gplearn,II.38.3,clean,1,same canonical form,1,1,1,
+30,default,gplearn,II.38.3,noisy,1,same canonical form,1,1,1,
+30,default,gplearn,II.4.23,clean,1,different,0,0,0,R2
+30,default,gplearn,II.4.23,noisy,1,different,0,0,0,R2
+30,default,gplearn,II.6.11,clean,1,different,0,0,0,R2
+30,default,gplearn,II.6.11,noisy,1,different,0,0,0,R2
+30,default,gplearn,II.6.15a,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,II.6.15a,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.6.15b,clean,1,different,0,0,0,R2
+30,default,gplearn,II.6.15b,noisy,1,different,0,0,0,R2
+30,default,gplearn,II.8.31,clean,1,different,0,-1,-1,simplify timed out
+30,default,gplearn,II.8.31,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,II.8.7,clean,1,different,0,0,0,R2
+30,default,gplearn,II.8.7,noisy,1,different,0,0,0,R2
+30,default,gplearn,III.10.19,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.10.19,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,III.12.43,clean,1,identical,1,1,1,
+30,default,gplearn,III.12.43,noisy,1,identical,1,1,1,
+30,default,gplearn,III.13.18,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.13.18,noisy,1,different,0,0,0,
+30,default,gplearn,III.14.14,clean,1,different,0,-1,-1,simplify timed out
+30,default,gplearn,III.14.14,noisy,1,different,0,-1,-1,simplify timed out
+30,default,gplearn,III.15.12,clean,1,different,0,0,0,R2
+30,default,gplearn,III.15.12,noisy,1,different,0,0,0,R2
+30,default,gplearn,III.15.14,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.15.14,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,III.15.27,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.15.27,noisy,1,same structure; other constants,0,0,0,numerically apart
+30,default,gplearn,III.17.37,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.17.37,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,III.19.51,clean,1,different,0,0,0,R2
+30,default,gplearn,III.19.51,noisy,1,different,0,0,0,R2
+30,default,gplearn,III.21.20,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.21.20,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,III.4.32,clean,1,different,0,0,0,
+30,default,gplearn,III.4.32,noisy,1,different,0,0,0,
+30,default,gplearn,III.4.33,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.4.33,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,III.7.38,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.7.38,noisy,1,different,0,0,0,numerically apart
+30,default,gplearn,III.8.54,clean,1,different,0,0,0,R2
+30,default,gplearn,III.8.54,noisy,1,different,0,0,0,R2
+30,default,gplearn,III.9.52,clean,1,different,0,0,0,numerically apart
+30,default,gplearn,III.9.52,noisy,1,different,0,0,0,R2
+30,default,pysr,I.50.26,clean,1,different,0,0,0,R2
+30,default,pysr,I.50.26,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.10.9,clean,1,different,0,1,1,
+30,default,pysr,II.10.9,noisy,1,same structure; other constants,0,1,1,
+30,default,pysr,II.11.17,clean,1,different,0,0,0,numerically apart
+30,default,pysr,II.11.17,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.11.20,clean,1,same canonical form,1,1,1,
+30,default,pysr,II.11.20,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.11.27,clean,1,different,0,1,1,
+30,default,pysr,II.11.27,noisy,1,different,0,0,0,
+30,default,pysr,II.11.28,clean,1,different,0,1,1,
+30,default,pysr,II.11.28,noisy,1,different,0,0,0,
+30,default,pysr,II.11.3,clean,1,different,0,0,0,numerically apart
+30,default,pysr,II.11.3,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.13.17,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.13.17,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.13.23,clean,1,different,0,1,1,
+30,default,pysr,II.13.23,noisy,1,different,0,0,0,
+30,default,pysr,II.13.34,clean,1,different,0,0,0,
+30,default,pysr,II.13.34,noisy,1,different,0,0,0,
+30,default,pysr,II.15.4,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.15.4,noisy,1,same structure; other constants,0,0,0,
+30,default,pysr,II.15.5,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.15.5,noisy,1,same structure; other constants,0,0,0,
+30,default,pysr,II.2.42,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.2.42,noisy,1,same canonical form,1,1,1,
+30,default,pysr,II.21.32,clean,1,different,0,0,0,
+30,default,pysr,II.21.32,noisy,1,different,0,0,0,
+30,default,pysr,II.24.17,clean,1,different,0,1,1,
+30,default,pysr,II.24.17,noisy,1,different,0,0,0,
+30,default,pysr,II.27.16,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.27.16,noisy,1,identical,1,1,1,
+30,default,pysr,II.27.18,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.27.18,noisy,1,same canonical form,1,1,1,
+30,default,pysr,II.3.24,clean,1,same structure; other constants,1,1,1,
+30,default,pysr,II.3.24,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.34.11,clean,1,same canonical form,1,1,1,
+30,default,pysr,II.34.11,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.34.2,clean,1,same canonical form,1,1,1,
+30,default,pysr,II.34.2,noisy,1,different,0,0,0,
+30,default,pysr,II.34.29a,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.34.29b,clean,1,same canonical form,1,1,1,
+30,default,pysr,II.34.29b,noisy,1,same canonical form,1,1,1,
+30,default,pysr,II.34.2a,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.34.2a,noisy,1,same structure; other constants,1,1,0,
+30,default,pysr,II.35.18,clean,1,different,0,0,0,
+30,default,pysr,II.35.18,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.35.21,clean,1,different,0,0,0,numerically apart
+30,default,pysr,II.35.21,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.36.38,clean,1,different,0,0,0,numerically apart
+30,default,pysr,II.36.38,noisy,1,same canonical form,1,1,1,
+30,default,pysr,II.37.1,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.37.1,noisy,1,same structure; other constants,0,1,1,
+30,default,pysr,II.38.14,clean,1,same canonical form,1,1,1,
+30,default,pysr,II.38.14,noisy,1,same structure; other constants,0,0,0,
+30,default,pysr,II.38.3,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.38.3,noisy,1,same canonical form,1,1,1,
+30,default,pysr,II.4.23,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.4.23,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.6.11,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.6.11,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.6.15a,clean,1,different,0,0,0,
+30,default,pysr,II.6.15a,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.6.15b,clean,1,different,0,0,0,numerically apart
+30,default,pysr,II.6.15b,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,II.8.31,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.8.31,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,II.8.7,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,II.8.7,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,III.10.19,clean,1,different,0,0,0,
+30,default,pysr,III.10.19,noisy,1,different,0,0,0,
+30,default,pysr,III.12.43,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,III.12.43,noisy,1,identical,1,1,1,
+30,default,pysr,III.13.18,clean,1,same canonical form,1,1,1,
+30,default,pysr,III.13.18,noisy,1,same structure; other constants,1,1,0,
+30,default,pysr,III.14.14,clean,1,different,0,0,0,numerically apart
+30,default,pysr,III.14.14,noisy,1,different,0,0,0,
+30,default,pysr,III.15.12,clean,1,same canonical form,1,1,1,
+30,default,pysr,III.15.12,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,III.15.14,clean,1,same canonical form,1,1,1,
+30,default,pysr,III.15.14,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,III.15.27,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,III.15.27,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,III.17.37,clean,1,same canonical form,1,1,1,
+30,default,pysr,III.17.37,noisy,1,same structure; other constants,0,0,0,
+30,default,pysr,III.19.51,clean,1,different,0,0,0,numerically apart
+30,default,pysr,III.19.51,noisy,1,different,0,0,0,numerically apart
+30,default,pysr,III.21.20,clean,1,equal values (numerical check),1,1,1,
+30,default,pysr,III.21.20,noisy,1,same structure; other constants,1,1,0,
+30,default,pysr,III.4.32,clean,1,different,0,0,0,
+30,default,pysr,III.4.32,noisy,1,different,0,0,0,
+30,default,pysr,III.4.33,clean,1,different,0,0,0,numerically apart
+30,default,pysr,III.4.33,noisy,1,different,0,0,0,
+30,default,pysr,III.7.38,clean,1,same canonical form,1,1,1,
+30,default,pysr,III.7.38,noisy,1,same structure; other constants,1,1,1,
+30,default,pysr,III.8.54,clean,1,different,0,0,0,numerically apart
+30,default,pysr,III.8.54,noisy,1,different,0,0,0,R2
+30,default,pysr,III.9.52,clean,1,different,0,0,0,R2
+30,default,pysr,III.9.52,noisy,1,different,0,0,0,R2
+30,default,typedgp,I.50.26,clean,1,different,0,0,0,R2
+30,default,typedgp,I.50.26,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.10.9,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.10.9,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.11.17,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,II.11.17,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.11.20,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.11.20,noisy,1,same structure; other constants,1,1,0,
+30,default,typedgp,II.11.27,clean,1,different,0,0,0,
+30,default,typedgp,II.11.27,noisy,1,different,0,0,0,
+30,default,typedgp,II.11.28,clean,1,equal as fractions,1,1,1,
+30,default,typedgp,II.11.28,noisy,1,different,0,1,1,
+30,default,typedgp,II.11.3,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,II.11.3,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,II.13.17,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.13.17,noisy,1,same structure; other constants,1,1,0,
+30,default,typedgp,II.13.23,clean,1,different,0,0,0,
+30,default,typedgp,II.13.23,noisy,1,different,0,0,0,
+30,default,typedgp,II.13.34,clean,1,equal values (numerical check),0,1,1,
+30,default,typedgp,II.13.34,noisy,1,different,0,0,0,
+30,default,typedgp,II.15.4,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.15.4,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.15.5,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.15.5,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.2.42,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.2.42,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.21.32,clean,1,different,0,0,0,
+30,default,typedgp,II.21.32,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,II.24.17,clean,1,equal values (numerical check),0,1,1,
+30,default,typedgp,II.24.17,noisy,1,different,0,0,0,
+30,default,typedgp,II.27.16,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.27.16,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.27.18,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.27.18,noisy,1,same structure; other constants,0,1,1,
+30,default,typedgp,II.3.24,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.3.24,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.34.11,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.34.11,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.34.2,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.34.2,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.34.29a,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.34.29b,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.34.29b,noisy,1,same structure; other constants,1,1,0,
+30,default,typedgp,II.34.2a,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.34.2a,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.35.18,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,II.35.18,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,II.35.21,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,II.35.21,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,II.36.38,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,II.36.38,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,II.37.1,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.37.1,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.38.14,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.38.14,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.38.3,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.38.3,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,II.4.23,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.4.23,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.6.11,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.6.11,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.6.15a,clean,1,different,0,0,0,
+30,default,typedgp,II.6.15a,noisy,1,different,0,0,0,"error NameError(""name 'zeta' is not defined"")"
+30,default,typedgp,II.6.15b,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,II.6.15b,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,II.8.31,clean,1,same canonical form,1,1,1,
+30,default,typedgp,II.8.31,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.8.7,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,II.8.7,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,III.10.19,clean,1,equal values (numerical check),1,1,1,
+30,default,typedgp,III.10.19,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.12.43,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.12.43,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,III.13.18,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.13.18,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.14.14,clean,1,different,0,1,0,
+30,default,typedgp,III.14.14,noisy,1,different,0,0,0,
+30,default,typedgp,III.15.12,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.15.12,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.15.14,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.15.14,noisy,1,same structure; other constants,1,1,1,
+30,default,typedgp,III.15.27,clean,1,same structure; other constants,1,1,1,
+30,default,typedgp,III.15.27,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.17.37,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.17.37,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.19.51,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,III.19.51,noisy,1,different,0,0,0,numerically apart
+30,default,typedgp,III.21.20,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.21.20,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.4.32,clean,1,different,0,0,0,
+30,default,typedgp,III.4.32,noisy,1,different,0,0,0,
+30,default,typedgp,III.4.33,clean,1,different,0,0,0,
+30,default,typedgp,III.4.33,noisy,1,different,0,0,0,
+30,default,typedgp,III.7.38,clean,1,same canonical form,1,1,1,
+30,default,typedgp,III.7.38,noisy,1,same structure; other constants,0,0,0,
+30,default,typedgp,III.8.54,clean,1,different,0,0,0,R2
+30,default,typedgp,III.8.54,noisy,1,different,0,0,0,R2
+30,default,typedgp,III.9.52,clean,1,different,0,0,0,numerically apart
+30,default,typedgp,III.9.52,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,I.50.26,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,I.50.26,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.10.9,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.10.9,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.11.17,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.11.17,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.11.20,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.11.20,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.11.27,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.11.27,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.11.28,clean,1,different,0,0,0,
+30,tuned,gplearn,II.11.28,noisy,1,different,0,0,0,
+30,tuned,gplearn,II.11.3,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.11.3,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.13.17,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.13.17,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.13.23,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.13.23,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.13.34,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.13.34,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.15.4,clean,1,same structure; other constants,0,0,0,
+30,tuned,gplearn,II.15.4,noisy,1,same structure; other constants,0,0,0,
+30,tuned,gplearn,II.15.5,clean,1,same structure; other constants,0,0,0,
+30,tuned,gplearn,II.15.5,noisy,1,same structure; other constants,0,0,0,
+30,tuned,gplearn,II.2.42,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.2.42,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.21.32,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.21.32,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.24.17,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.24.17,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.27.16,clean,1,same canonical form,1,1,1,
+30,tuned,gplearn,II.27.16,noisy,1,same canonical form,1,1,1,
+30,tuned,gplearn,II.27.18,clean,1,equal values (numerical check),1,1,1,
+30,tuned,gplearn,II.27.18,noisy,1,same canonical form,1,1,1,
+30,tuned,gplearn,II.3.24,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.3.24,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.11,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.11,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.2,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.2,noisy,1,same structure; other constants,0,0,0,numerically apart
+30,tuned,gplearn,II.34.29a,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.29a,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.29b,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.29b,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.34.2a,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.34.2a,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.35.18,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.35.18,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.35.21,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.35.21,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.36.38,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.36.38,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.37.1,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.37.1,noisy,1,equal values (numerical check),1,1,1,
+30,tuned,gplearn,II.38.14,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.38.14,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.38.3,clean,1,same canonical form,1,1,1,
+30,tuned,gplearn,II.38.3,noisy,1,same canonical form,1,1,1,
+30,tuned,gplearn,II.4.23,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.4.23,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.6.11,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.6.11,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.6.15a,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.6.15a,noisy,1,different,0,0,0,error KeyError('ComplexInfinity')
+30,tuned,gplearn,II.6.15b,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.6.15b,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,II.8.31,clean,1,different,0,0,0,
+30,tuned,gplearn,II.8.31,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,II.8.7,clean,1,different,0,0,0,R2
+30,tuned,gplearn,II.8.7,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,III.10.19,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.10.19,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.12.43,clean,1,identical,1,1,1,
+30,tuned,gplearn,III.12.43,noisy,1,same canonical form,1,1,1,
+30,tuned,gplearn,III.13.18,clean,1,different,0,0,0,R2
+30,tuned,gplearn,III.13.18,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.14.14,clean,1,different,0,0,0,R2
+30,tuned,gplearn,III.14.14,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,III.15.12,clean,1,different,0,0,0,R2
+30,tuned,gplearn,III.15.12,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,III.15.14,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.15.14,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.15.27,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.15.27,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.17.37,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.17.37,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.19.51,clean,1,different,0,0,0,error KeyError('ComplexInfinity')
+30,tuned,gplearn,III.19.51,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,III.21.20,clean,1,different,0,0,0,R2
+30,tuned,gplearn,III.21.20,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,III.4.32,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.4.32,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.4.33,clean,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.4.33,noisy,1,different,0,0,0,numerically apart
+30,tuned,gplearn,III.7.38,clean,1,same canonical form,1,1,1,
+30,tuned,gplearn,III.7.38,noisy,1,same structure; other constants,1,1,0,
+30,tuned,gplearn,III.8.54,clean,1,different,0,0,0,R2
+30,tuned,gplearn,III.8.54,noisy,1,different,0,0,0,R2
+30,tuned,gplearn,III.9.52,clean,1,different,0,0,0,R2
+30,tuned,gplearn,III.9.52,noisy,1,different,0,0,0,R2
+30,tuned,pysr,I.50.26,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,I.50.26,noisy,1,same canonical form,1,1,1,
+30,tuned,pysr,II.10.9,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.10.9,noisy,1,same structure; other constants,0,1,1,
+30,tuned,pysr,II.11.17,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,II.11.17,noisy,1,same canonical form,1,1,1,
+30,tuned,pysr,II.11.20,clean,1,different,1,1,1,
+30,tuned,pysr,II.11.20,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,II.11.27,clean,1,different,0,0,0,
+30,tuned,pysr,II.11.27,noisy,1,different,0,0,0,
+30,tuned,pysr,II.11.28,clean,1,different,0,1,1,
+30,tuned,pysr,II.11.28,noisy,1,different,0,0,0,
+30,tuned,pysr,II.11.3,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.11.3,noisy,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.13.17,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.13.17,noisy,1,same structure; other constants,1,1,0,
+30,tuned,pysr,II.13.23,clean,1,different,0,0,0,
+30,tuned,pysr,II.13.23,noisy,1,different,0,0,0,
+30,tuned,pysr,II.13.34,clean,1,different,0,0,0,
+30,tuned,pysr,II.13.34,noisy,1,different,0,0,0,
+30,tuned,pysr,II.15.4,clean,1,different,1,1,1,
+30,tuned,pysr,II.15.4,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,II.15.5,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.15.5,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,II.2.42,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.2.42,noisy,1,same canonical form,1,1,1,
+30,tuned,pysr,II.21.32,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.21.32,noisy,1,different,0,0,0,
+30,tuned,pysr,II.24.17,clean,1,different,0,0,0,
+30,tuned,pysr,II.24.17,noisy,1,different,0,0,0,
+30,tuned,pysr,II.27.16,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,II.27.16,noisy,1,same canonical form,1,1,1,
+30,tuned,pysr,II.27.18,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.27.18,noisy,1,same structure; other constants,0,1,1,
+30,tuned,pysr,II.3.24,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.3.24,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.34.11,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.34.11,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.34.2,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.34.2,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.34.29a,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.34.29b,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,II.34.29b,noisy,1,same canonical form,1,1,1,
+30,tuned,pysr,II.34.2a,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.34.2a,noisy,1,same structure; other constants,1,1,0,
+30,tuned,pysr,II.35.18,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.35.18,noisy,1,different,0,0,0,
+30,tuned,pysr,II.35.21,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.35.21,noisy,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.36.38,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,II.36.38,noisy,1,different,0,0,0,
+30,tuned,pysr,II.37.1,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,II.37.1,noisy,1,same structure; other constants,0,1,1,
+30,tuned,pysr,II.38.14,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.38.14,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,II.38.3,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.38.3,noisy,1,same canonical form,1,1,1,
+30,tuned,pysr,II.4.23,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.4.23,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.6.11,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.6.11,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.6.15a,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,II.6.15a,noisy,1,different,0,0,0,
+30,tuned,pysr,II.6.15b,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.6.15b,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,II.8.31,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,II.8.31,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,II.8.7,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,II.8.7,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,III.10.19,clean,1,different,0,0,0,
+30,tuned,pysr,III.10.19,noisy,1,different,0,0,0,
+30,tuned,pysr,III.12.43,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,III.12.43,noisy,1,identical,1,1,1,
+30,tuned,pysr,III.13.18,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,III.13.18,noisy,1,same structure; other constants,1,1,0,
+30,tuned,pysr,III.14.14,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.14.14,noisy,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.15.12,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,III.15.12,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,III.15.14,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,III.15.14,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,III.15.27,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,III.15.27,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,III.17.37,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,III.17.37,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,III.19.51,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.19.51,noisy,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.21.20,clean,1,same canonical form,1,1,1,
+30,tuned,pysr,III.21.20,noisy,1,same structure; other constants,1,1,0,
+30,tuned,pysr,III.4.32,clean,1,different,0,0,0,
+30,tuned,pysr,III.4.32,noisy,1,different,0,0,0,
+30,tuned,pysr,III.4.33,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.4.33,noisy,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.7.38,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,III.7.38,noisy,1,same structure; other constants,1,1,1,
+30,tuned,pysr,III.8.54,clean,1,equal values (numerical check),1,1,1,
+30,tuned,pysr,III.8.54,noisy,1,same structure; other constants,0,0,0,
+30,tuned,pysr,III.9.52,clean,1,different,0,0,0,numerically apart
+30,tuned,pysr,III.9.52,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,I.50.26,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,I.50.26,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.10.9,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.10.9,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.11.17,clean,1,equal by trigonometry,1,1,1,
+30,tuned,typedgp,II.11.17,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.11.20,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.11.20,noisy,1,same structure; other constants,1,1,0,
+30,tuned,typedgp,II.11.27,clean,1,different,0,0,0,
+30,tuned,typedgp,II.11.27,noisy,1,different,0,0,0,
+30,tuned,typedgp,II.11.28,clean,1,equal as fractions,1,1,1,
+30,tuned,typedgp,II.11.28,noisy,1,different,0,1,1,
+30,tuned,typedgp,II.11.3,clean,1,different,0,0,0,
+30,tuned,typedgp,II.11.3,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.13.17,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.13.17,noisy,1,same structure; other constants,1,1,0,
+30,tuned,typedgp,II.13.23,clean,1,different,0,0,0,
+30,tuned,typedgp,II.13.23,noisy,1,different,0,0,0,
+30,tuned,typedgp,II.13.34,clean,1,equal values (numerical check),0,1,1,
+30,tuned,typedgp,II.13.34,noisy,1,different,0,0,0,
+30,tuned,typedgp,II.15.4,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.15.4,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.15.5,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.15.5,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.2.42,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.2.42,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.21.32,clean,1,different,0,0,0,
+30,tuned,typedgp,II.21.32,noisy,1,different,0,0,0,
+30,tuned,typedgp,II.24.17,clean,1,equal values (numerical check),0,1,1,
+30,tuned,typedgp,II.24.17,noisy,1,different,0,0,0,
+30,tuned,typedgp,II.27.16,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.27.16,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.27.18,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.27.18,noisy,1,same structure; other constants,0,1,1,
+30,tuned,typedgp,II.3.24,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.3.24,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.34.11,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.34.11,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.34.2,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.34.2,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.34.29a,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.34.29b,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.34.29b,noisy,1,same structure; other constants,1,1,0,
+30,tuned,typedgp,II.34.2a,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.34.2a,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.35.18,clean,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.35.18,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.35.21,clean,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.35.21,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.36.38,clean,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.36.38,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.37.1,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.37.1,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.38.14,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.38.14,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.38.3,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.38.3,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,II.4.23,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.4.23,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.6.11,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.6.11,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.6.15a,clean,1,different,0,0,0,
+30,tuned,typedgp,II.6.15a,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,II.6.15b,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.6.15b,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.8.31,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,II.8.31,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.8.7,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,II.8.7,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,III.10.19,clean,1,equal values (numerical check),1,1,1,
+30,tuned,typedgp,III.10.19,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.12.43,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.12.43,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,III.13.18,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.13.18,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.14.14,clean,1,different,0,1,0,
+30,tuned,typedgp,III.14.14,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,III.15.12,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.15.12,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.15.14,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.15.14,noisy,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,III.15.27,clean,1,same structure; other constants,1,1,1,
+30,tuned,typedgp,III.15.27,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.17.37,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.17.37,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.19.51,clean,1,different,0,0,0,numerically apart
+30,tuned,typedgp,III.19.51,noisy,1,different,0,0,0,
+30,tuned,typedgp,III.21.20,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.21.20,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.4.32,clean,1,different,0,0,0,
+30,tuned,typedgp,III.4.32,noisy,1,different,0,0,0,
+30,tuned,typedgp,III.4.33,clean,1,different,0,0,0,
+30,tuned,typedgp,III.4.33,noisy,1,different,0,0,0,numerically apart
+30,tuned,typedgp,III.7.38,clean,1,same canonical form,1,1,1,
+30,tuned,typedgp,III.7.38,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.8.54,clean,1,equal by trigonometry,1,1,1,
+30,tuned,typedgp,III.8.54,noisy,1,same structure; other constants,0,0,0,
+30,tuned,typedgp,III.9.52,clean,1,different,0,0,0,numerically apart
+30,tuned,typedgp,III.9.52,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,I.50.26,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,I.50.26,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.10.9,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.10.9,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.11.17,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.11.17,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.11.20,clean,1,different,0,0,0,
+300,tuned,gplearn,II.11.20,noisy,1,different,0,0,0,
+300,tuned,gplearn,II.11.27,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.11.27,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.11.28,clean,1,different,0,0,0,
+300,tuned,gplearn,II.11.28,noisy,1,different,0,0,0,
+300,tuned,gplearn,II.11.3,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.11.3,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,II.13.17,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.13.17,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.13.23,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.13.23,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.13.34,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.13.34,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.15.4,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.15.4,noisy,1,same structure; other constants,0,1,1,
+300,tuned,gplearn,II.15.5,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.15.5,noisy,1,same structure; other constants,0,1,1,
+300,tuned,gplearn,II.2.42,clean,1,equal as fractions,1,1,1,
+300,tuned,gplearn,II.2.42,noisy,1,equal as fractions,1,1,1,
+300,tuned,gplearn,II.21.32,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.21.32,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,II.24.17,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.24.17,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.27.16,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.27.16,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.27.18,clean,1,equal values (numerical check),1,1,1,
+300,tuned,gplearn,II.27.18,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.3.24,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.3.24,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.34.11,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.34.11,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.34.2,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.34.2,noisy,1,different,0,0,0,
+300,tuned,gplearn,II.34.29a,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.34.29a,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.34.29b,clean,1,equal values (numerical check),1,1,1,
+300,tuned,gplearn,II.34.29b,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.34.2a,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.34.2a,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.35.18,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.35.18,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.35.21,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.35.21,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.36.38,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.36.38,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.37.1,clean,1,equal values (numerical check),1,1,1,
+300,tuned,gplearn,II.37.1,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.38.14,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.38.14,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,II.38.3,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.38.3,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,II.4.23,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.4.23,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,II.6.11,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.6.11,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,II.6.15a,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.6.15a,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,II.6.15b,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.6.15b,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,II.8.31,clean,1,different,0,1,1,
+300,tuned,gplearn,II.8.31,noisy,1,same structure; other constants,1,1,0,
+300,tuned,gplearn,II.8.7,clean,1,different,0,0,0,R2
+300,tuned,gplearn,II.8.7,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,III.10.19,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.10.19,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.12.43,clean,1,identical,1,1,1,
+300,tuned,gplearn,III.12.43,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,III.13.18,clean,1,equal values (numerical check),1,1,1,
+300,tuned,gplearn,III.13.18,noisy,1,same canonical form,1,1,1,
+300,tuned,gplearn,III.14.14,clean,1,different,0,0,0,undefined on a row
+300,tuned,gplearn,III.14.14,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,III.15.12,clean,1,different,0,0,0,R2
+300,tuned,gplearn,III.15.12,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,III.15.14,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.15.14,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.15.27,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.15.27,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.17.37,clean,1,equal values (numerical check),0,0,0,error KeyError('ComplexInfinity')
+300,tuned,gplearn,III.17.37,noisy,1,same structure; other constants,0,0,0,
+300,tuned,gplearn,III.19.51,clean,1,different,0,0,0,error KeyError('ComplexInfinity')
+300,tuned,gplearn,III.19.51,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,III.21.20,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,III.21.20,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.4.32,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.4.32,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.4.33,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.4.33,noisy,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.7.38,clean,1,same canonical form,1,1,1,
+300,tuned,gplearn,III.7.38,noisy,1,same structure; other constants,1,1,1,
+300,tuned,gplearn,III.8.54,clean,1,different,0,0,0,R2
+300,tuned,gplearn,III.8.54,noisy,1,different,0,0,0,R2
+300,tuned,gplearn,III.9.52,clean,1,different,0,0,0,numerically apart
+300,tuned,gplearn,III.9.52,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,I.50.26,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,I.50.26,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.10.9,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.10.9,noisy,1,same structure; other constants,0,1,1,
+300,tuned,pysr,II.11.17,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.11.17,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.11.20,clean,1,same canonical form,1,1,1,
+300,tuned,pysr,II.11.20,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.11.27,clean,1,different,0,1,1,
+300,tuned,pysr,II.11.27,noisy,1,different,0,0,0,
+300,tuned,pysr,II.11.28,clean,1,different,0,1,1,
+300,tuned,pysr,II.11.28,noisy,1,different,0,0,0,
+300,tuned,pysr,II.11.3,clean,1,different,0,0,0,
+300,tuned,pysr,II.11.3,noisy,1,different,0,0,0,
+300,tuned,pysr,II.13.17,clean,1,different,1,1,1,
+300,tuned,pysr,II.13.17,noisy,1,same structure; other constants,1,1,0,
+300,tuned,pysr,II.13.23,clean,1,different,0,1,1,
+300,tuned,pysr,II.13.23,noisy,1,different,0,0,0,
+300,tuned,pysr,II.13.34,clean,1,different,0,1,1,
+300,tuned,pysr,II.13.34,noisy,1,different,0,0,0,
+300,tuned,pysr,II.15.4,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.15.4,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.15.5,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.15.5,noisy,1,different,0,0,0,
+300,tuned,pysr,II.2.42,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.2.42,noisy,1,same canonical form,1,1,1,
+300,tuned,pysr,II.21.32,clean,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.21.32,noisy,1,different,0,0,0,
+300,tuned,pysr,II.24.17,clean,1,different,0,1,1,
+300,tuned,pysr,II.24.17,noisy,1,different,0,0,0,
+300,tuned,pysr,II.27.16,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.27.16,noisy,1,different,0,0,0,
+300,tuned,pysr,II.27.18,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.27.18,noisy,1,same structure; other constants,0,1,1,
+300,tuned,pysr,II.3.24,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.3.24,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.34.11,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.34.11,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,II.34.2,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.34.2,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,II.34.29a,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,II.34.29b,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.34.29b,noisy,1,different,0,0,0,
+300,tuned,pysr,II.34.2a,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.34.2a,noisy,1,same structure; other constants,1,1,0,
+300,tuned,pysr,II.35.18,clean,1,different,0,0,0,
+300,tuned,pysr,II.35.18,noisy,1,different,0,0,0,
+300,tuned,pysr,II.35.21,clean,1,same canonical form,0,1,1,
+300,tuned,pysr,II.35.21,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,II.36.38,clean,1,same canonical form,1,1,1,
+300,tuned,pysr,II.36.38,noisy,1,same canonical form,1,1,1,
+300,tuned,pysr,II.37.1,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.37.1,noisy,1,different,0,0,0,
+300,tuned,pysr,II.38.14,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.38.14,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.38.3,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.38.3,noisy,1,same canonical form,1,1,1,
+300,tuned,pysr,II.4.23,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.4.23,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,II.6.11,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.6.11,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,II.6.15a,clean,1,different,0,0,0,
+300,tuned,pysr,II.6.15a,noisy,1,different,0,0,0,
+300,tuned,pysr,II.6.15b,clean,1,different,0,0,0,numerically apart
+300,tuned,pysr,II.6.15b,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,II.8.31,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.8.31,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,II.8.7,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,II.8.7,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,III.10.19,clean,1,same structure; other constants,0,1,1,
+300,tuned,pysr,III.10.19,noisy,1,different,0,0,0,
+300,tuned,pysr,III.12.43,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.12.43,noisy,1,different,0,0,0,
+300,tuned,pysr,III.13.18,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.13.18,noisy,1,different,0,0,0,
+300,tuned,pysr,III.14.14,clean,1,different,0,0,0,
+300,tuned,pysr,III.14.14,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,III.15.12,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.15.12,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,III.15.14,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.15.14,noisy,1,same structure; other constants,0,0,0,
+300,tuned,pysr,III.15.27,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.15.27,noisy,1,same structure; other constants,1,1,1,
+300,tuned,pysr,III.17.37,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.17.37,noisy,1,same canonical form,1,1,1,
+300,tuned,pysr,III.19.51,clean,1,different,0,0,0,numerically apart
+300,tuned,pysr,III.19.51,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,III.21.20,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.21.20,noisy,1,same structure; other constants,1,1,0,
+300,tuned,pysr,III.4.32,clean,1,different,0,0,0,
+300,tuned,pysr,III.4.32,noisy,1,different,0,0,0,
+300,tuned,pysr,III.4.33,clean,1,different,0,0,0,
+300,tuned,pysr,III.4.33,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,III.7.38,clean,1,different,1,1,1,
+300,tuned,pysr,III.7.38,noisy,1,different,0,0,0,
+300,tuned,pysr,III.8.54,clean,1,equal values (numerical check),1,1,1,
+300,tuned,pysr,III.8.54,noisy,1,different,0,0,0,numerically apart
+300,tuned,pysr,III.9.52,clean,1,different,0,0,0,numerically apart
+300,tuned,pysr,III.9.52,noisy,1,different,0,0,0,numerically apart
+300,tuned,typedgp,I.50.26,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,I.50.26,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.10.9,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.10.9,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.11.17,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.11.17,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.11.20,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.11.20,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.11.27,clean,1,equal values (numerical check),1,1,1,
+300,tuned,typedgp,II.11.27,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.11.28,clean,1,equal as fractions,1,1,1,
+300,tuned,typedgp,II.11.28,noisy,1,same structure; other constants,0,1,1,
+300,tuned,typedgp,II.11.3,clean,1,different,0,0,0,
+300,tuned,typedgp,II.11.3,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.13.17,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.13.17,noisy,1,same structure; other constants,1,1,0,
+300,tuned,typedgp,II.13.23,clean,1,different,0,0,0,
+300,tuned,typedgp,II.13.23,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.13.34,clean,1,equal values (numerical check),0,1,1,
+300,tuned,typedgp,II.13.34,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.15.4,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.15.4,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.15.5,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.15.5,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.2.42,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.2.42,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.21.32,clean,1,different,0,0,0,
+300,tuned,typedgp,II.21.32,noisy,1,same structure; other constants,1,1,0,
+300,tuned,typedgp,II.24.17,clean,1,equal values (numerical check),0,1,1,
+300,tuned,typedgp,II.24.17,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.27.16,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.27.16,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.27.18,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.27.18,noisy,1,same structure; other constants,0,1,1,
+300,tuned,typedgp,II.3.24,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.3.24,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.34.11,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.34.11,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.34.2,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.34.2,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.34.29a,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.34.29a,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.34.29b,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.34.29b,noisy,1,same structure; other constants,1,1,0,
+300,tuned,typedgp,II.34.2a,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.34.2a,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.35.18,clean,1,different,0,0,0,numerically apart
+300,tuned,typedgp,II.35.18,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.35.21,clean,1,different,0,0,0,numerically apart
+300,tuned,typedgp,II.35.21,noisy,1,different,0,0,0,numerically apart
+300,tuned,typedgp,II.36.38,clean,1,equal values (numerical check),1,1,1,
+300,tuned,typedgp,II.36.38,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.37.1,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.37.1,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.38.14,clean,1,equal values (numerical check),1,1,1,
+300,tuned,typedgp,II.38.14,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.38.3,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.38.3,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.4.23,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.4.23,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.6.11,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.6.11,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.6.15a,clean,1,different,0,0,0,
+300,tuned,typedgp,II.6.15a,noisy,1,different,0,0,0,
+300,tuned,typedgp,II.6.15b,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.6.15b,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,II.8.31,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,II.8.31,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.8.7,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,II.8.7,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,III.10.19,clean,1,equal values (numerical check),1,1,1,
+300,tuned,typedgp,III.10.19,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.12.43,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.12.43,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,III.13.18,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.13.18,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.14.14,clean,1,different,0,1,0,
+300,tuned,typedgp,III.14.14,noisy,1,different,0,0,0,numerically apart
+300,tuned,typedgp,III.15.12,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.15.12,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.15.14,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.15.14,noisy,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,III.15.27,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,III.15.27,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.17.37,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.17.37,noisy,1,different,0,0,0,
+300,tuned,typedgp,III.19.51,clean,1,same structure; other constants,1,1,1,
+300,tuned,typedgp,III.19.51,noisy,1,different,0,0,0,numerically apart
+300,tuned,typedgp,III.21.20,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.21.20,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.4.32,clean,1,different,0,1,1,
+300,tuned,typedgp,III.4.32,noisy,1,different,0,0,0,
+300,tuned,typedgp,III.4.33,clean,1,different,0,0,0,
+300,tuned,typedgp,III.4.33,noisy,1,different,0,0,0,
+300,tuned,typedgp,III.7.38,clean,1,same canonical form,1,1,1,
+300,tuned,typedgp,III.7.38,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.8.54,clean,1,equal values (numerical check),1,1,1,
+300,tuned,typedgp,III.8.54,noisy,1,same structure; other constants,0,0,0,
+300,tuned,typedgp,III.9.52,clean,1,different,0,0,0,numerically apart
+300,tuned,typedgp,III.9.52,noisy,1,different,0,0,0,numerically apart

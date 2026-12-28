@@ -1,0 +1,113 @@
+TypedGP benchmark suite
+
+problems : 50
+variants : clean
+seeds    : 1
+training : 100 examples
+
+---------------------------------------------------------------------------------------------------------------------
+problem         variant       runs    recov   exact    law   form  simple  undef       test     extrap    size      sec     FDR
+---------------------------------------------------------------------------------------------------------------------
+    seed 1: nrmse=1.0213 [different] 5.649
+feynman-I.50.26 clean            1      0%*      0%     0%     0%      0%     0%     1.0213     1.3522       1     2.47      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] (t2 - t1) / (d / a) * k
+feynman-II.2.42 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     2.73      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.07958 * p / (r * r)
+feynman-II.3.24 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     1.27      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.07958 * q / (eps * r)
+feynman-II.4.23 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     1.58      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.07958 * (pd * cos(t)) / (eps * (r * r))
+feynman-II.6.11 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      12     4.34      0%
+    seed 1: nrmse=0.2542 [different] 12.5472 * exp(0.0009796 * (y * y * (z * z)) - 0.0142 * (eps * eps * z) / y - 0.061 * (eps * eps) / pd - 2.7611 / z + 0.969 * pd / (eps * eps * z) - 9.445 / (pd * pd * x * y)) / abs(r) ^ 5.002 - 7.510e-6
+feynman-II.6.15aclean            1      0%*      0%     0%     0%      0%     0%     0.2542     2.6315      60     8.82      0%
+    seed 1: nrmse=0.0139 [recovered] [different] 124963.9275 * (pd * exp((-0.736) * r + exp((-0.4166) * (r * r * r))) * tanh(tanh(2.000e-6 * (sin(t) * cos(t)) / (eps * r)))) + 4.330e-5
+feynman-II.6.15bclean            1    100%*      0%     0%     0%      0%     0%     0.0139     0.5166      33     7.25      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.04775 * (q * q) / (d * eps)
+feynman-II.8.7  clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     1.97      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.5 * (ef * ef * eps)
+feynman-II.8.31 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     0.73      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] s / (chi * eps + eps)
+feynman-II.10.9 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     2.13      0%
+    seed 1: nrmse=0.8022 [different] 0.3007 / ((-0.3261) * (w * abs(m) ^ 0.1915) + m * w0 / ef + 7.8102 * abs(m) ^ 0.3217 / q - 1.8548 * ef / (q * q * w0) - 0.799) - 0.009115
+feynman-II.11.3 clean            1      0%*      0%     0%     0%      0%     0%     0.8022     0.7950      37     7.74      0%
+    seed 1: nrmse=0.8298 [different] 8.112 * cos(t) / k + 2.7257
+feynman-II.11.17clean            1      0%*      0%     0%     0%      0%     0%     0.8298     2.6083       8     8.24      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.3333 * (ef * n * (pd * pd)) / (k * t)
+feynman-II.11.20clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      13     5.63      0%
+    seed 1: nrmse=0.0104 [recovered] [different] 1.0343 * (sin(a) * (n * (sin(a) * a) * (ef * 0.82) + ef) * (n * eps)) + 0.0002961
+feynman-II.11.27clean            1    100%*      0%     0%     0%      0%     0%     0.0104     0.7815      23     4.28      0%
+    seed 1: nrmse=0.0000 [recovered] [equal as fractions] [simplest is the law] (-9) / (a * n - 3) - 2
+feynman-II.11.28clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     1.14      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.1592 * i / (c * c * eps * r)
+feynman-II.13.17clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      11     4.21      0%
+    seed 1: nrmse=0.0004 [recovered] [different] 1 * (((-12.8575) * (p / v * c) + 0.9995 * p + (0.06003 * (p * v / c) + 0.00042)) / (1 + (0.2377 * (v / c) + (-12.8576) * (c / v) + ((-0.01303) * (v * v / (c * c)) + (1.300e-5 * (c * c / (v * v)) + 0.000417 / p))))) + (-6.120e-7)
+feynman-II.13.23clean            1    100%*      0%     0%     0%      0%     0%     0.0004     0.0000      63     5.52      0%
+    seed 1: nrmse=0.0000 [recovered] [equal values (numerical check)] [simplest is the law] 1 / abs(1 / (c * c * (p * p)) - 36 / (p * p * (v * v))) ^ 0.5
+feynman-II.13.34clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      23     2.12      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] (-1) * (b * m * cos(t))
+feynman-II.15.4 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       8     0.78      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] (-1) * (ef * pd * cos(t))
+feynman-II.15.5 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       8     0.77      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] (-0.4775) * (q / (eps * r * (v / c - 6)))
+feynman-II.21.32clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      13     1.81      0%
+    seed 1: nrmse=0.0000 [recovered] [equal values (numerical check)] [simplest is the law] 2 * abs(w * w / (c * c) - 2.4674 / (d * d)) ^ 0.5
+feynman-II.24.17clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      17     3.56      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] c * (ef * ef) * eps
+feynman-II.27.16clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     1.09      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] ef * ef * eps
+feynman-II.27.18clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       5     0.50      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.1592 * (q * v) / r
+feynman-II.34.2aclean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     1.18      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.5 * (q * r * v)
+feynman-II.34.2 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     0.86      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.5 * (b * g * q) / m
+feynman-II.34.11clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     4.28      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.07958 * (h * q) / m
+feynman-II.34.29aclean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     1.75      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] b * g * jz * mu / h
+feynman-II.34.29bclean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     4.03      0%
+    seed 1: nrmse=0.2106 [different] 1.048 * (exp((-1.118) * (exp((-0.56) * t) * log(b)) - 0.1143 * (b * m) / k - 0.7469 * m / (k * t)) * abs(n0) ^ 0.8015) - 0.1687
+feynman-II.35.18clean            1      0%*      0%     0%     0%      0%     0%     0.2106     0.8172      34     4.70      0%
+    seed 1: nrmse=0.1429 [different] 5.2455 * exp(0.531 * (log(mu) * abs(n) ^ 0.509) - 0.1138 * (k * t) / b - 2.21 / (mu * n)) - 0.9691
+feynman-II.35.21clean            1      0%*      0%     0%     0%      0%     0%     0.1429     0.3230      27     5.55      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] b * mu / (k * t) + a * m * mu / (c * c * eps * k * t)
+feynman-II.36.38clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      23     5.68      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] b * chi * mu + b * mu
+feynman-II.37.1 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     1.48      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] a * x * y / d
+feynman-II.38.3 clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     3.79      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.5 * y / (s + 1)
+feynman-II.38.14clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     0.77      0%
+    seed 1: nrmse=0.0829 [different] 0.8501 * (k * t) / (h * w - 0.02317 * (k * t)) - 0.2602
+feynman-III.4.32clean            1      0%*      0%     0%     0%      0%     0%     0.0829     0.0917      17     2.98      0%
+    seed 1: nrmse=0.0218 [recovered] [different] (-0.003572) * (h * (k * k) * w) - 0.03285 * (h * t * w) + 1.0613 * (k * t) - 1.7859 * (abs(h) ^ 0.5171 * abs(w) ^ 0.51) + 0.2378 * (h * w) / k + 0.1767 * (h * w) / t + 1.1763
+feynman-III.4.33clean            1    100%*      0%     0%     0%      0%     0%     0.0218     0.5242      51     4.44      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 2 * (b * mu) / h
+feynman-III.7.38clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     1.07      0%
+    seed 1: nrmse=0.8257 [different] (-0.4019) * tanh(e - abs((-1.902) * (e * t) + e + 4.76 * h)) + 0.4041
+feynman-III.8.54clean            1      0%*      0%     0%     0%      0%     0%     0.8257     1.3751      19     3.22      0%
+    seed 1: nrmse=0.8212 [different] (-3.7433) * log(abs(w - w0)) + 3.4131
+feynman-III.9.52clean            1      0%*      0%     0%     0%      0%     0%     0.8212     0.8964       9     9.61      0%
+    seed 1: nrmse=0.0000 [recovered] [equal values (numerical check)] [simplest is the law] abs(bx * bx * (mu * mu) + by * by * (mu * mu) + bz * bz * (mu * mu)) ^ 0.5
+feynman-III.10.19clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      25     1.93      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] h * n
+feynman-III.12.43clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       3     0.36      0%
+    seed 1: nrmse=0.0758 [different] 21.207 * exp(0.4527 * (log(d) * abs(e) ^ 0.5) + 0.748 * abs(d) ^ 0.5 + 0.2876 * k / h - 1.0078 * h / k + 0.1454 * (h * h) / (k * k) - 6.358 / (d * e) + 6.2 / (d * d * (e * e))) - 0.1326
+feynman-III.13.18clean            1      0%*      0%     0%     0%      0%     0%     0.0758     0.4252      57     4.55      0%
+    seed 1: nrmse=0.9335 [different] 9.0387 * exp((-0.0009) * (i0 * i0 * i0 * q) + 0.0184 * (k * k * (t * t)) - 0.6 * (k * t) + 0.1834 * (q * v) + 0.5004 * i0) - 0.1464
+feynman-III.14.14clean            1      0%*      0%     0%     0%      0%     0%     0.9335       1e5+      40    13.52      0%
+    seed 1: nrmse=1.0059 [different] 5.2504
+feynman-III.15.12clean            1      0%*      0%     0%     0%      0%     0%     1.0059     1.2773       1     6.64      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 0.5 * (h * h) / (d * d * e)
+feynman-III.15.14clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000      11     5.24      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] 6.2832 * a / (d * n)
+feynman-III.15.27clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       7     2.25      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] a * b * cos(t) + b
+feynman-III.17.37clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       8     3.98      0%
+    seed 1: nrmse=0.8595 [different] (-0.03736) * exp((-0.936) * (eps * n) / q + 0.1135 * (q * q) / (h * h) + 0.0947 * (q * q) / (eps * h) + 0.315 * q / (h * n) - 2.798 * h / (m * q)) + 1.625e-5
+feynman-III.19.51clean            1      0%*      0%     0%     0%      0%     0%     0.8595     1.2029      48     5.48      0%
+    seed 1: nrmse=0.0000 [recovered] [same canonical form] [simplest is the law] (-1) * (a * p * q) / m
+feynman-III.21.20clean            1    100%*    100%   100%   100%    100%     0%     0.0000     0.0000       9     4.71      0%
+---------------------------------------------------------------------------------------------------------------------
+
+exact = share of seeds finding the target itself rather than an approximation of it (normalised RMSE < 1e-6). recov counts anything under 0.05, which on `nested` admitted four sprawling curve fits as recoveries; the recov-minus-exact gap is how much of a row is fitting rather than discovery.  law = equal to the truth inside the training range and outside it.  form = the same, or equal once its constants are reset: the right law with imprecise numbers.  simple = the simplest form the data allow is equal to the truth.  undef = undefined in ordinary arithmetic on a row of its data, held-out rows included.  * = fewer than 5 successes or 5 failures; describes this run fine, but is below where a two-proportion z-test against it means anything.  recov = share of seeds reaching normalised RMSE < 0.05 against the noiseless truth.  test/extrap = median normalised RMSE in and out of the training range (1.0 = no better than predicting the mean).  FDR = share of seeds whose formula referenced an irrelevant variable.

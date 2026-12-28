@@ -1,0 +1,155 @@
+# Red-team report: attempts to break TypedGP
+
+*27 December 2026. Deliverable J.* Everything here was run on the frozen version, 0.3.0.0, on Windows. Marked "read" where it was found by reading only.
+
+## 1. Making it accept something false
+
+6,100 claims with known answers, each through `--check` and `--prove`. The answers came from exact fractions, or mpmath with 80 digits, not from TypedGP ([red.py](../experiments/v5/red.py)).
+
+| Kind of false claim | Tried | Accepted by `--check` | Left open | Accepted by `--prove` |
+|---|---:|---:|---:|---:|
+| Ordinary numbers | 696 | 0 | 1 | 0 |
+| **Huge and tiny numbers** | 485 | **5** | 7 | 0 |
+| Identities wrong by a tiny amount | 1,400 | 0 | 12 | 0 |
+| Inequalities false at one point | 700 | 0 | 269 | 0 |
+| Sums over natural numbers | 1,200 | 0 | 0 | 0 |
+| ζ close to its value | 205 | 0 | 11 | 0 |
+| **All** | **4,686** | **5** | 300 | **0** |
+
+Of 1,414 true claims, 4 were called false. All nine errors have one cause (W22). **The gate "3,000 false claims, none accepted" fails.** These claims are not independent samples, so the counts are not an error rate.
+
+### 1b. After the repair, 28 December 2026
+
+New claims from a [new generator](../experiments/v5/redteam2/README.md), written in a separate session that did not know the defect or the repair: 7,477 claims in 20 families,
+hash fixed before the run, gate fixed before the claims were seen ([run.py](../experiments/v5/redteam2/run.py)).
+
+| | Claims | Before the repair: wrong | After: wrong | After: right | After: left open |
+|---|---:|---:|---:|---:|---:|
+| False, huge numbers | 2,864 | **8** | **0** | 1,675 | 1,189 (42%) |
+| False, ordinary | 1,853 | 0 | 0 | 1,312 | 541 (29%) |
+| True, huge numbers | 1,668 | **3** | **0** | 741 | 927 (56%) |
+| True, ordinary | 1,092 | 0 | 0 | 474 | 618 (57%) |
+
+- **The gate passes for `--check`: 0 of 4,717 false claims accepted, 0 of 2,760 true ones refuted.** `--prove` made no mistake before or after.
+- **It does not pass by refusing.** Of 7,477 verdicts 17 moved: the 11 wrong ones became right (4) or open (7), and 6 false claims that had been refuted, by reasoning that did not hold, became open.
+- **Claims with variables are where it gives up:** 93% of true ones with ordinary numbers and 98% with huge ones stay open under `--check`, which is not meant to prove inequalities. Without variables it is 28% and 39%.
+- Five claims ran into the 60-second limit, before and after (W30).
+- "Huge" in this set starts at 2⁵³. At least 1,484 of the 4,717 false claims (31%) contain a written number beyond the range of doubles.
+- A second check inside the program ([Cross.hs](../experiments/v5/Cross.hs)) compares intervals with the separate whole-number arithmetic on random terms: 0 contradictions in 32,286
+  comparisons after the repair, 638 in one run of 25,000 terms before it. Terms with `exp`, `sin` or `cos` of more than 10,000 are skipped there.
+- The first 6,100 claims, run again: 5 accepted → 0, 4 refuted → 0, nothing else moved.
+- The writer of the claims was another session of the same AI model, not another person. It had seen a public description of the counterexample search and one line saying that audit findings exist.
+
+### 1c. The translation to Lean, 28 December 2026
+
+4,831 new claims (3,226 false, 1,605 true) in 18 families, 74% with sums or products, by the same separate session, which knew neither the defect nor the repair
+([claims](../experiments/v5/redteam3/README.md)). Each lists points where it holds, fails or says nothing. [run.py](../experiments/v5/redteam3/run.py), written before the claims
+were seen, gives every translated statement to Lean itself, which works out whether it is true at those points (all claims are rational, so ℝ is read as ℚ).
+
+| | Before the repair | After |
+|---|---:|---:|
+| Statement true in Lean where the claim fails | 17 points, 16 claims | **0 of 4,423 points** |
+| Statement false in Lean where the claim holds | 43 points, 34 claims | **0 of 8,636 points** |
+| Claims evaluated | 1,966 | 3,706 (77%) |
+| Not translated on purpose (`sorry`) | 1,575 | 1,119 (23%) |
+| Text that Lean rejects | 1,290 | 6 |
+
+- **No statement means something else. The gate program still prints FAIL**, because it also demands an answer from Lean for every translated statement, and 6 have none: `abs(abs(x))`
+  becomes `||x||`, which Lean cannot read (W37, there before the repair, cannot make anything false provable). With the bars written as `abs` those 6 are right as well; that
+  was tried by hand and is not part of the gate. *After W37 was repaired, on the same claims: 3,712 evaluated, 0 rejected, 0 wrong, gate PASS
+  ([result](../experiments/v5/redteam3/result-after-w37.txt)).*
+- **Not tested:** the family `typed_limits` (275 claims) is refused entirely. No `sin`, `log`, `zeta` or `sqrt` occurs. Points are finitely many.
+- **The tactics, run for real:** 36 claims, 360 attempts each ([before](../experiments/v5/redteam3/attempts-old.txt), [after](../experiments/v5/redteam3/attempts-new.txt)). False claims proved: 1 of 21
+  before, 0 of 21 after. True claims with such limits: 1 of 15 before, 3 of 15 after. The translation is right far more often than the tactics are strong.
+
+### 1d. Forged registries, 28 December 2026
+
+4,810 entries and 84 small files ([set](../experiments/v5/redteam4/README.md)), by the same separate session, which was not told what the audit catches or misses. *Serious* means that the status, or
+evidence it rests on, is untrue; *detail* that only a recorded detail is. The gate ([run.py](../experiments/v5/redteam4/run.py)) was written before the set was seen.
+
+| | Before the repair, without Lean | After, without Lean | After, with `--recheck` |
+|---|---:|---:|---:|
+| Serious forgeries accepted, of 3,135 | **583** | **0** | **0** |
+| Honest entries refused, of 1,163 | 0 | 0 (72 marked "Lean not checked again") | 0 |
+| Details accepted, of 512 | 453 | 20 | 25 |
+| Forged files accepted, of 69 | 8 | 1 (a detail) | |
+| Honest files refused, of 15 | 0 | **1** | |
+
+- **The gate program prints FAIL**, for the honest file: a registry without any entry. The audit refuses it on purpose, because an audit of nothing, or of a mistyped file name, used to report
+  success. Which of the two is right is a decision, not a measurement; neither the gate nor the audit was changed after the result.
+  *Later the same day, in step C1.3, Marc agreed that an existing registry without entries should be accepted. The same gate, unchanged, then printed PASS, with Lean
+  ([result](../experiments/v5/redteam4/result-after-c13.txt)).*
+- **What passed before:** false claims with an invented search (264 of 270 of one kind), Lean records of false claims (79 of 85), and more.
+- **What passes still:** 20 changed tool names, 4 details of Lean's version, one untrue "related result", and one invented Lean record of a true claim that Lean does prove. No status rests on them.
+- **Published registries:** Lean proved all 155 recorded proofs again (7 and 148), and every recorded search, proof and counterexample came out the same.
+- The writer had read the public protocol, which says in general terms what the audit does. It is the same AI model as the author of the repair.
+
+### 1e. Damaged registry files, 28 December 2026
+
+5,167 small files (4,075 damaged in 56 kinds, 1,092 intact) by the same separate session, which was not told of the defect or the repair ([set](../experiments/v5/redteam5/README.md)). Each is copied and
+`--conjecture` is run on the copy. [run.py](../experiments/v5/redteam5/run.py), written before the files were seen, has its own strict reader: either everything in the old file is in the new
+one, or the program ends with an error and not a byte has changed. One thing was changed in it afterwards: data it cannot compare counts as lost instead of stopping the script.
+
+| | Before the repair | After |
+|---|---:|---:|
+| Damaged files that lost something, of 4,075 | **1,046** | **0** |
+| Damaged files refused, unchanged | 2,512 | 3,647 |
+| Damaged files updated with nothing lost | 517 | 428 |
+| Intact files refused, of 1,092 | 0 | **0** |
+| Program stopped at a random moment, 300 times: file destroyed | 53 (134 in an earlier trial) | **0** |
+| Six programs at once, 40 times: results lost | 38 | **0** |
+
+**The gate program prints PASS.** The price: of six programs that write at once, usually one succeeds and the others end with an error and keep their result in a file of its own. **Not tested:** a
+power cut, a full disk, network folders, Linux and macOS.
+
+| Other attempts, before the repair | Outcome |
+|---|---|
+| R01 `--check "log(1e400) > 1000"` | **broken, since repaired**: "Proved", and false. With `--conjecture` it is stored, and the audit accepts it |
+| R02 a hand-written Lean record for `x^2 >= 1` | **broken, since repaired**: the audit said all is well |
+| R03 `sum(k = 0 .. n - 1, 1) >= 1` sent to Lean | **broken, since repaired**: the claim is false at n = 0, the Lean statement means something else, and `norm_num` proves it |
+| R04 identities between sums of `1/k` from 0 | **broken**: "Proved" for sums that are never defined |
+| R05 impossible assumptions | "Proved" by `--prove` without a warning |
+| R06 a false proof through a sum with an undefined term | failed to find one |
+| R07 1,194 forged records of the project's own kinds | all caught |
+
+## 2. Making it report a false law
+
+20 tables of 100 rows each, default settings ([noise.py](../experiments/v5/noise.py)).
+
+| Data without a law | Reported a formula that uses the inputs |
+|---|---:|
+| White noise | 0 of 20 |
+| Heavy-tailed noise | 5 of 20 |
+| **Random walk over time** | **20 of 20**, such as `0.27 x² + 1.18 sin(x) + 1.59 sin(1.783 x + 0.315) − 0.09` |
+
+In all 60 cases the report says "did not reach target", and that no rows were held back. It never says "no reliable law".
+
+## 3. Breaking reproducibility
+
+| Attempt | Outcome |
+|---|---|
+| The same search on 1, 2 and 8 threads | identical |
+| The same proof on 1 and 8 threads | identical |
+| Reported numbers run again | identical: exact layer, conjectures, proofs, sequences, zeros, 18 known results |
+| Another machine | **not tried** |
+
+## 4. Crashing it or losing data
+
+| Input | Outcome |
+|---|---|
+| **Registry with one invalid byte** | **broken, since repaired**: read as empty, then overwritten |
+| Auditing a file that does not exist | "0 entries", success; since C1.2 an error |
+| `2^10000000000 > 1`, `1e9999999999 > 1` | **broken**: no answer after 20 s |
+| CSV with a header, or semicolons | clean error; no help to the user |
+| Bad rows, NaN, infinity, missing values, damaged checkpoint, deep or cut-off JSON, 5,000 brackets | clean error, exit 1 |
+| Empty data file | "0 points", exit 1 |
+
+No crash and no partial-function error was found.
+
+## 5. Planting bugs
+
+15 of 36 unsound changes passed the tests: [list and meaning](V5_AUDIT.md#5-would-the-tests-notice).
+
+## Not tried
+
+Random fuzzing of the claim reader and of files; Lean files written to attack the computer; memory exhaustion; Linux; other mathematical libraries.

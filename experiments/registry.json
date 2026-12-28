@@ -665,6 +665,110 @@
       "statistics": "counts",
       "conclusion": "Acceptance met. Two Lean runs; the second after fixing two bugs in the generated text, with no tuning to the failing claims. Nothing here bears on RH itself.",
       "role": "acceptance list fixed in docs/RIEMANN_RESEARCH_PLAN.md before the code was written"
+    },
+    {
+      "id": "V4-08",
+      "date": "2026-12-27",
+      "question": "Phase 8: with the same tables, time and cores, how often do TypedGP, PySR and gplearn find the law?",
+      "binary": "version 0.3.0.0 plus phases 1 to 8; hashes in compare/results/frozen.txt",
+      "configuration": "compare/run.py with 4 workers, one core each; default and tuned at 5 s (seeds 1-2) and 30 s (seed 1), tuned at 300 s (seed 1); PySR 2.7.3, Julia 1.11.9, gplearn 0.4.3",
+      "data": "feynman-rest: rows 51 to 100 of Udrescu and Tegmark (2020), clean and 5% noise, 100 rows",
+      "seeds": "1 and 2 at 5 s, 1 at 30 s and 300 s",
+      "runtime": "5.6 h, i7-8565U",
+      "results": {
+        "structure_tuned_5s": "TypedGP 67%, PySR 40.5%, gplearn 4%",
+        "structure_tuned_30s": "TypedGP 70%, PySR 65%, gplearn 16%",
+        "structure_tuned_300s": "TypedGP 75%, PySR 59%, gplearn 27%",
+        "law_clean_tuned_300s": "TypedGP 58%, PySR 64%, gplearn 28%",
+        "post_hoc_lenient_300s": "TypedGP minus PySR +7 points, p = 0.23",
+        "post_hoc_strict_300s": "TypedGP minus PySR -14 points, p = 0.02",
+        "no_answer": "24 of 2100, all at 5 s",
+        "unreadable": "0"
+      },
+      "statistics": "by problem; bootstrap over 50 problems, sign test, Holm over 4 primary comparisons: 30 s gplearn +54 p<0.0001, PySR +5 p=0.29; 300 s gplearn +48 p<0.0001, PySR +16 p=0.0089",
+      "conclusion": "Far better than gplearn. Better than PySR at 5 s, no significant difference at 30 s. At 300 s ahead under the fixed rules, but NOT robust: the judge forgives an added constant (TypedGP's habit) and not an added small term (PySR's). No claim to be better than PySR.",
+      "role": "protocol fixed in docs/BENCHMARK_PROTOCOL.md before the runs; compare/sensitivity.py is post hoc"
+    },
+    {
+      "id": "V5-01",
+      "date": "2026-12-28",
+      "question": "Step C1.1: after the repair of Interval.exact, is any false claim proved or any true one refuted?",
+      "binary": "version 0.3.0.0 at 98d93c8 plus the repair; SHA-256 of the program starts d79ae2f3faa1",
+      "configuration": "experiments/v5/redteam2/run.py, --check and --prove, 60 s a claim, 7 workers",
+      "data": "7,477 claims in 20 families from experiments/v5/redteam2/gen.py; claims.jsonl SHA-256 bd97fb86...",
+      "seeds": "20261228",
+      "runtime": "9 minutes",
+      "results": {
+        "false_accepted_check": "0 of 4717 (8 before the repair)",
+        "true_refuted_check": "0 of 2760 (3 before the repair)",
+        "prove": "0 and 0, before and after",
+        "left_open_check": "false 1730 of 4717, true 1545 of 2760, timeouts included",
+        "verdicts_moved": "17 of 7477",
+        "first_set_again": "5 accepted and 4 refuted became 0 and 0; nothing else moved"
+      },
+      "statistics": "counts; one wrong verdict fails the gate",
+      "conclusion": "Gate met in the first round. A stress test, not an error rate.",
+      "role": "gate written before the claims were seen; claims written in a separate session that did not know the defect"
+    },
+    {
+      "id": "V5-02",
+      "date": "2026-12-28",
+      "question": "Step C1.4, first part: does every Lean statement TypedGP writes mean what the claim means?",
+      "binary": "version 0.3.0.0 at 98d93c8 plus the repairs of C1.1 and of the limits; Lean 4.37.1",
+      "configuration": "experiments/v5/redteam3/run.py, 3 Lean processes, ℝ read as ℚ",
+      "data": "4,831 claims in 18 families, 19,933 points; claims.jsonl SHA-256 0f9226ce...",
+      "seeds": "fixed in experiments/v5/redteam3/gen.py",
+      "runtime": "3 minutes",
+      "results": {
+        "true_in_lean_where_the_claim_fails": "0 of 4423 points (17 before)",
+        "false_in_lean_where_the_claim_holds": "0 of 8636 points (43 before)",
+        "evaluated": "3706 of 4831",
+        "not_translated": "1119",
+        "rejected_by_lean": "6",
+        "tactics": "false claims proved 0 of 21 (1 before), true ones 3 of 15 (1 before)"
+      },
+      "statistics": "counts; one wrong statement fails the gate",
+      "conclusion": "No wrong meaning found. The gate program prints FAIL because Lean cannot read 6 statements with abs(abs(x)), W37.",
+      "role": "gate written before the claims were seen; claims written in a separate session that did not know the defect"
+    },
+    {
+      "id": "V5-03",
+      "date": "2026-12-28",
+      "question": "Step C1.2: does the audit accept any forged registry entry, or refuse an honest one?",
+      "binary": "version 0.3.0.0 at 98d93c8 plus the repairs of C1.1, C1.4 (limits) and C1.2; Lean 4.37.1",
+      "configuration": "experiments/v5/redteam4/run.py, --audit and --audit --recheck",
+      "data": "4,810 entries and 84 files; entries.json SHA-256 3e7563f5...",
+      "seeds": "fixed in experiments/v5/redteam4/gen.py",
+      "runtime": "11 minutes, of which Lean about 10",
+      "results": {
+        "serious_forgeries_accepted": "0 of 3135 (583 before)",
+        "honest_refused": "0 of 1163",
+        "details_accepted": "25 of 512 with Lean",
+        "files": "0 of 66 serious ones accepted (7 before); 1 of 15 honest ones refused, a registry without entries",
+        "published_lean_proofs_proved_again": "155 of 155"
+      },
+      "statistics": "counts; one wrong answer fails the gate",
+      "conclusion": "No forged status accepted. The gate prints FAIL for the empty registry, which the audit refuses on purpose.",
+      "role": "gate written before the set was seen; set written in a separate session that was not told what the audit catches"
+    },
+    {
+      "id": "V5-04",
+      "date": "2026-12-28",
+      "question": "Step C1.3: can a registry file lose what is in it?",
+      "binary": "version 0.3.0.0 at 98d93c8 plus the repairs of C1.1 to C1.3 and C1.4 (limits)",
+      "configuration": "experiments/v5/redteam5/run.py: --conjecture on a copy of each file; 300 stopped programs; 40 rounds of six programs at once",
+      "data": "5,167 files; files.jsonl SHA-256 cadc33b2...",
+      "seeds": "fixed in experiments/v5/redteam5/gen.py; program seed 3",
+      "runtime": "about 4 minutes",
+      "results": {
+        "damaged_files_that_lost_data": "0 of 4075 (1046 before)",
+        "intact_refused": "0 of 1092",
+        "stopped_programs_that_destroyed_the_file": "0 of 300 (53 before)",
+        "rounds_with_lost_results": "0 of 40 (38 before)"
+      },
+      "statistics": "counts; one loss fails the gate",
+      "conclusion": "Gate passed.",
+      "role": "gate written before the files were seen; files made in a separate session that was not told of the defect"
     }
   ]
 }

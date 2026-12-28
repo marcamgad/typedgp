@@ -12,8 +12,11 @@ the law itself in 58.6% of runs, against 44.6% for its predecessor (difference 1
 95% interval 6.4 to 22.8), missing the 20 points we had fixed in advance. Optional modules
 use units, find laws with corners and jumps, and recover differential equations. On accurate
 data they work well on unseen problems; with 5% noise most of the advantage is gone. Three
-established improvements to evolutionary search, and a small neural guide, did not help. We have not compared the
-system with others.
+established improvements to evolutionary search, and a small neural guide, did not help. On 50 further
+equations, with equal time on one core, it finds the right structure far more often than gplearn, and more often than PySR
+at 5 seconds (67% against 40.5%). A second judge, following a published
+definition, confirms that lead on clean tables only. At 30 seconds the two do not differ significantly, and at 300 seconds their order
+depends on how strictly small leftovers in a formula are judged.
 
 ## 1. Introduction
 
@@ -86,7 +89,8 @@ found a false equation that forecast within 0.5% of the spread.
 
 ## 6. Limitations
 
-No other system was run. The author of the engine had read the blind equations, and wrote
+Only two other systems were run, and the judge, written by the author, suits this engine at long time
+limits. The author of the engine had read the blind equations, and wrote
 the new problem sets. Sets are small. The advantage of the optional modules mostly
 disappears with noise. That stable results are usually right was measured on problems
 seen in development.

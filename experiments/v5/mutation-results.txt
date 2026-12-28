@@ -1,0 +1,36 @@
+ball decision: equality proved by overlap | caught | 136 run, 2 failed; what cannot be decided is said to be undecided; ball decision never proves an equation
+ball: log error over the ball dropped | SURVIVED | 136 run, 0 failed
+ball: midpoint rounding not covered | caught | 136 run, 1 failed; ball: rounding keeps the value inside
+ball: product loses a radius term | caught | 136 run, 5 failed; exp(log x) contains x; low and high precision agree
+ball: series tail dropped | SURVIVED | 136 run, 0 failed
+check: strict and non-strict swapped at 0 | SURVIVED | 136 run, 0 failed
+decide: undefined point counts as failing | SURVIVED | 136 run, 0 failed
+interval: 1/x across 0 | caught | 136 run, 1 failed; a possible division by zero is not evaluated
+interval: even power over 0 | caught | 136 run, 2 failed; property: an interval holds the exact value; property: true claims are never refuted
+interval: exact is a point | caught | 136 run, 1 failed; property: an interval holds the exact value
+interval: no outward step in + | caught | 136 run, 1 failed; property: an interval holds the exact value
+interval: product takes two corners | SURVIVED | 136 run, 0 failed
+interval: sine peak missed | caught | 136 run, 1 failed; sine and cosine see their peaks
+lean: axioms not checked | caught | 136 run, 1 failed; Lean's messages decide which attempts succeeded
+lean: divisor hypotheses dropped | caught | 136 run, 3 failed; a claim becomes a Lean theorem with its conditions as hypotheses; functions, constants and fractions
+lean: missing axiom report accepted | SURVIVED | 136 run, 0 failed
+lean: sorry not noticed | SURVIVED | 136 run, 0 failed
+normal: body conditions dropped | SURVIVED | 136 run, 0 failed
+normal: cos even becomes odd | caught | 136 run, 1 failed; property: the acceptance set agrees with TypedGP's own checks
+normal: denominators ignored in a sum | caught | 136 run, 1 failed; property: squares of sums are recognised
+normal: divisor condition dropped | caught | 136 run, 7 failed; conditions are collected; a power is nonzero when its base is
+normal: sqrt condition dropped | caught | 136 run, 2 failed; conditions are collected; functions, constants and fractions
+normal: sqrt(u)^2 = 2u | caught | 136 run, 1 failed; textbook identities are proved
+normal: zeta condition dropped | caught | 136 run, 1 failed; zeta(x) is defined only where x is not 1
+poly: wrong square of an atom | caught | 136 run, 1 failed; textbook identities are proved
+prove: certificate without the strict part | SURVIVED | 136 run, 0 failed
+prove: induction ignores definedness | SURVIVED | 136 run, 0 failed
+prove: induction without the base case | caught | 136 run, 1 failed; no false development claim is proved
+prove: no check that >= multipliers are positive | SURVIVED | 136 run, 0 failed
+prove: range not shown nonnegative | SURVIVED | 136 run, 0 failed
+prove: second case on abs skipped | caught | 136 run, 1 failed; hand-made false claims are not proved
+registry: proofs not replayed | SURVIVED | 136 run, 0 failed
+sturm: root on a boundary missed | caught | 136 run, 2 failed; one variable, decided exactly; a root between rationals counts
+sturm: whole numbers up to half the bound | caught | 136 run, 1 failed; hand-made false claims are not proved
+zeta: log gamma remainder dropped | SURVIVED | 136 run, 0 failed
+zeta: remainder bound 10^20 too small | SURVIVED | 136 run, 0 failed

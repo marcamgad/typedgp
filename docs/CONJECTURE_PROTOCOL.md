@@ -1,5 +1,16 @@
 # Conjecture protocol
 
+<!-- defect-notice -->
+> **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
+> 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
+> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+>
+> "No false claim was proved" is true only of the test sets it is said about. [Details](V5_AUDIT.md).
+<!-- /defect-notice -->
+
 Version 4, phase 2. How a claim is recorded, what is done to it, and what its status may
 say. The claim language is in [MATHEMATICAL_FOUNDATIONS.md](MATHEMATICAL_FOUNDATIONS.md).
 
@@ -7,8 +18,14 @@ say. The claim language is in [MATHEMATICAL_FOUNDATIONS.md](MATHEMATICAL_FOUNDAT
 
 **A status is never written; it is earned.** Every entry starts as *observed*. Its status
 changes only when TypedGP runs a check, and the check's evidence is stored next to the
-change it caused. `typedgp --audit` replays that history and fails if any status does not
-follow from it, or if any stored counterexample or proof no longer holds.
+change it caused. `typedgp --audit` makes every search, counterexample and proof again from
+its recorded budget and seed, and fails unless each comes out the same to the letter and every
+status follows. A Lean proof can be made again only by Lean: without `--recheck` an entry with
+one is listed as *not confirmed*, and the audit fails.
+
+**What an audit cannot see:** entries or checks that were left out; the origin, related results
+and version names; and whether Lean was really tried on an entry marked "tried in Lean, not
+proved". No status rests on any of these.
 
 An experimentally supported claim is called *conjectured*, never proved.
 
@@ -34,10 +51,21 @@ C-0001  forall x y : real. x >= 0, y >= 0 => (x + y) / 2 >= sqrt(x * y)
 | `--origin TEXT`, `--related TEXT` | where the claim came from; known results it relates to (repeatable) |
 | `--budget N`, `--seed S` | how many values the search tries, and which |
 | `--investigate` | investigates again every entry that is not proved or refuted |
-| `--audit` | replays everything; exit status 1 on any problem |
+| `--audit` | makes every check again; exit status 1 on any problem, on a missing file, and if there are Lean proofs; a registry without entries has nothing to check and passes |
+| `--audit --recheck` | the same, and runs Lean again on every recorded Lean proof |
 
 Investigating the same claim again with another seed or a larger budget adds to its history.
 The repository's own registry is [experiments/conjectures.json](../experiments/conjectures.json).
+
+**The file is never written over in place.** The new version is written beside it and then takes its name, so a program
+stopped at any moment leaves the old file or the new one, sometimes with a leftover file ending in `.new` or `.lock`, which can be deleted.
+TypedGP refuses to update a file, and leaves it as it is, if
+
+- it cannot be read, or is not a registry (a missing file is a new registry for `--conjecture` and `--discover`, and an error for the other commands);
+- it holds anything TypedGP would not write back, such as a note added by hand, a field given twice, or two entries with one identifier;
+- another program changed it in the meantime. The result is then kept in a new file, named in the message.
+
+Checkpoints and the reports of `--study` are replaced in the same way. Not covered: a power cut. Tried on Windows only.
 
 ## 3. An entry
 

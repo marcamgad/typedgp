@@ -1,5 +1,16 @@
 # TypedGP, explained in depth
 
+<!-- defect-notice -->
+> **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
+> 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
+> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+>
+> "No false claim was proved" is true only of the test sets it is said about. [Details](V5_AUDIT.md).
+<!-- /defect-notice -->
+
 TypedGP takes a table of numbers and searches for the formula that produced
 them. This document explains what it does, how each part works, why it was
 built that way, and where it fails.
@@ -988,7 +999,7 @@ There are 65 modules in the library.
 | `Physics`, `Regimes`, `Systems` | problems for the optional parts |
 
 Outside the library: `app/Main.hs` is the `typedgp` command, `bench/Main.hs`
-is `typedgp-bench`, and `test/` holds 1231 assertions run by a hand-written
+is `typedgp-bench`, and `test/` holds 1315 assertions run by a hand-written
 runner.
 
 **Where to start reading:** `Expr.hs`, then `Eval.hs`, then `Population.hs`
