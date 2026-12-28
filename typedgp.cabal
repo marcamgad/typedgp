@@ -67,6 +67,7 @@ library
     TypedGP.Exact.Normal
     TypedGP.Exact.Poly
     TypedGP.Exact.Registry
+    TypedGP.Exact.RegistryFile
     TypedGP.Exact.Search
     TypedGP.Exact.Term
     TypedGP.Exact.Textbook
@@ -86,6 +87,7 @@ library
     TypedGP.Family
     TypedGP.Feynman
     TypedGP.Fields
+    TypedGP.Files
     TypedGP.Fitness
     TypedGP.Gen.Grow
     TypedGP.Laws
@@ -183,6 +185,7 @@ test-suite typedgp-test
     HugeSpec
     LeanSpec
     AuditSpec
+    FilesSpec
     DynamicsSpec
     EvolutionSpec
     ExprSpec

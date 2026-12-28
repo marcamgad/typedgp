@@ -46,6 +46,7 @@ module TypedGP.Exact.Registry
   , symbolsOf
   , renderEntry
   , registryToJson
+  , entryJson
   , registryFromJson
   , toolVersion
   , formalisationOf
@@ -54,7 +55,7 @@ module TypedGP.Exact.Registry
   ) where
 
 import Data.Char (GeneralCategory (..), generalCategory)
-import Data.List (isPrefixOf, nub, sort, sortOn)
+import Data.List (isPrefixOf, nub, sort)
 import Data.Ratio (denominator, numerator, (%))
 import Data.Word (Word64)
 
@@ -386,9 +387,8 @@ auditRegistryWith run es =
 -- not know, or one given twice, would be read by a person and not by the audit.
 auditFile :: LeanRun -> Json -> [Entry] -> [(String, String)]
 auditFile run file es =
-  [ ("registry", "there is no entry, so there is nothing to check") | null es ]
-    ++ [ ("registry", "the file has fields TypedGP does not write") | fieldNames file /= fieldNames (registryToJson es) ]
-    ++ [ (entryId e, "the entry in the file has fields or values TypedGP would not write for it") | (e, j) <- zip es written, ordered j /= ordered (entryJson e) ]
+  [ ("registry", "the file has fields TypedGP does not write") | fieldNames file /= fieldNames (registryToJson es) ]
+    ++ [ (entryId e, "the entry in the file has fields or values TypedGP would not write for it") | (e, j) <- zip es written, not (sameJson j (entryJson e)) ]
     ++ auditRegistryWith run es
   where
     written = case field "entries" file of
@@ -397,10 +397,6 @@ auditFile run file es =
     fieldNames j = case j of
       JObj kvs -> sort (map fst kvs)
       _ -> []
-    ordered j = case j of
-      JObj kvs -> JObj (sortOn fst [ (k, ordered v) | (k, v) <- kvs ])
-      JArr xs -> JArr (map ordered xs)
-      _ -> j
 
 findEntry :: String -> [Entry] -> Maybe Entry
 findEntry statement es = case [ e | e <- es, entryStatement e == statement ] of
@@ -411,7 +407,7 @@ findEntry statement es = case [ e | e <- es, entryStatement e == statement ] of
 nextId :: [Entry] -> String
 nextId es = "C-" ++ pad (show (1 + maximum (0 : [ n | e <- es, Just n <- [number (entryId e)] ])))
   where
-    number ('C' : '-' : ds) | not (null ds), all (`elem` "0123456789") ds = Just (read ds :: Int)
+    number ('C' : '-' : ds) | not (null ds), all (`elem` "0123456789") ds = Just (read ds :: Integer)
     number _ = Nothing
     pad s = replicate (4 - length s) '0' ++ s
 

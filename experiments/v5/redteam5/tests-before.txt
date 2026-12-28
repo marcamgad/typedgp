@@ -1,0 +1,27 @@
+Files (21)
+----------------------------------------------------------------
+  [pass ] an update keeps the old entries and adds the new one
+  [pass ] another layout of the same data can be updated
+  [pass ] a missing file is an empty registry to add to
+  [FAIL ] a byte that is not UTF-8 is not an empty registry
+  [FAIL ] a file with a byte that is not UTF-8 stays as it is
+  [pass ] an empty file stays as it is
+  [pass ] half a file stays as it is
+  [FAIL ] a file in UTF-16 stays as it is
+  [FAIL ] an unknown field in the file is not dropped
+  [FAIL ] an unknown field in an entry is not dropped
+  [FAIL ] a changed description is not dropped
+  [FAIL ] a field given twice is not dropped
+  [FAIL ] two entries with one identifier are not made one
+  [FAIL ] half a character does not destroy the file
+  [FAIL ] an unknown escape is not read as something else
+  [FAIL ] both halves of a character are read as one
+  [FAIL ] what someone else wrote in the meantime is kept
+  [FAIL ] a file made in the meantime is kept
+  [FAIL ] text that cannot be written leaves the old file
+  [pass ] a file is replaced
+  [FAIL ] a new identifier is new, whatever the numbers
+
+================================================================
+6 / 21 assertions passed
+15 FAILED

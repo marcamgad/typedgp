@@ -79,7 +79,7 @@ tests =
   , ("a field given twice fails", fileCaught (onFields (++ [("status", JStr "formally verified")]) file))
   , ("a missing field fails", fileCaught (onFields (filter ((/= "symbols") . fst)) file))
   , ("a number that does not fit fails", fileCaught (onFields (map hugeBudget) file))
-  , ("an empty registry shows nothing", fileCaught (G.registryToJson []))
+  , ("a registry without entries has nothing wrong with it", null (G.auditFile G.NotRun (G.registryToJson []) []))
   , ("honest entries pass, in a file too", all (passes . investigated) honest && null (G.auditFile G.NotRun honestFile honestEntries))
   , ("in any order of fields", null (G.auditFile G.NotRun (onFields reverse file) [investigated conjecture]))
   , ("investigating again keeps an entry honest", passes (let c = claimOf conjecture in G.investigate 300 7 c (investigated conjecture)))

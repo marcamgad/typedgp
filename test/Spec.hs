@@ -36,6 +36,7 @@ import qualified ExactSpec
 import qualified HugeSpec
 import qualified LeanSpec
 import qualified AuditSpec
+import qualified FilesSpec
 import qualified DynamicsSpec
 import qualified ExprSpec
 import qualified FitnessSpec
@@ -56,8 +57,9 @@ import qualified ZetaSpec
 -- | A named group of named assertions.
 type Suite = (String, [(String, Bool)])
 
-suites :: [Suite]
-suites =
+-- | The suites; the one that uses files is run by the caller.
+suites :: [(String, Bool)] -> [Suite]
+suites files =
   [ ("Expr / Eval / Pretty", ExprSpec.tests)
   , ("Columns / Vector",     ColumnsSpec.tests)
   , ("Random",               RandomSpec.tests)
@@ -75,6 +77,7 @@ suites =
   , ("Exact, huge numbers",  HugeSpec.tests)
   , ("Lean, meaning",        LeanSpec.tests)
   , ("Registry, forgeries",  AuditSpec.tests)
+  , ("Files",                files)
   , ("Links",                LinksSpec.tests)
   , ("LocalSearch",          LocalSearchSpec.tests)
   , ("Domain validity",      DomainSpec.tests)
@@ -103,10 +106,11 @@ suites =
 main :: IO ()
 main = do
   args <- getArgs
+  files <- FilesSpec.tests
   case map reads args of
-    [] -> runSuites suites
+    [] -> runSuites (suites files)
     [[(k, "")], [(n, "")]] | n >= 1, k >= 1, k <= n ->
-      runSuites [s | (i, s) <- zip [0 :: Int ..] suites, i `mod` n == k - 1]
+      runSuites [s | (i, s) <- zip [0 :: Int ..] (suites files), i `mod` n == k - 1]
     _ -> putStrLn "usage: typedgp-test [SHARD SHARDS]" >> exitFailure
 
 runSuites :: [Suite] -> IO ()

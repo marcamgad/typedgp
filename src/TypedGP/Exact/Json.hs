@@ -1,16 +1,19 @@
 -- | Just enough JSON to keep the conjecture registry in a file people and other
 -- programs can read. Numbers are whole numbers only; anything else is written
--- as a string.
+-- as a string. The reader takes nothing that JSON does not allow, since a text
+-- read as something else would be lost when the file is written again.
 module TypedGP.Exact.Json
   ( Json (..)
   , renderJson
   , parseJson
+  , sameJson
   , field
   , textField
   , intField
   ) where
 
-import Data.Char (chr, isDigit, isHexDigit, isSpace, ord)
+import Data.Char (chr, isDigit, isHexDigit, ord)
+import Data.List (sortOn)
 import Numeric (readHex, showHex)
 
 data Json
@@ -66,11 +69,20 @@ parseJson :: String -> Either String Json
 parseJson s = case value (skip s) of
   Left e -> Left e
   Right (v, rest)
-    | all isSpace rest -> Right v
+    | null (skip rest) -> Right v
     | otherwise -> Left ("unexpected text after the end: " ++ take 20 rest)
 
 skip :: String -> String
-skip = dropWhile isSpace
+skip = dropWhile (`elem` " \t\r\n")
+
+-- | The same data; the order of fields does not count, giving one twice does.
+sameJson :: Json -> Json -> Bool
+sameJson a b = ordered a == ordered b
+  where
+    ordered j = case j of
+      JObj kvs -> JObj (sortOn fst [ (k, ordered v) | (k, v) <- kvs ])
+      JArr xs -> JArr (map ordered xs)
+      _ -> j
 
 value :: String -> Either String (Json, String)
 value s = case s of
@@ -84,10 +96,11 @@ value s = case s of
   '{' : r -> case skip r of
     '}' : r' -> Right (JObj [], r')
     r' -> object r' []
-  '-' : r | (d@(_ : _), r') <- span isDigit r -> Right (JInt (negate (read d)), r')
-  _ | (d@(_ : _), r') <- span isDigit s -> Right (JInt (read d), r')
+  '-' : r | (d@(_ : _), r') <- span isDigit r, whole d -> Right (JInt (negate (read d)), r')
+  _ | (d@(_ : _), r') <- span isDigit s, whole d -> Right (JInt (read d), r')
     | otherwise -> Left ("cannot read JSON near: " ++ take 20 s)
   where
+    whole d = take 1 d /= "0" || length d == 1
     array r acc = do
       (v, r1) <- value r
       case skip r1 of
@@ -117,10 +130,22 @@ string = go []
         'r' -> go ('\r' : acc) r
         'b' -> go ('\b' : acc) r
         'f' -> go ('\f' : acc) r
-        'u' | (h, r') <- splitAt 4 r, length h == 4, all isHexDigit h, [(n, "")] <- readHex h -> go (chr n : acc) r'
-        _ -> go (c : acc) r
-      c : r -> go (c : acc) r
+        'u' -> case unit r of
+          -- A character outside the basic plane is written as two halves.
+          Just (hi, '\\' : 'u' : r') | half 0xD800 hi, Just (lo, r'') <- unit r', half 0xDC00 lo ->
+            go (chr (0x10000 + (hi - 0xD800) * 0x400 + (lo - 0xDC00)) : acc) r''
+          Just (n, r') | not (half 0xD800 n), not (half 0xDC00 n) -> go (chr n : acc) r'
+          _ -> Left ("not a character: \\u" ++ take 4 r)
+        _ | c `elem` "\"\\/" -> go (c : acc) r
+          | otherwise -> Left ("unknown escape \\" ++ [c])
+      c : r | ord c < 32 -> Left "a line end or control character inside a string"
+            | otherwise -> go (c : acc) r
       [] -> Left "a string is not closed"
+    unit :: String -> Maybe (Int, String)
+    unit r = case splitAt 4 r of
+      (h, r') | length h == 4, all isHexDigit h, [(n, "")] <- readHex h -> Just (n, r')
+      _ -> Nothing
+    half from n = n >= from && n < from + 0x400
 
 field :: String -> Json -> Maybe Json
 field k j = case j of

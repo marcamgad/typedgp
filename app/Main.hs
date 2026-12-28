@@ -23,10 +23,7 @@ import System.Environment (getArgs)
 import System.Exit (exitFailure, exitSuccess)
 import System.IO
   ( BufferMode (LineBuffering)
-  , IOMode (..)
-  , hGetContents
-  , hPutStr
-  , withFile
+  , localeEncoding
   , hSetBuffering
   , hSetEncoding
   , stdout
@@ -77,8 +74,8 @@ import TypedGP.Evolution
   , gsBestSize
   )
 import TypedGP.Exact.Check (checkWith, renderVerdict)
-import TypedGP.Exact.Json (Json, parseJson, renderJson)
 import TypedGP.Exact.Registry
+import TypedGP.Exact.RegistryFile
 import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, runLean, tactics, zetaTactics)
 import TypedGP.Exact.Search (defaultBudget)
 import qualified TypedGP.Exact.Recurrence as Rec
@@ -87,7 +84,7 @@ import qualified TypedGP.Exact.Ball as B
 import TypedGP.Exact.Complex (CBall (..), exactC)
 import qualified TypedGP.Exact.Zeta as Z
 import qualified TypedGP.Exact.Discover as D
-import Control.Exception (IOException, try)
+import TypedGP.Files (Found (..), replaceFile)
 import TypedGP.Exact.Term (exactValue, parseClaim, parseTerm, renderClaim)
 import TypedGP.Dynamics
   (Dynamics (..), discoverDynamics, discoverInvariant, mkSeries, renderDynamics)
@@ -427,55 +424,51 @@ runSequence text = case mapM readTerm (commas (filter (`notElem` " \t\n\r") text
       [(v, "")] -> Just v
       _ -> Nothing
 
--- | Read the registry; a missing file is an empty registry.
-loadRegistry :: FilePath -> IO (Either String [Entry])
-loadRegistry path = fmap snd <$> loadRegistryFile path
+-- | Read the registry, or end with an error. @open@ says what it is read for.
+withRegistry :: Options -> (FilePath -> IO (Either String RegistryFile)) -> (RegistryFile -> IO ()) -> IO ()
+withRegistry opts open use = open (optRegistry opts) >>= either (registryProblem opts) use
 
--- | The registry as it stands in the file, and as read.
-loadRegistryFile :: FilePath -> IO (Either String (Json, [Entry]))
-loadRegistryFile path = do
-  found <- try (withFile path ReadMode (\h -> do
-             hSetEncoding h utf8
-             text <- hGetContents h
-             length text `seq` pure text)) :: IO (Either IOException String)
-  case found of
-    Left _ -> pure (Right (registryToJson [], []))
-    Right text -> pure (parseJson text >>= \j -> (,) j <$> registryFromJson j)
+-- | As 'withRegistry', for commands that make no sense without a file.
+withExisting :: Options -> (FilePath -> IO (Either String RegistryFile)) -> (RegistryFile -> IO ()) -> IO ()
+withExisting opts open use = withRegistry opts open (\file ->
+  if fileFound file == Missing then registryProblem opts "there is no such file" else use file)
 
--- | UTF-8, since Lean statements in it are written with ∀, ℝ and ≤.
-saveRegistry :: FilePath -> [Entry] -> IO ()
-saveRegistry path es = withFile path WriteMode (\h -> hSetEncoding h utf8 >> hPutStr h (renderJson (registryToJson es)))
+registryProblem :: Options -> String -> IO ()
+registryProblem opts problem = failWith (optRegistry opts ++ ": " ++ problem)
+
+-- | Save the entries, or end with an error.
+save :: Options -> RegistryFile -> [Entry] -> IO ()
+save opts file es = saveRegistry (optRegistry opts) file es >>= either (registryProblem opts) pure
+
+-- | Write a file in place of an old one, in the system's encoding.
+writeOver :: FilePath -> String -> IO ()
+writeOver path text =
+  replaceFile localeEncoding path Nothing text >>= either (\why -> failWith (path ++ ": " ++ why)) pure
 
 -- | Add a claim to the registry, or find it there, and investigate it.
 runConjecture :: Options -> String -> IO ()
 runConjecture opts text = case parseClaim text of
   Left problem -> failWith problem
-  Right claim -> do
-    loaded <- loadRegistry (optRegistry opts)
-    case loaded of
-      Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
-      Right es -> do
-        let existing = findEntry (renderClaim claim) es
+  Right claim -> withRegistry opts openForUpdate (\file -> do
+        let es = fileEntries file
+            existing = findEntry (renderClaim claim) es
             entry = maybe (newEntry (nextId es) (optOrigin opts) (optRelated opts) claim) id existing
             entry' = investigate (optBudget opts) (optSeed opts) claim entry
             es' = case existing of
               Just _ -> [ if entryId e == entryId entry then entry' else e | e <- es ]
               Nothing -> es ++ [entry']
-        saveRegistry (optRegistry opts) es'
+        save opts file es'
         mapM_ putStrLn (renderEntry entry')
-        putStrLn ("Saved in " ++ optRegistry opts ++ ".")
+        putStrLn ("Saved in " ++ optRegistry opts ++ "."))
 
 -- | Make every entry's evidence again. Exit status 1 if anything is wrong, also
 -- if a recorded Lean proof was not checked again.
 runAudit :: Options -> IO ()
-runAudit opts = do
-  loaded <- loadRegistryFile (optRegistry opts)
-  case loaded of
-    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
-    Right (file, es) -> do
+runAudit opts = withExisting opts openRegistry (\file -> do
+      let es = fileEntries file
       checked <- if optRecheck opts then recheck (leanSetup opts) es else pure (Right NotRun)
       let leanRun = either (const NotRun) id checked
-          problems = [ ("Lean", why) | Left why <- [checked] ] ++ auditFile leanRun file es
+          problems = [ ("Lean", why) | Left why <- [checked] ] ++ auditFile leanRun (fileJson file) es
           bad = map fst problems
       -- A status is printed as such only if nothing is wrong with its entry.
       mapM_ (\e -> putStrLn (printable (entryId e) ++ "  " ++ padTo 22 (if entryId e `elem` bad then "NOT CONFIRMED" else statusName (entryStatus e)) ++ printable (entryStatement e))) es
@@ -483,12 +476,13 @@ runAudit opts = do
       case leanRun of
         Ran answers -> putStrLn ("Lean proofs checked again: " ++ show (length answers) ++ "; proved: " ++ show (length [ () | (_, _, Right _) <- answers ]) ++ ".")
         NotRun -> pure ()
+      when (null es) (putStrLn "Nothing to check: the registry has no entries.")
       if null problems
         then putStrLn (show (length es) ++ " entries; every check was made again with the same result, and every status follows from it.")
         else do
           mapM_ (\(i, p) -> putStrLn (printable i ++ ": " ++ printable p)) problems
           putStrLn (show (length (nub [ i | i <- bad, i `elem` map entryId es ])) ++ " of " ++ show (length es) ++ " entries are not confirmed.")
-          exitFailure
+          exitFailure)
   where
     padTo n t = t ++ replicate (n - length t) ' '
     printable = map (\ch -> if ch < ' ' || ch == '\DEL' then '?' else ch)
@@ -518,28 +512,22 @@ runLeanClaim opts text = case parseClaim text of
 
 -- | Try to prove every open entry of the registry in Lean.
 runFormalise :: Options -> IO ()
-runFormalise opts = do
-  loaded <- loadRegistry (optRegistry opts)
-  case loaded of
-    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
-    Right es -> do
+runFormalise opts = withExisting opts openForUpdate (\file -> do
+      let es = fileEntries file
       result <- formalise (leanSetup opts) es
       case result of
         Left why -> failWith why
         Right es' -> do
-          saveRegistry (optRegistry opts) es'
+          save opts file es'
           mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b) ++ "; " ++ entryFormal b))
             [ (a, b) | (a, b) <- zip es es', a /= b ]
-          putStrLn ("Saved in " ++ optRegistry opts ++ ".")
+          putStrLn ("Saved in " ++ optRegistry opts ++ "."))
 
 -- | Phase 4: search for identities and inequalities, and record the survivors.
 runDiscover :: Options -> IO ()
-runDiscover opts = do
-  loaded <- loadRegistry (optRegistry opts)
-  case loaded of
-    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
-    Right es -> do
-      let cfg = D.defaultDiscover { D.dcBudget = optBudget opts, D.dcSeed = optSeed opts }
+runDiscover opts = withRegistry opts openForUpdate (\file -> do
+      let es = fileEntries file
+          cfg = D.defaultDiscover { D.dcBudget = optBudget opts, D.dcSeed = optSeed opts }
           cands = D.discover cfg
           survivors = [ c | c <- cands, D.candFate c == D.Survivor ]
           origin = "identity and inequality search, version 4 phase 4 (sides up to " ++ show (D.dcIdentitySize cfg)
@@ -557,24 +545,21 @@ runDiscover opts = do
                   ++ show (count (\f -> case f of { D.Trivial _ -> True; _ -> False })) ++ " following by normalisation, "
                   ++ show (count (\f -> case f of { D.Redundant _ -> True; _ -> False })) ++ " redundant, "
                   ++ show (count (== D.Survivor)) ++ " survivors"))
-      saveRegistry (optRegistry opts) es'
-      putStrLn (show (length es' - length es) ++ " new entries saved in " ++ optRegistry opts ++ ".")
+      save opts file es'
+      putStrLn (show (length es' - length es) ++ " new entries saved in " ++ optRegistry opts ++ "."))
 
 -- | Investigate again every entry that is neither proved nor refuted.
 runInvestigate :: Options -> IO ()
-runInvestigate opts = do
-  loaded <- loadRegistry (optRegistry opts)
-  case loaded of
-    Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
-    Right es -> do
-      let open e = entryStatus e `elem` [Observed, Conjectured, ConditionallyProved]
+runInvestigate opts = withExisting opts openForUpdate (\file -> do
+      let es = fileEntries file
+          open e = entryStatus e `elem` [Observed, Conjectured, ConditionallyProved]
           again e = case parseClaim (entryStatement e) of
             Right c | open e -> investigate (optBudget opts) (optSeed opts) c e
             _ -> e
           es' = map again es
-      saveRegistry (optRegistry opts) es'
+      save opts file es'
       mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b))) [ (a, b) | (a, b) <- zip es es', open a ]
-      putStrLn ("Saved in " ++ optRegistry opts ++ ".")
+      putStrLn ("Saved in " ++ optRegistry opts ++ "."))
 
 -- | Equations of motion. The file holds the time and then the states.
 runDynamics :: Options -> IO ()
@@ -644,7 +629,7 @@ runStudy opts path dataset = do
   case study cfg training holdout seed of
     Left problem -> failWith problem
     Right done -> do
-      writeFile path (unlines (renderStudy cfg done))
+      writeOver path (unlines (renderStudy cfg done))
       putStrLn ("Law: " ++ pretty (stLaw done))
       putStrLn ("Report written to " ++ path)
   where
@@ -840,7 +825,7 @@ reportGeneration opts fingerprint champion stats pop = do
       ++ " | " ++ pretty (gsBestSimplified stats)
   when shouldCheckpoint $ do
     best <- readIORef champion
-    writeFile (optCheckpointFile opts)
+    writeOver (optCheckpointFile opts)
       (renderCheckpoint (checkpointOf best stats pop))
  where
   -- Ties keep the earlier one, matching how the run itself tracks its best.
