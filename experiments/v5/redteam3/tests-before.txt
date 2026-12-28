@@ -1,0 +1,15 @@
+ok    the reader knows Lean's natural subtraction
+ok    and its types
+FAIL  a sum up to n - 1 is empty at n = 0 in Lean, too
+FAIL  also in a lower limit
+FAIL  and with a limit that uses an outer index
+FAIL  and in an assumption
+FAIL  negative limits can be written
+FAIL  and whole-number variables of both signs
+FAIL  a condition inside an empty sum is not assumed
+ok    but is where the sum has terms
+FAIL  a limit that may be no whole number is not translated
+ok    limits without subtraction stay as they were
+FAIL  property: a claim and its Lean statement agree at every point
+ok    and the property is not empty
+FAIL  a Lean proof of the old, wrong statement fails the audit

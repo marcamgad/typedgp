@@ -1,0 +1,36 @@
+forall n : nat. sum(k = 0 .. n - 1, 1) >= 1
+forall n : nat. sum(k = 0 .. n - 1, 1) < 1 => n > 0
+forall x : real. sum(k = 1 .. 0, 1/x) + x^2 > 0
+forall m : int. sum(k = 0 .. m, 1) = m + 1
+forall n : nat. sum(k = n - 3 .. n, 1) <= 3
+forall n : nat. sum(p = 0 .. n - 1, prod(j = 1 .. p, 3/2)) = (prod(j = 0 .. n, 3/2) - 1) / (3/2 - 1)
+forall n : nat, a : nat, m : nat. sum(q = a .. n m, sum(p = q - 1 .. n * m, abs(q - p))) = sum(p = a..n*m, sum(q = a..p, abs(q - p)))
+forall n : nat. sum(p = n..n, sum(i = p..p + 1, i - p)) <= sum(i = n - 1 .. n + 1, (i - n))
+forall x n : nat. 1 / (n^2 - 4 - x) >= sum(n = n^2 - 4..n^1 - 4, 1/(n - x))
+forall n : nat. sum(p = 0 .. n - 1, prod(j = 1 .. p, -1)) > (prod(j = 1 .. n, -1) - 1) / (-1 - 1)
+forall n : nat. (-(2*n)) - 2 >= sum(i = 0..n - 1, (-2))
+forall m n : nat. n > m - 1 - 1 => sum(q = m - 1 - 1..n, q*(q - 3)) <= (m - 1)*(m - 1 - 3) + sum(q = m - 1 + 1..n, q*(q - 3))
+forall x : int, n : nat. sum(q = 0 .. n - 1 - 1, prod(j = 1 .. q, x)) = (prod(j = 1..n, x) - 1)/(x - 1)
+forall n : nat. (prod(q = 1 .. n, -2) - 1) / (-2 - 1) < sum(k = 0 .. n - 1, prod(q = 1 .. k, -2))
+forall n : nat. sum(p = 0 .. n - 2, prod(j = 1 .. p, 3/2)) = (prod(j = 1..n, 3/2) - 1)/(3/2 - 1)
+forall m n : nat. prod(p = m..(n - 1), abs(p*(p - 1))) = abs(prod(p = m..n - 0, p*(p - 1)))
+forall n : nat. sum(k = 0..n - 1, prod(p = 1..k, 2)) > (prod(p = 1 .. n, 2) - 1) / (2 - 1)
+forall x : int, n : nat. sum(q = 0 .. n - 1, prod(j = 1 .. q, x)) /= (prod(j = 1 .. n, x) - 1) / (x - 1)
+forall m n : nat. n >= m - 1 => -(1/2 * n^2) - 9/2 n - (-(1/2 * (m - 1)^2) - 9/2 * (m - 1)) >= sum(i = m..n - 1, -i - 4)
+forall m n a : nat. sum(k = a - 2..(n - m), prod(i = 1..2, k + i))/-(4/3) = sum(k = a - 2 .. n - m, prod(i = 2 .. 2, k + i) / -(4/3))
+forall n : nat. 1 != prod(i = n - 3 .. n - 3 - 3, prod(q = 1 .. 2, i + q))
+forall n : nat. sum(k = 0 .. n - 1, 1) = n
+forall n : nat. sum(k = 0 .. n - 1, 1) >= 0
+forall n : nat. sum(k = 1 .. n - 1, k) = n*(n-1)/2
+prod(k = -3 .. -3, k) >= -4
+forall n : int. n >= 1 => 2 - 1/n >= sum(k = 1 .. n, k^-2)
+forall n : int. n >= 1 => prod(i = 1 .. n, 1 - 1 / (2 * i)) >= 1 / (2 * n)
+forall n : nat. sum(i = 1..n, abs((i - 4)^(-1))) >= abs(sum(i = 1..n, (i - 4)^(-1)))
+forall n : nat. sum(j = 2..(n - 1), (5/(2 + (n - 1) - j + 3))) = sum(j = 2..n - 1, 5/(j + 3))
+forall m : int, a : nat, n : int. m <= n => sum(j = a - 3..n, abs(j)) >= sum(j = a - 3 .. m, abs(j))
+forall n : int, m : nat. sum(i = 1..m, sum(k = 3..n, k/(i + 3))) = sum(k = 3..n, sum(i = 1..m, k/(i + 3)))
+forall n : int, m : int. m - 1 < n => prod(q = m..n - 1, 2.0*q + 3)*(2.0*n + 3) <= prod(m = m .. n, 2.0 * m + 3)
+forall n : int. (n^2 - 4) >= 2 => 4/5 * (n^2 - 4)^2 + 2.55 * (n^2 - 4) - 83/10 = sum(n = 3 .. n^2 - 4, 8/5 * n + 7/4)
+forall n : int. 1 <= n + 1 + 1 => sum(j = 1 .. n + 1, prod(q = 1 .. j, 0.5)) >= (prod(q = 1 .. n + 2, 0.5) - 0.5) / (0.5 - 1)
+forall n : nat, m : int. sum(p = -m .. n, 2 * p^3 - 2.0 * p^2 - 6 * p + 5) / -2 = sum(p = -m .. n, (2 * p^3 - 2.0 p^2 - 6 * p + 5) / -2)
+forall n : int. 1 <= 2 * n + 1 + 1 => 1/6 * (2 * n + 1)^3 - 7/2 * (2 * n + 1)^2 - 11/3 * (2 * n + 1) = sum(n = 1 .. 2 * n + 1, sum(n = -1 .. n - 2, n - 6))

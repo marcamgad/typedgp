@@ -54,7 +54,7 @@ import Control.Exception (IOException, try)
 import System.IO (IOMode (..), hGetContents, hPutStr, hSetEncoding, utf8, withFile)
 
 import TypedGP.Exact.Json
-import TypedGP.Exact.Normal (Condition (..), conditionsOf)
+import TypedGP.Exact.Normal (Condition (..), conditionsWithin)
 import TypedGP.Exact.Term
 
 -- Translation ------------------------------------------------------------------------
@@ -84,22 +84,36 @@ leanTerm vars = go
         -- it is real wherever it is defined, and the claim speaks of that value.
         Zeta -> "(riemannZeta ((" ++ go a ++ " : ℝ) : ℂ)).re"
         _ -> "(Real." ++ funName f ++ " " ++ go a ++ ")"
-      -- Over the natural numbers from lo to hi; the index is cast to ℝ in
-      -- the body like any natural variable.
+      -- Over the whole numbers from lo to hi; the index is cast to ℝ in the
+      -- body like any variable of its type.
       Big op k lo hi body ->
-        "(" ++ (case op of { SumOf -> "∑"; ProductOf -> "∏" }) ++ " " ++ name k ++ " ∈ Finset.Icc " ++ natural lo ++ " " ++ natural hi
-          ++ ", " ++ leanTerm ((k, Naturals) : filter ((/= k) . fst) vars) body ++ ")"
+        let (d, from, to) = leanRange vars lo hi
+        in "(" ++ (case op of { SumOf -> "∑"; ProductOf -> "∏" }) ++ " " ++ name k ++ " ∈ Finset.Icc " ++ from ++ " " ++ to
+             ++ ", " ++ leanTerm ((k, d) : filter ((/= k) . fst) vars) body ++ ")"
     bin op a b = "(" ++ go a ++ " " ++ op ++ " " ++ go b ++ ")"
-    -- A bound, as a natural number. Subtraction in ℕ stops at 0, which is
-    -- what an empty range needs only when the bound is not below the other.
-    natural t = case t of
-      Num r | denominator r == 1, r >= 0 -> "(" ++ show (numerator r) ++ " : ℕ)"
-      Var v -> "(" ++ name v ++ " : ℕ)"
-      Add a b -> "(" ++ natural a ++ " + " ++ natural b ++ ")"
-      Sub a b -> "(" ++ natural a ++ " - " ++ natural b ++ ")"
-      Mul a b -> "(" ++ natural a ++ " * " ++ natural b ++ ")"
-      Pow a n | n >= 0 -> "(" ++ natural a ++ " ^ " ++ show n ++ ")"
-      _ -> "(sorry : ℕ)"
+
+-- | The limits of a sum or product, and the type they are written in, which is
+-- also the type of the index. In ℕ, 0 - 1 is 0, so ℕ is used only where nothing
+-- can fall below 0; every other whole-number limit is written in ℤ, where
+-- arithmetic is ordinary and a range that ends before it starts is empty, as in
+-- TypedGP. A limit that may not be a whole number becomes @sorry@, which no
+-- accepted proof may contain.
+leanRange :: [(String, Domain)] -> Term -> Term -> (Domain, String, String)
+leanRange vars lo hi = case [ (d, a, b) | d <- [Naturals, Integers], Just a <- [whole d lo], Just b <- [whole d hi] ] of
+  (r : _) -> r
+  [] -> (Naturals, "(sorry : ℕ)", "(sorry : ℕ)")
+  where
+    whole d t = case t of
+      Num r | denominator r == 1, r >= 0 || d == Integers -> Just (at d (show (numerator r)))
+      Var v | Just d' <- lookup v vars, d' <= d -> Just (at d (name v))
+      Add a b -> bin "+" <$> whole d a <*> whole d b
+      Mul a b -> bin "*" <$> whole d a <*> whole d b
+      Pow a n | n >= 0 -> (\x -> "(" ++ x ++ " ^ " ++ show n ++ ")") <$> whole d a
+      Sub a b | d == Integers -> bin "-" <$> whole d a <*> whole d b
+      Neg a | d == Integers -> (\x -> "(-" ++ x ++ ")") <$> whole d a
+      _ -> Nothing
+    at d x = "(" ++ x ++ " : " ++ leanType d ++ ")"
+    bin op x y = "(" ++ x ++ " " ++ op ++ " " ++ y ++ ")"
 
 number :: Rational -> String
 number r
@@ -139,11 +153,21 @@ leanRelation vars (Relation o a b) = leanTerm vars a ++ " " ++ op ++ " " ++ lean
 -- | The hypotheses, in order: where the assumptions are defined, the
 -- assumptions, and where the two sides of the conclusion are defined.
 hypotheses :: Claim -> [String]
-hypotheses c = nub (map condition (concatMap sides (claimAssumptions c)) ++ map (leanRelation vars) (claimAssumptions c)
-                    ++ map condition (sides (claimConclusion c)))
+hypotheses c = nub (conditions (concatMap sides (claimAssumptions c)) ++ map (leanRelation vars) (claimAssumptions c)
+                    ++ conditions (sides (claimConclusion c)))
   where
     vars = claimVariables c
-    sides (Relation _ a b) = conditionsOf a ++ conditionsOf b
+    sides (Relation _ a b) = conditionsWithin a ++ conditionsWithin b
+    -- A condition from inside a sum is assumed only where the sum has terms.
+    -- One that cannot be stated so is left out: the theorem then says more.
+    conditions cs = [ foldr given (condition k) unsettled | (Just ranges, k) <- cs, Just unsettled <- [open ranges] ]
+    given (lo, hi) text = let (_, a, b) = leanRange vars lo hi in "(" ++ a ++ " ≤ " ++ b ++ " → " ++ text ++ ")"
+    -- The ranges that may be empty; Nothing if one is.
+    open ranges = concat <$> mapM settle ranges
+    settle (lo, hi) = case (,) <$> exactValue [] lo <*> exactValue [] hi of
+      Just (a, b) | a <= b -> Just []
+                  | otherwise -> Nothing
+      Nothing -> Just [(lo, hi)]
     condition k = case k of
       NonZero t -> leanTerm vars t ++ " ≠ 0"
       NonNegative t -> "0 ≤ " ++ leanTerm vars t

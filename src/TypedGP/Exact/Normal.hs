@@ -24,6 +24,7 @@ module TypedGP.Exact.Normal
   ( Condition (..)
   , renderCondition
   , conditionsOf
+  , conditionsWithin
   , Outcome (..)
   , compareTerms
   , normalForms
@@ -51,23 +52,32 @@ renderCondition c = case c of
 
 -- | Where a term is defined, read off its divisions, roots and logarithms.
 conditionsOf :: Term -> [Condition]
-conditionsOf t = nub (go t)
+conditionsOf = nub . map snd . conditionsWithin
+
+-- | The same conditions, each with the limits of the sums and products it comes
+-- from inside of: with an empty range nothing inside is evaluated, and the
+-- condition is not needed. 'Nothing' if one of those limits uses an index, so
+-- that the ranges cannot be named from outside.
+conditionsWithin :: Term -> [(Maybe [(Term, Term)], Condition)]
+conditionsWithin = go
   where
+    plain c = (Just [], c)
     go u = case u of
       Neg a -> go a
       Add a b -> go a ++ go b
       Sub a b -> go a ++ go b
       Mul a b -> go a ++ go b
-      Div a b -> go a ++ go b ++ [NonZero (base b)]
-      Pow a n -> go a ++ [ NonZero (base a) | n < 0 ]
-      Fn Sqrt a -> go a ++ [NonNegative a]
-      Fn Log a -> go a ++ [Positive a]
-      Fn Zeta a -> go a ++ [NonZero (Sub a (Num 1))]
+      Div a b -> go a ++ go b ++ [plain (NonZero (base b))]
+      Pow a n -> go a ++ [ plain (NonZero (base a)) | n < 0 ]
+      Fn Sqrt a -> go a ++ [plain (NonNegative a)]
+      Fn Log a -> go a ++ [plain (Positive a)]
+      Fn Zeta a -> go a ++ [plain (NonZero (Sub a (Num 1)))]
       Fn _ a -> go a
       -- Conditions of the body that do not involve the index; those that do
       -- must hold for every index in the range, and are left to the proof.
-      Big _ k lo hi body -> go lo ++ go hi ++ [ c | c <- go body, k `notElem` conditionVariables c ]
+      Big _ k lo hi body -> go lo ++ go hi ++ [ (((lo, hi) :) <$> (ranges >>= without k), c) | (ranges, c) <- go body, k `notElem` conditionVariables c ]
       _ -> []
+    without k ranges = if any (\(a, b) -> k `elem` termVariables a ++ termVariables b) ranges then Nothing else Just ranges
     conditionVariables c = case c of
       NonZero u -> termVariables u
       NonNegative u -> termVariables u

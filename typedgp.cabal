@@ -181,6 +181,7 @@ test-suite typedgp-test
     DiscoverySpec
     ExactSpec
     HugeSpec
+    LeanSpec
     DynamicsSpec
     EvolutionSpec
     ExprSpec

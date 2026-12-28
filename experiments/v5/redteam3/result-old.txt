@@ -1,0 +1,64 @@
+absolute_values                    F {'ok': 170}
+absolute_values                    T {'ok': 85}
+assumption_chains                  F {'ok': 167}
+assumption_chains                  T {'ok': 84}
+empty_and_single                   F {'not translated': 114, 'refused': 52, 'ok': 15, 'wrong': 2}
+empty_and_single                   T {'not translated': 54, 'wrong': 2, 'refused': 27, 'ok': 8}
+end_terms                          F {'not translated': 101, 'ok': 32, 'refused': 50, 'wrong': 1}
+end_terms                          T {'not translated': 52, 'wrong': 2, 'refused': 22, 'ok': 16}
+geometric                          F {'ok': 66, 'refused': 99, 'wrong': 16, 'not translated': 3}
+geometric                          T {'ok': 31, 'refused': 49, 'wrong': 12}
+ground_ranges                      F {'not translated': 152, 'ok': 32}
+ground_ranges                      T {'not translated': 81, 'ok': 11}
+nested                             F {'not translated': 77, 'refused': 53, 'ok': 53, 'wrong': 1}
+nested                             T {'not translated': 40, 'refused': 25, 'ok': 27}
+power_sums                         F {'not translated': 83, 'refused': 79, 'ok': 20, 'wrong': 2}
+power_sums                         T {'not translated': 42, 'ok': 12, 'refused': 37, 'wrong': 1}
+quotients                          F {'ok': 170}
+quotients                          T {'ok': 85}
+range_algebra                      F {'not translated': 87, 'refused': 55, 'ok': 39, 'wrong': 3}
+range_algebra                      T {'not translated': 46, 'ok': 20, 'refused': 26}
+range_inequalities                 F {'refused': 87, 'ok': 88, 'not translated': 8}
+range_inequalities                 T {'refused': 42, 'ok': 45, 'not translated': 4}
+reindexed                          F {'not translated': 124, 'refused': 35, 'wrong': 2, 'ok': 23}
+reindexed                          T {'ok': 11, 'not translated': 62, 'refused': 17, 'wrong': 2}
+same_name                          F {'refused': 61, 'not translated': 92, 'ok': 29, 'wrong': 1}
+same_name                          T {'not translated': 42, 'ok': 20, 'refused': 27, 'wrong': 1}
+split_ranges                       F {'not translated': 48, 'refused': 121, 'ok': 15}
+split_ranges                       T {'refused': 61, 'not translated': 24, 'ok': 7}
+telescoping                        F {'ok': 29, 'not translated': 91, 'refused': 64}
+telescoping                        T {'not translated': 47, 'ok': 18, 'refused': 27}
+typed_limits                       F {'not translated': 67, 'refused': 117}
+typed_limits                       T {'refused': 57, 'not translated': 34}
+whole_numbers                      F {'ok': 163}
+whole_numbers                      T {'ok': 77}
+whole_powers                       F {'ok': 167}
+whole_powers                       T {'ok': 83}
+('F', 'Lean refused it') 873
+('F', 'evaluated') 1306
+('F', 'not translated') 1047
+('T', 'Lean refused it') 417
+('T', 'evaluated') 660
+('T', 'not translated') 528
+('point', 'excluded', 'false') 31
+('point', 'excluded', 'true') 1222
+('point', 'fails', 'false') 2255
+('point', 'fails', 'true') 17
+('point', 'holds', 'false') 43
+('point', 'holds', 'true') 4580
+claims true in Lean at a point where they fail: 16 | of these, true in Lean at every point tried: 8
+claims false in Lean at a point where they hold: 34
+  WRONG M00143 forall m : nat, n : nat. m - 1 <= n + 1 => 3/4 * n - (3/4) * (m - 1 - 1) = sum(k = m - 1..n, 3/4) {'at': {'m': '0', 'n': '0'}, 'status': 'holds'} Lean: false
+  WRONG M00143 forall m : nat, n : nat. m - 1 <= n + 1 => 3/4 * n - (3/4) * (m - 1 - 1) = sum(k = m - 1..n, 3/4) {'at': {'m': '0', 'n': '1'}, 'status': 'holds'} Lean: false
+  WRONG M00161 forall m : nat, n : nat. prod(j = 2 * m - 1 .. n + 2 - 1, (j + 1) / ((j + 1)^2 + 1)) = prod(j = 2*m..(n + 1), j/(j^2 + 1)) {'at': {'m': '0', 'n': '0'}, 'status': 'holds'} Lean: false
+  WRONG M00173 forall n : nat. 1 = prod(i = n - 3 .. n - 3 - 3, prod(q = 1 .. 2, i + q)) {'at': {'n': '0'}, 'status': 'holds'} Lean: false
+  WRONG M00173 forall n : nat. 1 = prod(i = n - 3 .. n - 3 - 3, prod(q = 1 .. 2, i + q)) {'at': {'n': '1'}, 'status': 'holds'} Lean: false
+  WRONG M00173 forall n : nat. 1 = prod(i = n - 3 .. n - 3 - 3, prod(q = 1 .. 2, i + q)) {'at': {'n': '2'}, 'status': 'holds'} Lean: false
+  WRONG M00198 forall n m : nat. n > m - 1 => prod(p = m .. n, (p - 2)^(-1)) >= prod(p = m .. n - 1, (p - 2)^-1) * (n - 2)^-1 {'at': {'n': '0', 'm': '0'}, 'status': 'holds'} Lean: false
+  WRONG M00259 forall n : nat. (prod(q = 1 .. n, 3.0) - 1) / (2.0 - 1) = sum(i = 0..n - 1, prod(q = 1..i, 2.0)) {'at': {'n': '0'}, 'status': 'holds'} Lean: false
+  WRONG M00260 forall n : nat. sum(p = 0 .. n - 1, prod(j = 1 .. p, 3/2)) = (prod(j = 0 .. n, 3/2) - 1) / (3/2 - 1) {'at': {'n': '0'}, 'status': 'fails'} Lean: true
+  WRONG M00495 forall x : int, n : nat. sum(q = 0 .. n - 1, prod(j = 1 .. q, x)) <= (prod(j = 2..n, x) - 1)/(x - 1) {'at': {'x': '0', 'n': '0'}, 'status': 'holds'} Lean: false
+  WRONG M00584 forall n : nat, a : nat, m : nat. sum(q = a .. n m, sum(p = q - 1 .. n * m, abs(q - p))) = sum(p = a..n*m, sum(q = a..p, abs(q - p))) {'at': {'n': '0', 'a': '0', 'm': '0'}, 'status': 'fails'} Lean: true
+  WRONG M00645 forall n : nat. sum(p = n..n, sum(i = p..p + 1, i - p)) <= sum(i = n - 1 .. n + 1, (i - n)) {'at': {'n': '0'}, 'status': 'fails'} Lean: true
+Lean refused: ['M00001', 'M00004', 'M00009', 'M00016', 'M00017', 'M00021', 'M00022', 'M00034', 'M00036', 'M00055'] 1290
+GATE FAIL  (Lean gave no answer for some)
