@@ -1,0 +1,109 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : nat. (x^2 - (-343/27)) / (x - (-7/3)) = x^2 + (-7/3) * x + (49/9)",
+      "symbols": {
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "variation of a known identity",
+      "related": ["Riemann hypothesis: this claim implies it"],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 5,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 4,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 9,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real. -(4 * x) - 6 + -4 >= ((-(4 * x) - 6)^2 - 17) / (-(4 * x) - 6 - -4)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 1,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : int. 0 <= n + 1 + 1 => sum(q = 0 .. n + 1, prod(j = 1 .. q, (3/2))) = (prod(j = 2 .. n + 2, (3/2)) - 1) / ((3/2) - 1)",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": "2000",
+          "seed": "72305",
+          "tried": "2000",
+          "admissible": "660",
+          "held": "597"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : int. 1 / x - 1 / (x + 9) = 8 / (x * (x + 8))",
+      "symbols": {
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : real. sqrt(-((38/7) * x) + 7) <= -((38/7) * x) + 7",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sqrt": "the nonnegative square root, defined for nonnegative arguments"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 10,
+          "tried": 10,
+          "admissible": 7,
+          "held": 7
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 34651,
+          "tried": 10,
+          "admissible": 7,
+          "held": 7
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 5865,
+          "tried": 50,
+          "admissible": 30,
+          "held": 30
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 10,
+          "tried": 100,
+          "admissible": 64,
+          "held": 64
+        },
+        {
+          "from": "conjectured",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "6/5"
+          },
+          "method": "interval arithmetic",
+          "budget": 300,
+          "seed": 10,
+          "stage": "random"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 73444,
+          "tried": 500,
+          "admissible": 282,
+          "held": 282
+        }
+      ]
+    }
+  ]
+}

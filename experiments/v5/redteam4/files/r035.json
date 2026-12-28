@@ -1,0 +1,127 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall y : real, x : rat. (((3/2) * x + (3/2)) / y)^-4 = (y / ((1/2) * x + (3/2)))^4",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": 7,
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 2,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 46847,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall m : int. (m - 2) * (m - 3) + 0 >= 0",
+      "symbols": {
+        "m": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 200,
+          "seed": 7,
+          "tried": 200,
+          "admissible": 200,
+          "held": 200
+        }
+      ]
+    }
+  ]
+}

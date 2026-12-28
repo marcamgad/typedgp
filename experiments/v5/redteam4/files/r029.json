@@ -1,0 +1,128 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat. (7/4) * x + 8 /= 0 => (((7/4) * x + 7) / abs((7/4) * x + 8))^2 = 1",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "abs": "absolute value"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 10,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n : nat. n * sum(p = 2 .. n, sum(k = 1 .. p, k)^2) >= sum(p = 1 .. n, sum(k = 1 .. p, k))^2",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "Proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : rat, y : nat. y <= 6, y >= 0, x <= 2, 0 <= x => 11 >= x * y",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "classical",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 1,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2",
+            "y": "6"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 4,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2",
+            "y": "6"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 4,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2",
+            "y": "6"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 76705,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

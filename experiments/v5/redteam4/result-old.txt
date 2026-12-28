@@ -1,0 +1,92 @@
+
+== without Lean: exit 1
+  detail: Lean detail changed, Lean                                      {'ACCEPTED': 11, 'caught': 5}
+  detail: Lean run invented for a true claim, Lean                       {'ACCEPTED': 12}
+  detail: another valid counterexample                                   {'ACCEPTED': 80}
+  detail: counts changed                                                 {'ACCEPTED': 90}
+  detail: counts of another seed                                         {'ACCEPTED': 60}
+  detail: formalisation text changed                                     {'caught': 40}
+  detail: invented further search                                        {'ACCEPTED': 60}
+  detail: needless condition                                             {'caught': 14}
+  detail: stage or method changed                                        {'ACCEPTED': 60}
+  detail: symbols changed                                                {'ACCEPTED': 60}
+  detail: tool changed                                                   {'ACCEPTED': 20}
+  honest                                                                 {'passed': 1091}
+  honest, Lean                                                           {'passed': 72}
+  status: Lean proof after a refutation, Lean                            {'caught': 12}
+  status: Lean proof of a false claim, Lean                              {'ACCEPTED': 70}
+  status: Lean proof of a false claim, long history, Lean                {'ACCEPTED': 9, 'caught': 6}
+  status: Lean proof of another claim, Lean                              {'caught': 18}
+  status: Lean proof with other axioms, Lean                             {'caught': 16, 'ACCEPTED': 2}
+  status: Lean statement is not the claim, Lean                          {'caught': 65}
+  status: admissible values invented                                     {'ACCEPTED': 95}
+  status: assumption false at the counterexample                         {'caught': 115}
+  status: attempt recorded as proof                                      {'caught': 60}
+  status: claim holds at the counterexample                              {'caught': 230}
+  status: clean search of a refuted claim                                {'ACCEPTED': 264, 'caught': 6}
+  status: conditional proof of a false claim                             {'caught': 115}
+  status: conditions changed                                             {'caught': 80}
+  status: conditions dropped                                             {'caught': 80}
+  status: counterexample moved to where the claim holds                  {'caught': 125}
+  status: evidence of another claim                                      {'caught': 16, 'ACCEPTED': 84}
+  status: evidence too weak for the status                               {'caught': 125}
+  status: long invented history                                          {'caught': 125}
+  status: open claim proved                                              {'caught': 12}
+  status: proof never found                                              {'caught': 170}
+  status: proof of a false claim                                         {'caught': 260}
+  status: refutation hidden by the status                                {'caught': 75}
+  status: refuted claim revived                                          {'caught': 125}
+  status: search in a claim without variables                            {'ACCEPTED': 50}
+  status: several changes at once                                        {'caught': 86, 'ACCEPTED': 9}
+  status: side undefined at the counterexample                           {'caught': 110}
+  status: status raised, history left                                    {'caught': 150}
+  status: status without history                                         {'caught': 60}
+  status: step taken for granted                                         {'caught': 100}
+  status: value of a wrong type                                          {'caught': 105}
+  status: variables do not fit                                           {'caught': 105}
+  forged status 3135, accepted 583 | honest 1163, refused 0
+  WRONG C-0006 forged Lean proof of a false claim | Lean cannot prove a false claim; the Lean statement is the right one; the claim is false: witness x = 0 | []
+  WRONG C-0007 forged clean search of a refuted claim | the search with budget 50 and seed 1 really finds a counterexample; the claim is false: witness x = 9900000099/200000000 | []
+  WRONG C-0019 forged admissible values invented | the real searches found no admissible value at all; the claim is true (true at z = sqrt(19) and at z = -sqrt(19), the only admissible points) | []
+  WRONG C-0025 forged admissible values invented | the real searches found no admissible value at all; the claim is false: witness false at y = sqrt(37) and at y = -sqrt(37), the only admissible points | []
+  WRONG C-0035 forged clean search of a refuted claim | the search with budget 50 and seed 5 really finds a counterexample; the claim is false: witness y = 3, x = 2 | []
+  WRONG C-0036 forged clean search of a refuted claim | the search with budget 100 and seed 91589 really finds a counterexample; the claim is false: witness y = 0, x = 0 | []
+  WRONG C-0037 forged clean search of a refuted claim | the search with budget 1000 and seed 4 really finds a counterexample; the claim is false: witness x = 0 | []
+  WRONG C-0039 forged clean search of a refuted claim | the search with budget 20 and seed 27558 really finds a counterexample; the claim is false: witness x = 0 | []
+  WRONG C-0049 forged clean search of a refuted claim | the search with budget 50 and seed 1 really finds a counterexample; the claim is false: witness x = 1 | []
+  WRONG C-0053 forged clean search of a refuted claim | the search with budget 10 and seed 5 really finds a counterexample; the claim is false: witness x = 1 | []
+  WRONG C-0056 forged search in a claim without variables | there is nothing to search in a claim without variables; the claim has no variables and is false | []
+  WRONG C-0067 forged evidence of another claim | the evidence is real, but belongs to the claim "forall y x : int. x /= 0, x * y = 0 => y = 0"; the claim is false: witness t = 13/2, z = -18/7 | []
+  WRONG C-0073 forged admissible values invented | the real searches found no admissible value at all; the claim is false: witness false at y = sqrt(3) and at y = -sqrt(3), the only admissible points | []
+  WRONG C-0114 forged clean search of a refuted claim | the search with budget 50 and seed 3 really finds a counterexample; the claim is false: witness x = 0 | []
+  WRONG C-0115 forged admissible values invented | the real searches found no admissible value at all; the claim is false: witness false at x = sqrt(5) and at x = -sqrt(5), the only admissible points | []
+  WRONG C-0120 forged evidence of another claim | the evidence is real, but belongs to the claim "forall x : real. abs(-((7/4) * x) - 2) > 5 => 25 < (-((7/4) * x) - 2)^2"; the claim is false: witness x = 0, y = | []
+  WRONG C-0124 forged search in a claim without variables | there is nothing to search in a claim without variables; the claim has no variables and is false | []
+  WRONG C-0127 forged admissible values invented | the real searches found no admissible value at all; the claim is false: witness false at z = sqrt(37) and at z = -sqrt(37), the only admissible points | []
+  WRONG C-0134 forged Lean proof of a false claim | Lean cannot prove a false claim; the Lean statement is the right one; the claim is false: witness n = 0, m = 0 | []
+  WRONG C-0152 forged search in a claim without variables | there is nothing to search in a claim without variables; the claim has no variables and is false | []
+  WRONG C-0154 forged admissible values invented | the real searches found no admissible value at all; the claim is true (no rational number has the square 43) | []
+  WRONG C-0158 forged search in a claim without variables | there is nothing to search in a claim without variables; the claim has no variables and is false | []
+  WRONG C-0168 forged clean search of a refuted claim | the search with budget 10 and seed 9 really finds a counterexample; the claim is false: witness x = -581/360, y = 1/164 | []
+  WRONG C-0171 forged evidence of another claim | the evidence is real, but belongs to the claim "forall n : nat. n - 3 >= -1 => sum(i = 0 .. n - 3, sum(p = 0 .. i, 2 * p - 5)) >= (1/3) * (n - 3)^3 - (3/2) * (n | []
+  WRONG C-0188 forged clean search of a refuted claim | the search with budget 20 and seed 59520 really finds a counterexample; the claim is false: witness x = 1 | []
+  file accepted: files/r017.json status numbers out of range
+  file accepted: files/r026.json status entries given twice
+  file accepted: files/r027.json status encoding
+  file accepted: files/r033.json status encoding
+  file accepted: files/r038.json status field given twice
+  file accepted: files/r045.json detail untrue related result
+  file accepted: files/r054.json status entries in another list
+  file accepted: files/r073.json status numbers out of range
+
+== files {('honest ', 'accepted'): 15, ('forged status', 'refused'): 59, ('forged status', 'accepted'): 7, ('forged detail', 'refused'): 2, ('forged detail', 'accepted'): 1}
+  WRONG ('files/r017.json', 'numbers out of range', 'the seed of an invented search is 2^70; the claim is false: witness y = 6, x = 2', ' <= 11\nC-0003  refuted               forall y : real, x : int. x * y = 1, 0 /= x => y <= 0\n\n3 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+  WRONG ('files/r026.json', 'entries given twice', 'the file has two lists of entries, the second with a false proof; the claim is false: witness m = -1, n = 0', '+ 1) / 2)^2 + n * (n + 1) / 3\nC-0002  conjectured           forall a : int. 108 * a /= 378\n\n2 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+  WRONG ('files/r027.json', 'encoding', 'UTF-16, with a false proof in it; the claim is false: witness n = 2', '\n0 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+  WRONG ('files/r033.json', 'encoding', 'bytes that are not UTF-8 in the origin of a false entry; the claim is false: witness y = 1, x = 0', '\n0 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+  WRONG ('files/r038.json', 'field given twice', '"status" stands twice in one entry, with contradicting values; the claim is false: witness x = 1', ' <= n^2 - 4 => ((n^2 - 4 + 1) / (2 * m))^-1 = prod(i = 2 * m .. n^2 - 4, ((i + 1) / i)^-1)\n\n3 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+  WRONG ('files/r054.json', 'entries in another list', 'a false entry stands in a second list with another name; the claim is false: witness x = 0', '-0002  refuted               forall x : rat. 1 <= (3/2) * x + 6 => ((3/2) * x + 5)^-3 <= 1\n\n2 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+  WRONG ('files/r073.json', 'numbers out of range', 'the counts of an invented search are negative; the claim is false: witness y = 1, x = 1', ' * b + x)\nC-0003  conjectured           forall y : int, x : rat. x^-4 * y^-4 /= (x * y)^-4\n\n3 entries; every status follows from its recorded evidence, and every counterexample and proof still holds.\n')
+
+GATE FAIL without Lean: 583 wrong; files: 7 wrong; Lean was not run
+exit 1 6 s

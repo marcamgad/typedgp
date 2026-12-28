@@ -1,0 +1,120 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : int. x = 4 * y, y /= 0 => 5 = x / y",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 27,
+          "tried": 500,
+          "admissible": 250,
+          "held": 250
+        },
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": ["True"]
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real, y : rat. (-((6/5) * x) - 5) / (-(4 * y) + 5) * (-(4 * y) + 5) >= -((6/5) * x) - 4",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 48147,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : rat. 0 <= 572 * x + 22 * x^2 + 3718",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 11,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 10,
+          "tried": 300,
+          "admissible": 300,
+          "held": 300
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 10,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        }
+      ]
+    }
+  ]
+}

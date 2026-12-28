@@ -16,6 +16,7 @@ import TypedGP.Exact.Classics (binomial)
 import qualified TypedGP.Exact.Classics as C
 import qualified TypedGP.Exact.Discover as D
 import qualified TypedGP.Exact.Recurrence as R
+import AuditSpec (agreed)
 import qualified TypedGP.Exact.Registry as G
 import qualified TypedGP.Exact.ProofSet as PS
 import qualified TypedGP.Exact.Prove as P
@@ -246,15 +247,15 @@ tests =
                                                                          e = G.investigate 100 1 c (G.newEntry "C-0001" "test" [] c)
                                                                          withLean ev = e { G.entryStatus = G.FormallyVerified, G.entryFormal = G.formalisationOf (G.entryHistory e ++ [G.Event G.Derived G.FormallyVerified ev ""])
                                                                                          , G.entryHistory = G.entryHistory e ++ [G.Event G.Derived G.FormallyVerified ev ""] }
-                                                                     in null (G.audit (withLean (G.Formal "Lean" "m" (L.leanStatement c) "ring" L.standardAxioms)))
-                                                                        && not (null (G.audit (withLean (G.Formal "Lean" "m" "∀ (a : ℝ), a = a" "ring" []))))
-                                                                        && not (null (G.audit (withLean (G.Formal "Lean" "m" (L.leanStatement c) "ring" ["sorryAx"]))))
-                                                                        && not (null (G.audit (withLean (G.Formal "Lean" "m" (L.leanStatement c) "omega" [])))))
+                                                                     in null (agreed (withLean (G.Formal "Lean" "m" (L.leanStatement c) "ring" L.standardAxioms)))
+                                                                        && not (null (agreed (withLean (G.Formal "Lean" "m" "∀ (a : ℝ), a = a" "ring" []))))
+                                                                        && not (null (agreed (withLean (G.Formal "Lean" "m" (L.leanStatement c) "ring" ["sorryAx"]))))
+                                                                        && not (null (agreed (withLean (G.Formal "Lean" "m" (L.leanStatement c) "omega" [])))))
   , ("a Lean proof survives the registry file", let c = claimOf "1 = 1"
                                                     e0 = G.newEntry "C-0001" "test" [] c
                                                     ev = G.Event G.Observed G.FormallyVerified (G.Formal "Lean 4" "v4" (L.leanStatement c) "norm_num" ["propext"]) "t"
                                                     e = e0 { G.entryStatus = G.FormallyVerified, G.entryHistory = [ev], G.entryFormal = G.formalisationOf [ev] }
-                                                in (parseJson (renderJson (G.registryToJson [e])) >>= G.registryFromJson) == Right [e] && null (G.audit e))
+                                                in (parseJson (renderJson (G.registryToJson [e])) >>= G.registryFromJson) == Right [e] && null (agreed e))
   -- Phase 4: recurrences, on the development set and hand-made sequences only;
   -- the held-out classics are never run by the tests.
   , ("a constant-coefficient recurrence is found with its closed form",

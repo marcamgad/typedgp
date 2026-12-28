@@ -1,0 +1,95 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "../C-0002",
+      "statement": "forall y x : real. x >= 0, y >= 0, x + y = 3 => x * y <= (5/4)",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n : int. 0 <= n + 1 => sum(p = 1 .. n, prod(i = 1 .. p, -1)) >= (prod(i = 1 .. n + 1, -1) - 1) / (-1 - 1)",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 2000,
+          "seed": 9,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n m : nat. (2 * n + 1) / 1 /= m",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "m": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0",
+            "m": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 10,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0",
+            "m": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 2,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

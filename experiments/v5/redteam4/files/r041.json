@@ -1,0 +1,221 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat. 2 <= x + 1 / x",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "classical",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 2,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x y : rat. y /= 0, 1 * y = x => x / y >= 2",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 4,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 6,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : int, y : rat. x <= 4, y <= 2, x >= 0, y >= 0 => x * y <= 8",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 2000,
+          "seed": 6,
+          "tried": 2000,
+          "admissible": 2000,
+          "held": 2000
+        }
+      ]
+    },
+    {
+      "id": "C-0004",
+      "statement": "forall x y : int. 0 < x, x < y => y^-4 < x^-5",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the integers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "4",
+            "y": "5"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 55015,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0005",
+      "statement": "forall x : rat. -((48/7) * x) /= 0",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "exercise",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 2000,
+          "seed": 6,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 2000,
+          "seed": 37101,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

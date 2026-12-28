@@ -1,0 +1,113 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0104",
+      "statement": "forall x : real. 0 <= x^2 / exp(x)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 2105,
+          "held": 1273
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (Real.exp x) ≠ 0 → (0 : ℝ) ≤ ((x ^ 2) / (Real.exp x))",
+          "tactic": "positivity",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0090",
+      "statement": "forall x : real. sin(abs(x)) <= abs(x)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sin": "sine, argument in radians",
+        "abs": "absolute value"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "tried in Lean, not proved",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2996
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "attempt",
+          "method": "Lean: none of the 8 tactics proved it (Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release), Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf); the last error: simp_all made no progress"
+        }
+      ]
+    },
+    {
+      "id": "C-0186",
+      "statement": "forall x : real. cos(x) <= exp(abs(sin(x)))",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sin": "sine, argument in radians",
+        "cos": "cosine, argument in radians",
+        "exp": "the exponential function",
+        "abs": "absolute value"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1588
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (Real.cos x) ≤ (Real.exp |(Real.sin x)|)",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    }
+  ]
+}

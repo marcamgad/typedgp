@@ -1,0 +1,81 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : nat, y : rat. abs(abs(5 * x + 1) - abs(y)) <= abs(4 * x + 1 - y)",
+      "symbols": {
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "y": "a variable ranging over the rational numbers",
+        "abs": "absolute value"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 2000,
+          "seed": 20998,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real. log(1 + (x + 96)^2) > 0",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "log": "the natural logarithm, defined for positive arguments"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-96"
+          },
+          "method": "exact arithmetic",
+          "budget": 2000,
+          "seed": 10,
+          "stage": "boundary"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : real, x : nat. (-x + 6) / y * y > -x + 6",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": {
+        "from": "observed",
+        "to": "symbolically derived",
+        "tool": "typedgp 0.3.0.0, version 4 phase 7",
+        "kind": "proof",
+        "method": "normal form",
+        "conditions": []
+      }
+    }
+  ]
+}

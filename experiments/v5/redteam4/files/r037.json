@@ -1,0 +1,85 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall z x y : rat. x = y + 2, z - 4 = y => x - z = -3",
+      "symbols": {
+        "z": "a variable ranging over the rational numbers",
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "z": "3",
+            "x": "1",
+            "y": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000.0,
+          "seed": 3,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n : int. prod(p = 3 .. n, (p + 1) / p) = (n + 1) / 3",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 2000.0,
+          "seed": 2,
+          "tried": 2000,
+          "admissible": 2000,
+          "held": 2000
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : rat. x^2 * x^-4 = x^-3",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20.0,
+          "seed": 3,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

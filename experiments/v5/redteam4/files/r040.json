@@ -1,0 +1,164 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : int. sum(p = 2 .. n + n^0, p / (p^2 + 1)) /= sum(p = 2 .. n + n^0, (2 + (n + n^0) - p) / ((2 + (n + n^0) - p)^2 + 1))",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 11,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall m : int, n : nat. sum(m = m .. n + n^0, 3 / (m + 3)) = sum(m = m + 2 .. n + n^0 + 1, 3 / (m - 2 + 3))",
+      "symbols": {
+        "m": "a variable ranging over the integers",
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 10,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 26357,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 5,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y x : int. (-(2 * x) + 8 + (-(6 * y) + 2)) / (-(2 * x) + 8 + (5/2)) = (-(2 * x) + 8) / (-(1 * x) + 8 + (5/2)) + (-(6 * y) + 2) / (-(2 * x) + 8 + (5/2))",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "obvious",
+          "conditions": []
+        }
+      ]
+    }
+  ]
+}

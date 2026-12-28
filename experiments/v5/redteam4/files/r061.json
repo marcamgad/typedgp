@@ -1,0 +1,186 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y z : int. x^3 + y^3 + z^3 /= 975",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the integers",
+        "z": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 12,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 8,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 5,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall a b : rat. (-((37/7) * (a * b)) - (144/7) * a + 2 * b^2 + (429/4) - (51/7) * a^2 + (61/2) * b) / ((11/2) + b + a) < -((51/7) * a) + (39/2) + 2 * b",
+      "symbols": {
+        "a": "a variable ranging over the rational numbers",
+        "b": "a variable ranging over the rational numbers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "status": "symbolically derived",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ],
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "a": "0",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "a": "0",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 11,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "a": "0",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 11,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "a": "0",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 21164,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "a": "0",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 5,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "a": "0",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 10,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : nat. 38 * n^3 + 28 >= 28",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 6,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        }
+      ]
+    }
+  ]
+}

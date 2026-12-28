@@ -79,11 +79,12 @@ leanTerm vars = go
         | n >= 0 -> "(" ++ go a ++ " ^ " ++ show n ++ ")"
         | otherwise -> "(" ++ go a ++ " ^ (" ++ show n ++ " : ℤ))"
       Fn f a -> case f of
-        Abs -> "|" ++ go a ++ "|"
+        -- Lean reads || as "or".
+        Abs -> "|" ++ (case a of { Fn Abs _ -> "(" ++ go a ++ ")"; _ -> go a }) ++ "|"
         -- Mathlib's zeta is a function on the complex numbers; on the reals
         -- it is real wherever it is defined, and the claim speaks of that value.
         Zeta -> "(riemannZeta ((" ++ go a ++ " : ℝ) : ℂ)).re"
-        _ -> "(Real." ++ funName f ++ " " ++ go a ++ ")"
+        _ -> "(Real." ++ funName f ++ " " ++ leanArgument vars a ++ ")"
       -- Over the whole numbers from lo to hi; the index is cast to ℝ in the
       -- body like any variable of its type.
       Big op k lo hi body ->
@@ -91,6 +92,13 @@ leanTerm vars = go
         in "(" ++ (case op of { SumOf -> "∑"; ProductOf -> "∏" }) ++ " " ++ name k ++ " ∈ Finset.Icc " ++ from ++ " " ++ to
              ++ ", " ++ leanTerm ((k, d) : filter ((/= k) . fst) vars) body ++ ")"
     bin op a b = "(" ++ go a ++ " " ++ op ++ " " ++ go b ++ ")"
+
+-- | A term where Lean expects an argument. Every term is written in brackets,
+-- in bars or as one name, except e, which is a function applied to 1.
+leanArgument :: [(String, Domain)] -> Term -> String
+leanArgument vars a = case a of
+  Euler -> "(" ++ leanTerm vars a ++ ")"
+  _ -> leanTerm vars a
 
 -- | The limits of a sum or product, and the type they are written in, which is
 -- also the type of the index. In ℕ, 0 - 1 is 0, so ℕ is used only where nothing
@@ -332,7 +340,7 @@ conditionalFacts c = take 30 (nub (concatMap fact (subterms (claimConclusion c :
                          Mul a b -> ["Real.log_mul (ne_of_gt " ++ positive a ++ ") (ne_of_gt " ++ positive b ++ ")"]
                          Div a b -> ["Real.log_div (ne_of_gt " ++ positive a ++ ") (ne_of_gt " ++ positive b ++ ")"]
                          _ -> []
-      Div a b -> ["div_mul_cancel₀ " ++ term a ++ " " ++ nonzero b]
+      Div a b -> ["div_mul_cancel₀ " ++ leanArgument vars a ++ " " ++ nonzero b]
       _ -> []
     piFacts = if any isPi (subterms (claimConclusion c : claimAssumptions c)) then ["Real.pi_gt_three", "Real.pi_pos"] else []
     isPi t = t == Pi
@@ -364,7 +372,7 @@ factHints :: Claim -> [String]
 factHints c = take 24 (nub (concatMap facts (atoms (claimConclusion c : claimAssumptions c))))
   where
     vars = claimVariables c
-    facts (f, u) = let a = leanTerm vars u in case f of
+    facts (f, u) = let a = leanArgument vars u in case f of
       Exp -> ["Real.add_one_le_exp " ++ a, "Real.exp_pos " ++ a]
       Sin -> ["Real.sin_sq_add_cos_sq " ++ a, "Real.sin_le_one " ++ a, "Real.neg_one_le_sin " ++ a, "Real.abs_sin_le_one " ++ a]
       Cos -> ["Real.sin_sq_add_cos_sq " ++ a, "Real.cos_le_one " ++ a, "Real.neg_one_le_cos " ++ a, "Real.abs_cos_le_one " ++ a]

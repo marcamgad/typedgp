@@ -1,0 +1,88 @@
+[
+  {
+    "id": "C-0001",
+    "statement": "forall x : int. abs(x - 2) <= 3 => x > -1",
+    "symbols": {
+      "x": "a variable ranging over the integers",
+      "abs": "absolute value"
+    },
+    "origin": "homework sheet 4",
+    "related": [],
+    "status": "symbolically derived",
+    "formalisation": "not formalised",
+    "history": [
+      {
+        "from": "observed",
+        "to": "symbolically derived",
+        "tool": "typedgp 0.3.0.0, version 4 phase 7",
+        "kind": "proof",
+        "method": "normal form",
+        "conditions": []
+      },
+      {
+        "from": "symbolically derived",
+        "to": "symbolically derived",
+        "tool": "typedgp 0.3.0.0, version 4 phase 7",
+        "kind": "proof",
+        "method": "normal form",
+        "conditions": []
+      }
+    ]
+  },
+  {
+    "id": "C-0002",
+    "statement": "forall m : int, n a : nat. n = m * a, n / m >= -2 => sum(a = -1 .. n / m, sum(m = -1 .. a, 2)) = (n / m)^2 + 5 * (n / m) + 5",
+    "symbols": {
+      "m": "a variable ranging over the integers",
+      "n": "a variable ranging over the natural numbers 0, 1, 2, ...",
+      "a": "a variable ranging over the natural numbers 0, 1, 2, ..."
+    },
+    "origin": "suggested by a table of values",
+    "related": [],
+    "status": "refuted",
+    "formalisation": "not formalised",
+    "history": [
+      {
+        "from": "observed",
+        "to": "refuted",
+        "tool": "typedgp 0.3.0.0, version 4 phase 7",
+        "kind": "counterexample",
+        "values": {
+          "m": "1",
+          "n": "0",
+          "a": "0"
+        },
+        "method": "exact arithmetic",
+        "budget": 3000,
+        "seed": 7,
+        "stage": "simple"
+      }
+    ]
+  },
+  {
+    "id": "C-0003",
+    "statement": "forall y : int, z x : rat. x = y + 5, y = z - 3 => x - z = 2",
+    "symbols": {
+      "y": "a variable ranging over the integers",
+      "z": "a variable ranging over the rational numbers",
+      "x": "a variable ranging over the rational numbers"
+    },
+    "origin": "variation of a known identity",
+    "related": [],
+    "status": "conjectured",
+    "formalisation": "not formalised",
+    "history": [
+      {
+        "from": "observed",
+        "to": "conjectured",
+        "tool": "typedgp 0.3.0.0, version 4 phase 7",
+        "kind": "search",
+        "budget": 500,
+        "seed": 8,
+        "tried": 500,
+        "admissible": 2,
+        "held": 2
+      }
+    ]
+  }
+]

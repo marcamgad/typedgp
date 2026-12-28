@@ -1,0 +1,175 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : int. 0 < x, x < y => y^-3 < x^-4",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the integers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 7,
+          "tried": 10,
+          "admissible": 1,
+          "held": 1
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 5,
+          "tried": 20,
+          "admissible": 3,
+          "held": 3
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 9,
+          "tried": 10,
+          "admissible": 1,
+          "held": 1
+        },
+        {
+          "from": "refuted",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n : int. sum(k = 0 .. n, sum(p = 0 .. k^2, 9)) = 9 * sum(n = 1 .. n, n^2)",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 10,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x y : int. 0 < x, x < y => y^-3 < x^-4",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the integers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 7,
+          "tried": 10,
+          "admissible": 1,
+          "held": 1
+        },
+        {
+          "from": "conjectured",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "3",
+            "y": "4"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 5,
+          "tried": 20,
+          "admissible": 3,
+          "held": 3
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 9,
+          "tried": 10,
+          "admissible": 1,
+          "held": 1
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "3",
+            "y": "4"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 7,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "3",
+            "y": "4"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 3,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

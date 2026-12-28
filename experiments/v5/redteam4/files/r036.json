@@ -1,0 +1,89 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "",
+      "symbols": {
+        "z": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers",
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : rat. (86/7) * x^2 + (82646/7) >= -((5332/7) * x)",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 4,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 10,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : int. 1 < prod(j = 1 .. -abs((n - 1) / (1/2)), 2 / (j - j))",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 3,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

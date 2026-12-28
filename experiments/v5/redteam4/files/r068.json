@@ -1,0 +1,128 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall y : int, x : real. (2 * x + 7) * (6 * y - 3) / (6 * y - 3) <= 3 * x + 7",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 23492,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 10,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0001",
+      "statement": "forall y : int, x : real. (2 * x + 7) * (6 * y - 3) / (6 * y - 3) <= 3 * x + 7",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 32,
+          "tried": 500,
+          "admissible": 165,
+          "held": 165
+        },
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : rat. abs(x - -6) <= 4 => x <= -3",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "abs": "absolute value"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-2"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 5,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-2"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 9,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "",
+      "statement": "forall x y : real. abs(x + (y - 85)) = abs(x) + abs(y - 85)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the real numbers",
+        "abs": "absolute value"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 5000,
+          "seed": 18,
+          "tried": 5000,
+          "admissible": 5000,
+          "held": 5000
+        },
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : rat. x > 0, x <= 1 => x^-4 >= 1",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 3,
+          "tried": 20,
+          "admissible": 17,
+          "held": 17
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 4,
+          "tried": 50,
+          "admissible": 28,
+          "held": 28
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : int. n > -1 => n >= 0",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 8,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 18413,
+          "tried": 100,
+          "admissible": 100,
+          "held": 100
+        }
+      ]
+    }
+  ]
+}

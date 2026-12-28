@@ -1,0 +1,139 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall y : real, x : nat. (-x + 6) / y * y > -x + 6",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 7,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : rat. (x + 9) / (x + 9) > 1",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 4,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : int. prod(p = n + n^0 .. n + n^0, (p - 2)^-2) > (n + n^0 - 2)^-2",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 91477,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0004",
+      "statement": "forall n : nat. n * sum(p = 2 .. n, sum(k = 1 .. p, k)^2) >= sum(p = 1 .. n, sum(k = 1 .. p, k))^2",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0005",
+      "statement": "forall n m : nat. 0 > n - m",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "m": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "0",
+            "m": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 57485,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : real. abs((15/2) * x) <= sqrt(((15/2) * x)^2 + 1)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "sqrt": "the nonnegative square root, defined for nonnegative arguments",
+        "abs": "absolute value"
+      },
+      "origin": "exercise",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 2,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 5,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 4,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 78420,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 11,
+          "tried": 300,
+          "admissible": 300,
+          "held": 230
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 11,
+          "tried": 300,
+          "admissible": 300,
+          "held": 230
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y x : nat. x <= 2, 6 >= y, x >= 0, y >= 0 => x * y <= 11",
+      "symbols": {
+        "y": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 1180591620717411303424,
+          "tried": 100,
+          "admissible": 33,
+          "held": 30
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : real, x : int. x * y = 1, 0 /= x => y <= 0",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "exercise",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 85497,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 7,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 6,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 1,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

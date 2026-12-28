@@ -1,0 +1,81 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": {
+    "C-0001": {
+      "id": "C-0001",
+      "statement": "forall m n : nat. n >= m - 2 => sum(q = m .. n, -1 * (q + 1 - 3 - (q - 3))) = -1 * (n + 1 - 3 - (m - 3))",
+      "symbols": {
+        "m": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "2",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 2,
+          "stage": "simple"
+        }
+      ]
+    },
+    "C-0002": {
+      "id": "C-0002",
+      "statement": "forall n : int. 0 < 2^-1 * (4 * n) => sum(q = 1 .. 2^-1 * (4 * n), q - (3/2)) > 1 - (3/2) + sum(q = 2 .. 2^-1 * (4 * n), q - (3/2))",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    "C-0003": {
+      "id": "C-0003",
+      "statement": "forall p : int, q : nat. q > 0 => exp(pi^2) /= p / q",
+      "symbols": {
+        "p": "a variable ranging over the integers",
+        "q": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "pi": "the ratio of a circle's circumference to its diameter",
+        "exp": "the exponential function"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 11,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        }
+      ]
+    }
+  }
+}

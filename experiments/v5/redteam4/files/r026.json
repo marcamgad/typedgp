@@ -1,0 +1,128 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : nat. sum(q = 1 .. n * (n + 1) / 2, sum(p = 1 .. q, 2)) <= (n * (n + 1) / 2)^2 + n * (n + 1) / 3",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 1,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 84155,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 81475,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall a : int. 108 * a /= 378",
+      "symbols": {
+        "a": "a variable ranging over the integers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 1,
+          "tried": 10,
+          "admissible": 10,
+          "held": 10
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 69453,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 50518,
+          "tried": 300,
+          "admissible": 300,
+          "held": 300
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "C-0003",
+      "statement": "forall m n : int. sum(i = 1 * m .. n, abs(i * (i - 4))) >= abs(sum(i = 2 * m .. n, i * (i - 4)))",
+      "symbols": {
+        "m": "a variable ranging over the integers",
+        "n": "a variable ranging over the integers",
+        "abs": "absolute value"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    }
+  ]
+}

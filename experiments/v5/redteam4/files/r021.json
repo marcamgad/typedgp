@@ -1,0 +1,119 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat. x^2 + 3 * x + 9 = (x^3 - 26) / (x - 3)",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 9,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y x : int. (-(2 * x) + 8 + (-(6 * y) + 2)) / (-(2 * x) + 8 + (5/2)) = (-(2 * x) + 8) / (-(1 * x) + 8 + (5/2)) + (-(6 * y) + 2) / (-(2 * x) + 8 + (5/2))",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : real. x > 0 => log((46/5) * x) / x <= (168361/50000)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "log": "the natural logarithm, defined for positive arguments"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "fоrmally verified",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 10,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 8,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        },
+        {
+          "from": "refuted",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "fоrmally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+FAIL  a forged Lean record of a false claim fails
+FAIL  no Lean record passes unless Lean was run
+ok    an honest one passes when Lean proves it again
+FAIL  and fails when Lean does not
+FAIL  or was asked with another tactic, or about another claim
+FAIL  the axioms must be those Lean reports
+FAIL  an invented search fails
+FAIL  also with the counts of an honest one
+FAIL  a counterexample found another way fails
+FAIL  a proof by another method fails
+FAIL  an invented attempt fails
+FAIL  a recorded contradiction is reported
+FAIL  the meaning of a symbol cannot be changed
+FAIL  nor can a line of the report be faked
+FAIL  an unknown field fails
+FAIL  a field given twice fails
+FAIL  a missing field fails
+FAIL  a number that does not fit fails
+FAIL  an empty registry shows nothing
+ok    honest entries pass, in a file too
+ok    in any order of fields
+ok    investigating again keeps an entry honest
+FAIL  problems name the entry
+ok    the reader knows Lean's natural subtraction
+ok    and its types
+ok    a sum up to n - 1 is empty at n = 0 in Lean, too
+ok    also in a lower limit
+ok    and with a limit that uses an outer index
+ok    and in an assumption
+ok    negative limits can be written
+ok    and whole-number variables of both signs
+ok    a condition inside an empty sum is not assumed
+ok    but is where the sum has terms
+ok    a limit that may be no whole number is not translated
+FAIL  an absolute value inside another can be read by Lean
+FAIL  and e as an argument
+ok    limits without subtraction stay as they were
+ok    property: a claim and its Lean statement agree at every point
+ok    and the property is not empty
+ok    a Lean proof of the old, wrong statement fails the audit

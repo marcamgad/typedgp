@@ -1,0 +1,93 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : nat. sum(i = n - 1 .. n - 1 + 1, sum(p = i .. i + 3, p - i)) = sum(p = n - 1 .. n - 1 + 3, p - (n - 1)) + sum(p = n - 1 + 1 .. n - 1 + 1 + 3, p - (n - 1 + 1))",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 47677,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : int. 1 / x - 1 / (x + 9) = 8 / (x * (x + 8))",
+      "symbols": {
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ],
+      "old_history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : int, y : rat. (y / (-((7/10) * x) - 4))^3 = ((-((7/10) * x) - 3) / y)^-3",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 1,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

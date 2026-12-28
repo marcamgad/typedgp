@@ -1,0 +1,131 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : real, y : rat. (-((6/5) * x) - 5) / (-(4 * y) + 5) * (-(4 * y) + 5) >= -((6/5) * x) - 4",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 5,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        },
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall p : int, q : nat. q > 0 => pi - e /= p / q",
+      "symbols": {
+        "p": "a variable ranging over the integers",
+        "q": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "pi": "the ratio of a circle's circumference to its diameter",
+        "e": "Euler's number, exp(1)"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 10,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 200,
+          "seed": 3,
+          "tried": 200,
+          "admissible": 200,
+          "held": 200
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y x : real. 0 < y, 0 < x => 2 * (x * y) / (x + y) < (x + y) / 2",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "exercise",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 9,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 98965,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 11,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

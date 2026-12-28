@@ -1,0 +1,107 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : int. 1 /= x, 0 = x * y => y = 0",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y : real, x : int. y > 0, x < y, x > 0 => 0 / x > 1 / y",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "2",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 11,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "2",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 10,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : nat. prod(k = 1 .. n, prod(p = 1 .. k, -1)) = prod(p = 1 .. n * (n + 0) / 2, -1) -- where defined",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 30,
+          "tried": 300,
+          "admissible": 99,
+          "held": 99
+        },
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    }
+  ]
+}

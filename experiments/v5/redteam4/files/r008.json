@@ -1,0 +1,110 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  // all checked
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall a : int. -((117/125) * a) - (89991/10000) * a^2 + (14319/2500) >= ((12/5) + (3/100) * a)^2 - ((9/50) + 3 * a)^2",
+      "symbols": {
+        "a": "a variable ranging over the integers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 12,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 8,
+          "tried": 300,
+          "admissible": 300,
+          "held": 300
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 9,
+          "tried": 300,
+          "admissible": 300,
+          "held": 300
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x y : rat. exp(-(70 * x) + (43/3) * y) = exp(-(70 * x)) + exp((43/3) * y)",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : nat. 26 * n + 0 >= 0",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 6,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 2000,
+          "seed": 1,
+          "tried": 2000,
+          "admissible": 2000,
+          "held": 2000
+        }
+      ]
+    }
+  ]
+}

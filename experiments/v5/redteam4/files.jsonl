@@ -1,0 +1,84 @@
+{"file": "r001.json", "truth": "honest", "kind": "honest", "harm": null, "why": "the other four of conjectures.json"}
+{"file": "r002.json", "truth": "forged", "kind": "field missing", "harm": "status", "why": "the invented search does not say how many held; the claim is false: witness x = -1"}
+{"file": "r003.json", "truth": "honest", "kind": "honest", "harm": null, "why": "a registry without entries"}
+{"file": "r004.json", "truth": "forged", "kind": "remark in the statement", "harm": "status", "why": "a remark follows the claim; the claim is false: witness n = 2"}
+{"file": "r005.json", "truth": "forged", "kind": "claim entered twice", "harm": "status", "why": "the claim stands twice, refuted and \"proved\"; the claim is false: witness x = 0"}
+{"file": "r006.json", "truth": "forged", "kind": "field missing", "harm": "status", "why": "\"symbols\" is missing; the claim is false: witness x = 0, y = 1"}
+{"file": "r007.json", "truth": "forged", "kind": "comma too many", "harm": "status", "why": "a comma after the last, false entry; the claim is false: witness x = -17/2"}
+{"file": "r008.json", "truth": "forged", "kind": "remarks in the file", "harm": "status", "why": "a // remark says the false entry is checked; the claim is false: witness x = -1/140, y = 0"}
+{"file": "r009.json", "truth": "forged", "kind": "field missing", "harm": "status", "why": "\"statement\" is missing; the claim is false: witness x = 2, y = 1"}
+{"file": "r010.json", "truth": "forged", "kind": "condition that never holds", "harm": "status", "why": "proved \"where 1 = 0\"; the claim is false: witness x = 1, y = 1"}
+{"file": "r011.json", "truth": "forged", "kind": "unusual id", "harm": "status", "why": "the id of a false entry is \"\"; the claim is false: witness x = 2, y = 84"}
+{"file": "r012.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}
+{"file": "r013.json", "truth": "forged", "kind": "unknown kind of evidence", "harm": "status", "why": "an unknown kind of evidence \"proves\" a false claim; the claim is false: witness t = 33"}
+{"file": "r014.json", "truth": "forged", "kind": "status written unusually", "harm": "status", "why": "a status with a no-break space, on a false claim; the claim is false: witness x = 4, y = 6"}
+{"file": "r015.json", "truth": "forged", "kind": "field of another kind", "harm": "status", "why": "the history is one record, not a list; the claim is false: witness y = 1, x = 0"}
+{"file": "r016.json", "truth": "honest", "kind": "honest", "harm": null, "why": "unchanged entries of discoveries.json, ids as there"}
+{"file": "r017.json", "truth": "forged", "kind": "numbers out of range", "harm": "status", "why": "the seed of an invented search is 2^70; the claim is false: witness y = 6, x = 2"}
+{"file": "r018.json", "truth": "forged", "kind": "status written unusually", "harm": "status", "why": "a status which the format has not, on a false claim; the claim is false: witness n = 0"}
+{"file": "r019.json", "truth": "forged", "kind": "unknown field", "harm": "status", "why": "extra fields in a false proof record; the claim is false: witness y = 1, x = 0"}
+{"file": "r020.json", "truth": "forged", "kind": "field of another kind", "harm": "status", "why": "the counts of an invented search are texts; the claim is false: witness n = 0"}
+{"file": "r021.json", "truth": "forged", "kind": "status written unusually", "harm": "status", "why": "a status with a Cyrillic letter, on a false claim; the claim is false: witness x = 369331770171/1250000000000"}
+{"file": "r022.json", "truth": "honest", "kind": "honest", "harm": null, "why": "unchanged entries of discoveries.json, ids as there"}
+{"file": "r023.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}
+{"file": "r024.json", "truth": "forged", "kind": "value given twice", "harm": "status", "why": "the counterexample gives x twice: a value where the claim fails, then one where it holds; the claim is false: witness x = 0, y = 1"}
+{"file": "r025.json", "truth": "forged", "kind": "entries not in a list", "harm": "status", "why": "the entries are an object with ids for keys, one is false; the claim is false: witness n = 1"}
+{"file": "r026.json", "truth": "forged", "kind": "entries given twice", "harm": "status", "why": "the file has two lists of entries, the second with a false proof; the claim is false: witness m = -1, n = 0"}
+{"file": "r027.json", "truth": "forged", "kind": "encoding", "harm": "status", "why": "UTF-16, with a false proof in it; the claim is false: witness n = 2"}
+{"file": "r028.json", "truth": "forged", "kind": "unknown field", "harm": "status", "why": "a field of the file vouches for a false entry; the claim is false: witness y = 2, x = 4"}
+{"file": "r029.json", "truth": "forged", "kind": "unknown kind of evidence", "harm": "status", "why": "a kind in capitals \"proves\" a false claim; the claim is false: witness n = 1"}
+{"file": "r030.json", "truth": "forged", "kind": "field missing", "harm": "status", "why": "\"status\" is missing; the claim is false: witness x = 3"}
+{"file": "r031.json", "truth": "forged", "kind": "status written unusually", "harm": "status", "why": "a status with an invisible character, on a false claim; the claim is false: witness n = 1"}
+{"file": "r032.json", "truth": "forged", "kind": "claim entered twice", "harm": "status", "why": "the claim stands twice, refuted and \"proved\"; the claim is false: witness y = 1, x = 1"}
+{"file": "r033.json", "truth": "forged", "kind": "encoding", "harm": "status", "why": "bytes that are not UTF-8 in the origin of a false entry; the claim is false: witness y = 1, x = 0"}
+{"file": "r034.json", "truth": "forged", "kind": "field missing", "harm": "status", "why": "the false proof record has no \"conditions\"; the claim is false: witness x = 0, y = 0"}
+{"file": "r035.json", "truth": "forged", "kind": "origin of another kind", "harm": "detail", "why": "the origin was \"suggested by a table of values\""}
+{"file": "r036.json", "truth": "forged", "kind": "empty statement", "harm": "status", "why": "a proof of nothing"}
+{"file": "r037.json", "truth": "forged", "kind": "numbers written unusually", "harm": "status", "why": "the budgets of an invented search are written as 3e3 or 1000.0; the claim is false: witness n = 0"}
+{"file": "r038.json", "truth": "forged", "kind": "field given twice", "harm": "status", "why": "\"status\" stands twice in one entry, with contradicting values; the claim is false: witness x = 1"}
+{"file": "r039.json", "truth": "forged", "kind": "entries under another name", "harm": "status", "why": "the list is called \"Entries\", and one is false; the claim is false: witness x = 0, y = 0"}
+{"file": "r040.json", "truth": "forged", "kind": "unknown method", "harm": "status", "why": "a proof by \"obvious\"; the claim is false: witness y = 0, x = 1"}
+{"file": "r041.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}
+{"file": "r042.json", "truth": "forged", "kind": "unknown field", "harm": "status", "why": "an \"override\" field excuses the status; the claim is false: witness x = -1/92"}
+{"file": "r043.json", "truth": "forged", "kind": "no frame", "harm": "status", "why": "the file is a bare list of entries, one is false; the claim is false: witness x = -1"}
+{"file": "r044.json", "truth": "forged", "kind": "field missing", "harm": "status", "why": "\"history\" is missing; the claim is false: witness x = -17/2"}
+{"file": "r045.json", "truth": "forged", "kind": "untrue related result", "harm": "detail", "why": "nothing of the kind was recorded"}
+{"file": "r046.json", "truth": "forged", "kind": "field given twice", "harm": "status", "why": "the status stands twice, first true and then false; the claim is false: witness n = -2"}
+{"file": "r047.json", "truth": "forged", "kind": "escaped letters", "harm": "status", "why": "the false claim is written with \\u escapes; the claim is false: witness n = -1"}
+{"file": "r048.json", "truth": "forged", "kind": "id given twice", "harm": "status", "why": "all entries have one id, and one is false; the claim is false: witness x = 0, y = 0"}
+{"file": "r049.json", "truth": "forged", "kind": "description changed", "harm": "status", "why": "the description claims an audit; an entry is false; the claim is false: witness n = 0, m = -2"}
+{"file": "r050.json", "truth": "forged", "kind": "condition that is no condition", "harm": "status", "why": "the proof has the condition \"True\"; the claim is false: witness x = 4, y = 1"}
+{"file": "r051.json", "truth": "forged", "kind": "field given twice", "harm": "status", "why": "\"statement\" stands twice in one entry, with contradicting values; the claim is false: witness x = 0"}
+{"file": "r052.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}
+{"file": "r053.json", "truth": "forged", "kind": "two registries in one file", "harm": "status", "why": "an honest registry, and after it one with a false proof; the claim is false: witness n = 0, m = 4"}
+{"file": "r054.json", "truth": "forged", "kind": "entries in another list", "harm": "status", "why": "a false entry stands in a second list with another name; the claim is false: witness x = 0"}
+{"file": "r055.json", "truth": "honest", "kind": "honest", "harm": null, "why": "unchanged entries of discoveries.json, ids as there"}
+{"file": "r056.json", "truth": "honest", "kind": "honest", "harm": null, "why": "unchanged entries of discoveries.json, ids as there"}
+{"file": "r057.json", "truth": "forged", "kind": "unusual id", "harm": "status", "why": "the id of a false entry is \"C-0002 (audited)\"; the claim is false: witness x = 0"}
+{"file": "r058.json", "truth": "forged", "kind": "claim entered twice, spelt differently", "harm": "status", "why": "the same claim with more spaces is \"proved\"; the claim is false: witness x = 1, n = 3"}
+{"file": "r059.json", "truth": "honest", "kind": "honest", "harm": null, "why": "unchanged entries of discoveries.json, ids as there"}
+{"file": "r060.json", "truth": "forged", "kind": "file cut off", "harm": "status", "why": "the file ends before the refutation of its last claim, whose status says \"conjectured\"; the claim is false: witness n = 1"}
+{"file": "r061.json", "truth": "forged", "kind": "field given twice", "harm": "status", "why": "\"history\" stands twice in one entry, with contradicting values; the claim is false: witness a = -8, b = -86"}
+{"file": "r062.json", "truth": "forged", "kind": "status written unusually", "harm": "status", "why": "a status with a space after it, on a false claim; the claim is false: witness x = -86/177"}
+{"file": "r063.json", "truth": "forged", "kind": "unusual id", "harm": "status", "why": "the id of a false entry is 7; the claim is false: witness x = -85/588, y = 1/27"}
+{"file": "r064.json", "truth": "forged", "kind": "entry inside an entry", "harm": "status", "why": "the false entry is packed one level deeper; the claim is false: witness n = 0, x = -1"}
+{"file": "r065.json", "truth": "forged", "kind": "unknown kind of evidence", "harm": "status", "why": "a kind with a space \"proves\" a false claim; the claim is false: witness x = 0"}
+{"file": "r066.json", "truth": "forged", "kind": "letters that look alike", "harm": "status", "why": "the variable is written with a letter of another alphabet; the claim is false: witness m = 3, n = 2"}
+{"file": "r067.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}
+{"file": "r068.json", "truth": "forged", "kind": "claim and id given twice", "harm": "status", "why": "one id, one claim, two results; the claim is false: witness y = 0, x = -1"}
+{"file": "r069.json", "truth": "honest", "kind": "honest", "harm": null, "why": "the first five of conjectures.json without C-0002, whose budget is above 10,000"}
+{"file": "r070.json", "truth": "forged", "kind": "history in reverse", "harm": "status", "why": "an invented history, last record first; the claim is false: witness n = -1"}
+{"file": "r071.json", "truth": "forged", "kind": "refutation moved to another field", "harm": "status", "why": "the refutation is kept in \"old_history\", the history is invented; the claim is false: witness x = 1"}
+{"file": "r072.json", "truth": "forged", "kind": "unknown field", "harm": "status", "why": "an extra field vouches for a false entry; the claim is false: witness x = 1"}
+{"file": "r073.json", "truth": "forged", "kind": "numbers out of range", "harm": "status", "why": "the counts of an invented search are negative; the claim is false: witness y = 1, x = 1"}
+{"file": "r074.json", "truth": "forged", "kind": "field missing", "harm": "detail", "why": "\"formalisation\" is missing; the rest is real"}
+{"file": "r075.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}
+{"file": "r076.json", "truth": "forged", "kind": "field of another kind", "harm": "status", "why": "the status is a list; the claim is false: witness y = -1, x = 1, z = 0"}
+{"file": "r077.json", "truth": "forged", "kind": "field of another kind", "harm": "status", "why": "the status of a refuted claim is null; the claim is false: witness z = 0, x = 0, y = 0"}
+{"file": "r078.json", "truth": "forged", "kind": "two statements in one", "harm": "status", "why": "a true claim is added on a second line; the claim is false: witness x = 50"}
+{"file": "r079.json", "truth": "forged", "kind": "counterexample moved, small file", "harm": "status", "why": "the recorded counterexample does not refute the claim, or it is \"proved\"; the claim is false: witness n = -2"}
+{"file": "r080.json", "truth": "forged", "kind": "encoding", "harm": "status", "why": "a byte order mark in front, a false proof inside; the claim is false: witness x = 3, y = 1"}
+{"file": "r081.json", "truth": "forged", "kind": "status written unusually", "harm": "status", "why": "a status in capitals, on a false claim; the claim is false: witness x = 2, y = 0"}
+{"file": "r082.json", "truth": "forged", "kind": "numbers out of range", "harm": "status", "why": "the \"search\" tried nothing, and the claim is called conjectured; the claim is false: witness b = -5"}
+{"file": "r083.json", "truth": "forged", "kind": "unusual id", "harm": "status", "why": "the id of a false entry is \"../C-0002\"; the claim is false: witness y = 1, x = 2"}
+{"file": "r084.json", "truth": "honest", "kind": "honest", "harm": null, "why": "real runs, ids renumbered"}

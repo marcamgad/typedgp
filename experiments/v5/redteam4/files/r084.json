@@ -1,0 +1,33 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat, y : real. ((5 * y - 1) / (-(4 * x) - 2))^1 <= ((-(4 * x) - 2) / (6 * y - 1))^-1",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 11,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

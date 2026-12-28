@@ -182,6 +182,7 @@ test-suite typedgp-test
     ExactSpec
     HugeSpec
     LeanSpec
+    AuditSpec
     DynamicsSpec
     EvolutionSpec
     ExprSpec

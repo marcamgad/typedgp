@@ -1,0 +1,91 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : real. x / x >= 1",
+      "symbols": {
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 7,
+          "tried": 50,
+          "admissible": 48,
+          "held": 48
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : rat. x >= 0 => 13095090000 >= x^8 * exp(-((4/25) * x))\nforall x : real. x = x",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 3122,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x y : rat. abs((41/10) * x + -(10 * y)) = abs((41/10) * x) + abs(-(10 * y))",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers",
+        "abs": "absolute value"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 1,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

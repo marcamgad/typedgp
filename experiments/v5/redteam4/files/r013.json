@@ -1,0 +1,96 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall t : real. (-81 + t)^2 - (72 + t)^2 > -(306 * t) + 1377",
+      "symbols": {
+        "t": "a variable ranging over the real numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "oracle",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y x : rat. (y / x)^4 = (x / y)^-3",
+      "symbols": {
+        "y": "a variable ranging over the rational numbers",
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 11,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : int, x : rat. x^-4 * y^-4 /= (x * y)^-4",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 34242,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 4,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

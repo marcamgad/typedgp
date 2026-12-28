@@ -1,0 +1,92 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat. (8 * x + 2)^-1 = 2 / (8 * x + 2)^1",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 1638,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y : nat, x : rat. abs((5 * x + (8/3)) / y) = abs(5 * x + (5/3)) / abs(y)",
+      "symbols": {
+        "y": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "x": "a variable ranging over the rational numbers",
+        "abs": "absolute value"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": [],
+          "counterexample": "none",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y x : nat. x <= 2, 6 >= y, x >= 0, y >= 0 => x * y <= 11",
+      "symbols": {
+        "y": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "6",
+            "x": "2"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 10,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

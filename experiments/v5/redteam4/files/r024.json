@@ -1,0 +1,101 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : rat. y /= 0 => x / y >= 1",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "x": "3/2",
+            "y": "1/2"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 8,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : nat. ((-(3 * x) + 2)^2 - (49/9)) / (-(2 * x) + 2 - (7/3)) = -(3 * x) + 2 + (7/3)",
+      "symbols": {
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 9,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y a : real. -(90000000009 * (1 / 10^10) * y^2) + (846039/400) + a^2 - 92 * a - (57/10) * y = (-46 + a)^2 - (3 * y + (19/20))^2",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "a": "a variable ranging over the real numbers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "a": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 3,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

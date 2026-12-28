@@ -1,0 +1,212 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall k : int. k > 6 => k >= 7",
+      "symbols": {
+        "k": "a variable ranging over the integers"
+      },
+      "origin": "classical",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 66861,
+          "tried": 10,
+          "admissible": 10,
+          "held": 10
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 75857,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 3,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 7,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 8,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 11,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall t : real. (-(16 * t) - (13/10)) * ((-44/7) + t) * ((-27/5) + 3 * t) < (-7722/175) - 48 * t^3 - (179043/350) * t + (5379/14) * t^2",
+      "symbols": {
+        "t": "a variable ranging over the real numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "t": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 2,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "t": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 90305,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "t": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : int. sum(k = 1 .. n, k * (k - 1)) = sum(k = 1 .. n - 1, k * (k - 1)) + n * (n - 1)",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "conjectured",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10000,
+          "seed": 28,
+          "tried": 10000,
+          "admissible": 10000,
+          "held": 9001
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 5,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2868
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 22,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 895
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 6,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 904
+        },
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 36,
+          "tried": 100,
+          "admissible": 100,
+          "held": 100
+        }
+      ]
+    }
+  ]
+}

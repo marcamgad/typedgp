@@ -1,0 +1,116 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : nat. x^-4 >= 1 / x^3",
+      "symbols": {
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 11,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y b : int. (-(9 * y) + b - 39) * (3 * b + 44) <= 3 * b^2 - 1716 - 27 * (y * b) - 73 * b - (98999999901/250000000) * y",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "b": "a variable ranging over the integers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "-1",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "-1",
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x y : real. abs(x + (y - 85)) = abs(x) + abs(y - 85)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the real numbers",
+        "abs": "absolute value"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 1,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "1",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 59374,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

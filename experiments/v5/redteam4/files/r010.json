@@ -1,0 +1,89 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : rat. x * y = 1, x /= 0 => y = 0",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "conditionally proved",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 25,
+          "tried": 100,
+          "admissible": 100,
+          "held": 100
+        },
+        {
+          "from": "conjectured",
+          "to": "conditionally proved",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": ["1 = 0"]
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real. -((85/3) * x) <= (-((85/3) * x))^2",
+      "symbols": {
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-1/1000"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 2,
+          "stage": "boundary"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y x : nat. x <= 2, 6 >= y, x >= 0, y >= 0 => x * y <= 12",
+      "symbols": {
+        "y": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 12,
+          "tried": 300,
+          "admissible": 300,
+          "held": 300
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0125",
+      "statement": "forall x : real. 1 <= x^2 + cos(x)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "cos": "cosine, argument in radians"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "tried in Lean, not proved",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2996
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "attempt",
+          "method": "Lean: none of the 8 tactics proved it (Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release), Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf); the last error: unsolved goals"
+        }
+      ]
+    },
+    {
+      "id": "C-0065",
+      "statement": "forall x : real. 0 <= exp(-exp(x))",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (0 : ℝ) ≤ (Real.exp (-(Real.exp x)))",
+          "tactic": "positivity",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0161",
+      "statement": "forall x : real. 2 <= abs(2 + abs(x))",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "abs": "absolute value"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (2 : ℝ) ≤ |((2 : ℝ) + |x|)|",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    },
+    {
+      "id": "C-0056",
+      "statement": "forall x : real. 1 <= exp(x^2)",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "exp": "the exponential function"
+      },
+      "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
+      "related": [],
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2996
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 4",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (1 : ℝ) ≤ (Real.exp (x ^ 2))",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ]
+    }
+  ]
+}

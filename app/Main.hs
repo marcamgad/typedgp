@@ -15,7 +15,7 @@ module Main (main) where
 import Control.Monad (forM, forM_, unless, when)
 import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
 import Data.Ratio (denominator, numerator)
-import Data.List (intercalate, isInfixOf, sortOn)
+import Data.List (intercalate, isInfixOf, nub, sortOn)
 import Data.Word (Word64)
 import GHC.Clock (getMonotonicTime)
 import Numeric (showFFloat)
@@ -77,7 +77,7 @@ import TypedGP.Evolution
   , gsBestSize
   )
 import TypedGP.Exact.Check (checkWith, renderVerdict)
-import TypedGP.Exact.Json (parseJson, renderJson)
+import TypedGP.Exact.Json (Json, parseJson, renderJson)
 import TypedGP.Exact.Registry
 import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, runLean, tactics, zetaTactics)
 import TypedGP.Exact.Search (defaultBudget)
@@ -429,14 +429,18 @@ runSequence text = case mapM readTerm (commas (filter (`notElem` " \t\n\r") text
 
 -- | Read the registry; a missing file is an empty registry.
 loadRegistry :: FilePath -> IO (Either String [Entry])
-loadRegistry path = do
+loadRegistry path = fmap snd <$> loadRegistryFile path
+
+-- | The registry as it stands in the file, and as read.
+loadRegistryFile :: FilePath -> IO (Either String (Json, [Entry]))
+loadRegistryFile path = do
   found <- try (withFile path ReadMode (\h -> do
              hSetEncoding h utf8
              text <- hGetContents h
              length text `seq` pure text)) :: IO (Either IOException String)
   case found of
-    Left _ -> pure (Right [])
-    Right text -> pure (parseJson text >>= registryFromJson)
+    Left _ -> pure (Right (registryToJson [], []))
+    Right text -> pure (parseJson text >>= \j -> (,) j <$> registryFromJson j)
 
 -- | UTF-8, since Lean statements in it are written with ∀, ℝ and ≤.
 saveRegistry :: FilePath -> [Entry] -> IO ()
@@ -461,31 +465,33 @@ runConjecture opts text = case parseClaim text of
         mapM_ putStrLn (renderEntry entry')
         putStrLn ("Saved in " ++ optRegistry opts ++ ".")
 
--- | Replay every entry's evidence. Exit status 1 if anything is wrong.
+-- | Make every entry's evidence again. Exit status 1 if anything is wrong, also
+-- if a recorded Lean proof was not checked again.
 runAudit :: Options -> IO ()
 runAudit opts = do
-  loaded <- loadRegistry (optRegistry opts)
+  loaded <- loadRegistryFile (optRegistry opts)
   case loaded of
     Left problem -> failWith (optRegistry opts ++ ": " ++ problem)
-    Right es -> do
-      let problems = auditRegistry es
-      mapM_ (\e -> putStrLn (entryId e ++ "  " ++ padTo 22 (statusName (entryStatus e)) ++ entryStatement e)) es
+    Right (file, es) -> do
+      checked <- if optRecheck opts then recheck (leanSetup opts) es else pure (Right NotRun)
+      let leanRun = either (const NotRun) id checked
+          problems = [ ("Lean", why) | Left why <- [checked] ] ++ auditFile leanRun file es
+          bad = map fst problems
+      -- A status is printed as such only if nothing is wrong with its entry.
+      mapM_ (\e -> putStrLn (printable (entryId e) ++ "  " ++ padTo 22 (if entryId e `elem` bad then "NOT CONFIRMED" else statusName (entryStatus e)) ++ printable (entryStatement e))) es
       putStrLn ""
-      leanProblems <- if optRecheck opts
-        then do
-          checked <- recheck (leanSetup opts) es
-          case checked of
-            Left why -> pure [("Lean", why)]
-            Right ps -> do
-              putStrLn ("Lean proofs checked again: " ++ show (length [ () | e <- es, entryStatus e == FormallyVerified ]) ++ " entries.")
-              pure ps
-        else pure []
-      if null problems && null leanProblems
-        then putStrLn (show (length es) ++ " entries; every status follows from its recorded evidence, and every counterexample and proof still holds.")
+      case leanRun of
+        Ran answers -> putStrLn ("Lean proofs checked again: " ++ show (length answers) ++ "; proved: " ++ show (length [ () | (_, _, Right _) <- answers ]) ++ ".")
+        NotRun -> pure ()
+      if null problems
+        then putStrLn (show (length es) ++ " entries; every check was made again with the same result, and every status follows from it.")
         else do
-          mapM_ (\(i, p) -> putStrLn (i ++ ": " ++ p)) (problems ++ leanProblems)
+          mapM_ (\(i, p) -> putStrLn (printable i ++ ": " ++ printable p)) problems
+          putStrLn (show (length (nub [ i | i <- bad, i `elem` map entryId es ])) ++ " of " ++ show (length es) ++ " entries are not confirmed.")
           exitFailure
-  where padTo n t = t ++ replicate (n - length t) ' '
+  where
+    padTo n t = t ++ replicate (n - length t) ' '
+    printable = map (\ch -> if ch < ' ' || ch == '\DEL' then '?' else ch)
 
 leanSetup :: Options -> LeanSetup
 leanSetup opts = LeanSetup (optLeanBin opts) (optLeanProject opts)
@@ -1385,9 +1391,9 @@ usage =
   , "                       (repeatable). See docs/CONJECTURE_PROTOCOL.md."
   , "  --registry FILE      The registry (default: conjectures.json)."
   , "  --investigate        Investigate again every open claim in the registry."
-  , "  --audit              Replay the registry's evidence; exit status 1 if any"
-  , "                       status does not follow from it. With --recheck, run"
-  , "                       Lean again on every recorded Lean proof."
+  , "  --audit              Make the registry's evidence again; exit status 1 if"
+  , "                       any status does not follow from it. A recorded Lean"
+  , "                       proof counts only with --recheck, which runs Lean."
   , "  --lean CLAIM         Write a claim as a Lean 4 theorem and try to prove it."
   , "  --formalise          Try to prove every open claim in the registry in Lean."
   , "  --discover           Search for identities and inequalities in one variable,"

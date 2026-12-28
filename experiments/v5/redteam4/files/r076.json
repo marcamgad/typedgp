@@ -1,0 +1,86 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat. (43 * x)^2 > 0",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 2,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall a : int. 15 * a^2 + 40 >= 15 * a + 40",
+      "symbols": {
+        "a": "a variable ranging over the integers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 1000,
+          "seed": 10,
+          "tried": 1000,
+          "admissible": 1000,
+          "held": 1000
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : real, x : rat, z : real. y = z - 1, x = y + 2 => 0 = x - z",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the rational numbers",
+        "z": "a variable ranging over the real numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": ["refuted", "symbolically derived"],
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    }
+  ]
+}

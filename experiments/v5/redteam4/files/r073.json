@@ -1,0 +1,91 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall p : int, q : nat. q > 0 => zeta(5) /= p / q",
+      "symbols": {
+        "p": "a variable ranging over the integers",
+        "q": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 77453,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall b x : nat. -34 + x <= (-(39 * x) - (41/3) * (b * x) + (1394/3) * b + 170 + x^2) / (-5 - (41/3) * b + x)",
+      "symbols": {
+        "b": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 6,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : int, x : rat. x^-4 * y^-4 /= (x * y)^-4",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 34242,
+          "tried": 50,
+          "admissible": 16,
+          "held": 16
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": -1000,
+          "seed": 4,
+          "tried": -1000,
+          "admissible": -1000,
+          "held": -1000
+        }
+      ]
+    }
+  ]
+}

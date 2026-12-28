@@ -1,0 +1,83 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall m n : nat. n + m >= 0 => sum(i = 1 .. n + m, -(4 * i) + 3) = -(2 * (n + m)^-2) + (n + m)",
+      "symbols": {
+        "m": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "1",
+            "n": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : nat, y : int. (x + (-y - (5/4))) / (x * (-y - (1/4))) >= 1 / x + 1 / (-y - (5/4))",
+      "symbols": {
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "y": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "Formally Verified",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "Formally Verified",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : real, x : int. 0 < y, x > 0 => 3 * (x * y) / (x + y) <= (x + y) / 2",
+      "symbols": {
+        "y": "a variable ranging over the real numbers",
+        "x": "a variable ranging over the integers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "1",
+            "x": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,7 @@ import qualified DiscoverySpec
 import qualified ExactSpec
 import qualified HugeSpec
 import qualified LeanSpec
+import qualified AuditSpec
 import qualified DynamicsSpec
 import qualified ExprSpec
 import qualified FitnessSpec
@@ -73,6 +74,7 @@ suites =
   , ("Exact",                ExactSpec.tests)
   , ("Exact, huge numbers",  HugeSpec.tests)
   , ("Lean, meaning",        LeanSpec.tests)
+  , ("Registry, forgeries",  AuditSpec.tests)
   , ("Links",                LinksSpec.tests)
   , ("LocalSearch",          LocalSearchSpec.tests)
   , ("Domain validity",      DomainSpec.tests)

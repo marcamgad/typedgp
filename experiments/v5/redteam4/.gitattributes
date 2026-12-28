@@ -1,0 +1,2 @@
+# These files are test data: every byte counts.
+files/* -text

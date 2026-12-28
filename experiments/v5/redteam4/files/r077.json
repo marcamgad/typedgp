@@ -1,0 +1,131 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : rat. (x^2 - 16) / (x - -4) >= x + -4",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 300,
+          "seed": 8,
+          "tried": 300,
+          "admissible": 299,
+          "held": 299
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 11,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 16968,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 9,
+          "tried": 100,
+          "admissible": 99,
+          "held": 99
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall z : int, x : rat, y : real. z >= y, y >= x, 0 <= x => y * z > x^2",
+      "symbols": {
+        "z": "a variable ranging over the integers",
+        "x": "a variable ranging over the rational numbers",
+        "y": "a variable ranging over the real numbers"
+      },
+      "origin": "variation of a known identity",
+      "related": [],
+      "status": null,
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "z": "0",
+            "x": "0",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : nat. (-(5 * x) + 4)^0 = 0",
+      "symbols": {
+        "x": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 5,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 11,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

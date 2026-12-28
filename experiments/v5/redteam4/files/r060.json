@@ -1,0 +1,39 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : int. -abs(n) >= -2 => sum(i = -1 .. -abs(n), sum(k = 0 .. i, 1)) = (1/2) * (-abs(n))^2 + (3/2) * -abs(n) + 1",
+      "symbols": {
+        "n": "a variable ranging over the integers",
+        "abs": "absolute value"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 10,
+          "tried": 20,
+          "admissible": 10,
+          "held": 10
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n : nat. sum(q = 3 .. n + 1, 6) >= 6 * (n + 1 - 2 + 1)",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      

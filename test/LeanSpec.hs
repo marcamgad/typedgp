@@ -10,6 +10,7 @@ import Data.List (isInfixOf)
 import Data.Maybe (mapMaybe)
 import Data.Ratio (denominator, (%))
 
+import AuditSpec (agreed)
 import TypedGP.Exact.Decide (holds)
 import TypedGP.Exact.Lean (leanStatement, standardAxioms)
 import qualified TypedGP.Exact.Registry as G
@@ -250,11 +251,14 @@ tests =
   , ("but is where the sum has terms", holdsAt "forall x : real. sum(k = 1 .. 3, x/x) = 3" [("x", 0)] && "x ≠ 0" `isInfixOf` leanStatement (claimOf "forall x : real. sum(k = 1 .. 3, x/x) = 3"))
   , ("a limit that may be no whole number is not translated", "sorry" `isInfixOf` leanStatement (claimOf "forall q : rat. sum(k = 0 .. q, 1) >= 0")
       && "sorry" `isInfixOf` leanStatement (claimOf "forall n : nat. sum(k = 0 .. n / 2, 1) >= 0"))
+  , ("an absolute value inside another can be read by Lean", leanStatement (claimOf "forall x : real. abs(abs(x)) = abs(x)") == "∀ (x : ℝ), |(|x|)| = |x|"
+      && not ("||" `isInfixOf` leanStatement (claimOf "forall x : real. abs(abs(abs(x) - 1)) >= abs(sum(k = 1 .. 3, abs(abs(k))))")))
+  , ("and e as an argument", leanStatement (claimOf "log(e) = 1") == "0 < Real.exp 1 → (Real.log (Real.exp 1)) = (1 : ℝ)")
   , ("limits without subtraction stay as they were", leanStatement (claimOf "forall n : nat. sum(k = 1 .. n + 1, k) >= 1")
       == "∀ (n : ℕ), (∑ k ∈ Finset.Icc (1 : ℕ) ((n : ℕ) + (1 : ℕ)), (k : ℝ)) ≥ (1 : ℝ)")
   , ("property: a claim and its Lean statement agree at every point", and [ agrees c env | c <- random, env <- grid ])
   , ("and the property is not empty", length told > 10000 && length (filter id told) > 1000 && length (filter not told) > 1000)
-  , ("a Lean proof of the old, wrong statement fails the audit", not (null (G.audit oldRecord)))
+  , ("a Lean proof of the old, wrong statement fails the audit", not (null (agreed oldRecord)))
   ]
   where
     random = randomClaims 1500 (mkSeed 41)

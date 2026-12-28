@@ -1,0 +1,164 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : nat. n - 3 >= -1 => sum(i = 0 .. n - 3, sum(p = 0 .. i, 1 * p - 5)) >= (1/3) * (n - 3)^3 - (3/2) * (n - 3)^2 - (41/6) * (n - 3) - 5",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "ÿþstated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "4"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "4"
+          },
+          "method": "exact arithmetic",
+          "budget": 1000,
+          "seed": 12,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall y : int, x : rat. (x - 5 + (3 * y - 1)) / (x - 5 + (7/4)) = (x - 5) / (x - 5 + (7/4)) + (4 * y - 1) / (x - 5 + (7/4))",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "ÿþlecture notes, chapter 2",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : real, y : rat. (9 * x - 1) / (y / (9 * x - 1 + 3)) > (9 * x - 1) * (9 * x - 1 + 3) / y",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the rational numbers"
+      },
+      "origin": "ÿþstated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 2,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 36634,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 12,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 51113,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 6,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 7,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

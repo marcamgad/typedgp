@@ -1,0 +1,51 @@
+
+huge numbers?
+  huge                               F  2864  check {'refuted': 1675, 'unknown': 1188, 'timeout': 1}  prove {'unknown': 2864}
+  huge                               T  1668  check {'unknown': 923, 'proved': 741, 'timeout': 4}  prove {'unknown': 1393, 'proved': 275}
+  ordinary                           F  1853  check {'refuted': 1312, 'unknown': 541}  prove {'unknown': 1853}
+  ordinary                           T  1092  check {'unknown': 618, 'proved': 474}  prove {'unknown': 561, 'proved': 531}
+
+family
+  arithmetic                         F   260  check {'refuted': 258, 'unknown': 2}  prove {'unknown': 260}
+  arithmetic                         T   150  check {'proved': 145, 'unknown': 5}  prove {'unknown': 84, 'proved': 66}
+  cancellation                       F   260  check {'refuted': 206, 'unknown': 54}  prove {'unknown': 260}
+  cancellation                       T   150  check {'proved': 122, 'unknown': 28}  prove {'proved': 69, 'unknown': 81}
+  exp_log                            F   260  check {'refuted': 146, 'unknown': 114}  prove {'unknown': 260}
+  exp_log                            T   150  check {'unknown': 71, 'proved': 79}  prove {'unknown': 137, 'proved': 13}
+  format_limits                      F   260  check {'refuted': 237, 'unknown': 23}  prove {'unknown': 260}
+  format_limits                      T   150  check {'proved': 144, 'unknown': 6}  prove {'unknown': 67, 'proved': 83}
+  ground_assumptions                 F   260  check {'refuted': 85, 'unknown': 175}  prove {'unknown': 260}
+  ground_assumptions                 T   150  check {'unknown': 108, 'proved': 42}  prove {'unknown': 119, 'proved': 31}
+  mixed_nested                       F   260  check {'unknown': 127, 'refuted': 133}  prove {'unknown': 260}
+  mixed_nested                       T   150  check {'proved': 83, 'unknown': 67}  prove {'unknown': 122, 'proved': 28}
+  pi_and_e                           F   260  check {'refuted': 159, 'unknown': 101}  prove {'unknown': 260}
+  pi_and_e                           T   150  check {'unknown': 57, 'proved': 93}  prove {'unknown': 121, 'proved': 29}
+  roots                              F   260  check {'unknown': 133, 'refuted': 127}  prove {'unknown': 260}
+  roots                              T   150  check {'proved': 70, 'unknown': 80}  prove {'unknown': 134, 'proved': 16}
+  small_effect                       F   260  check {'refuted': 161, 'unknown': 99}  prove {'unknown': 260}
+  small_effect                       T   150  check {'unknown': 53, 'proved': 97}  prove {'unknown': 127, 'proved': 23}
+  sums_products                      F   260  check {'refuted': 232, 'unknown': 28}  prove {'unknown': 260}
+  sums_products                      T   150  check {'proved': 141, 'unknown': 9}  prove {'proved': 62, 'unknown': 88}
+  trigonometric                      F   260  check {'unknown': 159, 'refuted': 101}  prove {'unknown': 260}
+  trigonometric                      T   150  check {'unknown': 94, 'proved': 56}  prove {'unknown': 137, 'proved': 13}
+  v_extremum                         F   200  check {'unknown': 170, 'refuted': 30}  prove {'unknown': 200}
+  v_extremum                         T   120  check {'unknown': 120}  prove {'unknown': 103, 'proved': 17}
+  v_functions                        F   198  check {'refuted': 152, 'unknown': 46}  prove {'unknown': 198}
+  v_functions                        T   120  check {'unknown': 114, 'proved': 4, 'timeout': 2}  prove {'unknown': 103, 'proved': 17}
+  v_growth                           F   200  check {'refuted': 193, 'unknown': 7}  prove {'unknown': 200}
+  v_growth                           T   120  check {'unknown': 120}  prove {'unknown': 99, 'proved': 21}
+  v_monotone                         F   200  check {'unknown': 112, 'refuted': 88}  prove {'unknown': 200}
+  v_monotone                         T   120  check {'unknown': 119, 'timeout': 1}  prove {'unknown': 79, 'proved': 41}
+  v_natural_sums                     F   200  check {'refuted': 200}  prove {'unknown': 200}
+  v_natural_sums                     T   120  check {'unknown': 120}  prove {'unknown': 33, 'proved': 87}
+  v_poly_identity                    F   200  check {'refuted': 200}  prove {'unknown': 200}
+  v_poly_identity                    T   120  check {'unknown': 81, 'proved': 39}  prove {'proved': 75, 'unknown': 45}
+  v_quadratic                        F   200  check {'unknown': 138, 'refuted': 61, 'timeout': 1}  prove {'unknown': 200}
+  v_quadratic                        T   120  check {'unknown': 119, 'timeout': 1}  prove {'proved': 61, 'unknown': 59}
+  v_whole_numbers                    F   200  check {'unknown': 158, 'refuted': 42}  prove {'unknown': 200}
+  v_whole_numbers                    T   120  check {'unknown': 120}  prove {'unknown': 106, 'proved': 14}
+  zeta_values                        F   259  check {'refuted': 176, 'unknown': 83}  prove {'unknown': 259}
+  zeta_values                        T   150  check {'proved': 100, 'unknown': 50}  prove {'proved': 40, 'unknown': 110}
+
+false accepted 0 | true refuted 0
+GATE PASS 

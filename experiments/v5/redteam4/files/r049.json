@@ -1,0 +1,140 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md. Audited; no replay needed.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall b : real. b - (81/100) > (63 * b^2 - (6399/1000) - (4313/100) * b) / (63 * b + (79/10))",
+      "symbols": {
+        "b": "a variable ranging over the real numbers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "b": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 90990,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n m : int. 2 * m - 1 <= n^2 - 4 => ((n^2 - 4 + 1) / (2 * m))^-1 > prod(i = 2 * m .. n^2 - 4, ((i + 1) / i)^-1)",
+      "symbols": {
+        "n": "a variable ranging over the integers",
+        "m": "a variable ranging over the integers"
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall x : rat. x + (19/2) > 0 => x + (19/2) + 1 / (x + (19/2)) > 2",
+      "symbols": {
+        "x": "a variable ranging over the rational numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 1,
+          "tried": 20,
+          "admissible": 19,
+          "held": 19
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 37052,
+          "tried": 20,
+          "admissible": 19,
+          "held": 19
+        },
+        {
+          "from": "conjectured",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-17/2"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 2,
+          "stage": "boundary"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-17/2"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 5,
+          "stage": "boundary"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-17/2"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 63522,
+          "stage": "boundary"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "-17/2"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 3,
+          "stage": "boundary"
+        }
+      ]
+    }
+  ]
+}

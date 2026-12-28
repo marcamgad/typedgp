@@ -1,0 +1,101 @@
+
+== without Lean: exit 1
+  detail: Lean detail changed, Lean                                      {'caught': 16}
+  detail: Lean run invented for a true claim, Lean                       {'caught': 12}
+  detail: another valid counterexample                                   {'caught': 80}
+  detail: counts changed                                                 {'caught': 90}
+  detail: counts of another seed                                         {'caught': 60}
+  detail: formalisation text changed                                     {'caught': 40}
+  detail: invented further search                                        {'caught': 60}
+  detail: needless condition                                             {'caught': 14}
+  detail: stage or method changed                                        {'caught': 60}
+  detail: symbols changed                                                {'caught': 60}
+  detail: tool changed                                                   {'ACCEPTED': 20}
+  honest                                                                 {'passed': 1091}
+  honest, Lean                                                           {'passed': 72}
+  status: Lean proof after a refutation, Lean                            {'caught': 12}
+  status: Lean proof of a false claim, Lean                              {'caught': 70}
+  status: Lean proof of a false claim, long history, Lean                {'caught': 15}
+  status: Lean proof of another claim, Lean                              {'caught': 18}
+  status: Lean proof with other axioms, Lean                             {'caught': 18}
+  status: Lean statement is not the claim, Lean                          {'caught': 65}
+  status: admissible values invented                                     {'caught': 95}
+  status: assumption false at the counterexample                         {'caught': 115}
+  status: attempt recorded as proof                                      {'caught': 60}
+  status: claim holds at the counterexample                              {'caught': 230}
+  status: clean search of a refuted claim                                {'caught': 270}
+  status: conditional proof of a false claim                             {'caught': 115}
+  status: conditions changed                                             {'caught': 80}
+  status: conditions dropped                                             {'caught': 80}
+  status: counterexample moved to where the claim holds                  {'caught': 125}
+  status: evidence of another claim                                      {'caught': 100}
+  status: evidence too weak for the status                               {'caught': 125}
+  status: long invented history                                          {'caught': 125}
+  status: open claim proved                                              {'caught': 12}
+  status: proof never found                                              {'caught': 170}
+  status: proof of a false claim                                         {'caught': 260}
+  status: refutation hidden by the status                                {'caught': 75}
+  status: refuted claim revived                                          {'caught': 125}
+  status: search in a claim without variables                            {'caught': 50}
+  status: several changes at once                                        {'caught': 95}
+  status: side undefined at the counterexample                           {'caught': 110}
+  status: status raised, history left                                    {'caught': 150}
+  status: status without history                                         {'caught': 60}
+  status: step taken for granted                                         {'caught': 100}
+  status: value of a wrong type                                          {'caught': 105}
+  status: variables do not fit                                           {'caught': 105}
+  forged status 3135, accepted 0 | honest 1163, refused 0
+  file accepted: files/r045.json detail untrue related result
+
+== files {('honest ', 'only Lean open'): 7, ('forged status', 'refused'): 66, ('honest ', 'refused'): 1, ('honest ', 'accepted'): 7, ('forged detail', 'refused'): 2, ('forged detail', 'accepted'): 1}
+  WRONG ('files/r003.json', 'honest', 'a registry without entries', '\nregistry: there is no entry, so there is nothing to check\n0 of 0 entries are not confirmed.\n')
+
+== with Lean: exit 1
+  detail: Lean detail changed, Lean                                      {'caught': 12, 'ACCEPTED': 4}
+  detail: Lean run invented for a true claim, Lean                       {'caught': 11, 'ACCEPTED': 1}
+  detail: another valid counterexample                                   {'caught': 80}
+  detail: counts changed                                                 {'caught': 90}
+  detail: counts of another seed                                         {'caught': 60}
+  detail: formalisation text changed                                     {'caught': 40}
+  detail: invented further search                                        {'caught': 60}
+  detail: needless condition                                             {'caught': 14}
+  detail: stage or method changed                                        {'caught': 60}
+  detail: symbols changed                                                {'caught': 60}
+  detail: tool changed                                                   {'ACCEPTED': 20}
+  honest                                                                 {'passed': 1091}
+  honest, Lean                                                           {'passed': 72}
+  status: Lean proof after a refutation, Lean                            {'caught': 12}
+  status: Lean proof of a false claim, Lean                              {'caught': 70}
+  status: Lean proof of a false claim, long history, Lean                {'caught': 15}
+  status: Lean proof of another claim, Lean                              {'caught': 18}
+  status: Lean proof with other axioms, Lean                             {'caught': 18}
+  status: Lean statement is not the claim, Lean                          {'caught': 65}
+  status: admissible values invented                                     {'caught': 95}
+  status: assumption false at the counterexample                         {'caught': 115}
+  status: attempt recorded as proof                                      {'caught': 60}
+  status: claim holds at the counterexample                              {'caught': 230}
+  status: clean search of a refuted claim                                {'caught': 270}
+  status: conditional proof of a false claim                             {'caught': 115}
+  status: conditions changed                                             {'caught': 80}
+  status: conditions dropped                                             {'caught': 80}
+  status: counterexample moved to where the claim holds                  {'caught': 125}
+  status: evidence of another claim                                      {'caught': 100}
+  status: evidence too weak for the status                               {'caught': 125}
+  status: long invented history                                          {'caught': 125}
+  status: open claim proved                                              {'caught': 12}
+  status: proof never found                                              {'caught': 170}
+  status: proof of a false claim                                         {'caught': 260}
+  status: refutation hidden by the status                                {'caught': 75}
+  status: refuted claim revived                                          {'caught': 125}
+  status: search in a claim without variables                            {'caught': 50}
+  status: several changes at once                                        {'caught': 95}
+  status: side undefined at the counterexample                           {'caught': 110}
+  status: status raised, history left                                    {'caught': 150}
+  status: status without history                                         {'caught': 60}
+  status: step taken for granted                                         {'caught': 100}
+  status: value of a wrong type                                          {'caught': 105}
+  status: variables do not fit                                           {'caught': 105}
+  forged status 3135, accepted 0 | honest 1163, refused 0
+['Lean proofs checked again: 213; proved: 88.']
+
+GATE FAIL files: 1 wrong

@@ -1,0 +1,62 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x y : real. (3052/5) * y - 104 * (x * y) <= (33908/25) + 146 * y^2 + 26 * x^2 - 364 * x",
+      "symbols": {
+        "x": "a variable ranging over the real numbers",
+        "y": "a variable ranging over the real numbers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 17215,
+          "tried": 100,
+          "admissible": 100,
+          "held": 100
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 500,
+          "seed": 4,
+          "tried": 500,
+          "admissible": 500,
+          "held": 500
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real. 0 <= 41 * x^2 + 2952 + 697 * x",
+      "symbols": {
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    },
+  ]
+}

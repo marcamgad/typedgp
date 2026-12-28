@@ -1,0 +1,168 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall m n : int. m >= -5 => sum(q = -4 .. n - 2, sum(i = 1 .. q, i)) = sum(q = -4 .. m, sum(i = 1 .. q, i)) + sum(q = m + 1 .. n - 2, sum(i = 1 .. q, i))",
+      "symbols": {
+        "m": "a variable ranging over the integers",
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "1",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 200,
+          "seed": 8,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall m : int. m > 5 => m >= 6",
+      "symbols": {
+        "m": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 2,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : int. -5 <= 4 * n + 3 => sum(q = -4 .. 4 * n + 3, 7 * q + 3) <= (7/2) * (4 * n + 3)^2 + (15/2) * (4 * n + 3) - 55",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0004",
+      "statement": "forall k : nat. (k - 1) * (k - 2) + 27 >= 27",
+      "symbols": {
+        "k": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "from a proof in progress",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 100,
+          "seed": 52776,
+          "tried": 100,
+          "admissible": 100,
+          "held": 100
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 3,
+          "tried": 10,
+          "admissible": 10,
+          "held": 10
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 20,
+          "seed": 3,
+          "tried": 20,
+          "admissible": 20,
+          "held": 20
+        },
+        {
+          "from": "conjectured",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 50,
+          "seed": 10,
+          "tried": 50,
+          "admissible": 50,
+          "held": 50
+        }
+      ]
+    },
+    {
+      "id": "C-0005",
+      "statement": "forall m : int, n : nat. 5 * n + 4 = 5 * m",
+      "symbols": {
+        "m": "a variable ranging over the integers",
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "classical",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "m": "0",
+            "n": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 2000,
+          "seed": 5,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n : nat. (n - 11) * (n - 12) + 25 >= 25",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 200,
+          "seed": 24783,
+          "tried": 200,
+          "admissible": 200,
+          "held": 200
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall n : int. prod(q = 1 .. n, prod(i = 1 .. q, 2)) >= prod(i = 1 .. n * (n + 1) / 2, 2)",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 99361,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 69106,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 500,
+          "seed": 3,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall n : int. -2 <= 5 - n => -2 * (-2 - 3) + sum(k = -1 .. 5 - n, k * (k - 3)) >= sum(k = -2 .. 4 - n, k * (k - 3))",
+      "symbols": {
+        "n": "a variable ranging over the integers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "n": "3"
+          },
+          "method": "exact arithmetic",
+          "budget": 3000,
+          "seed": 1,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

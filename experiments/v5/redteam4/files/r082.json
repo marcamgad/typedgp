@@ -1,0 +1,153 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall b : real. b - (81/100) > (63 * b^2 - (6399/1000) - (4313/100) * b) / (63 * b + (79/10))",
+      "symbols": {
+        "b": "a variable ranging over the real numbers"
+      },
+      "origin": "lecture notes, chapter 2",
+      "related": [],
+      "status": "conjectured",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 0,
+          "seed": 90990,
+          "tried": 0,
+          "admissible": 0,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall x : real. (x^-2)^0 = x^2",
+      "symbols": {
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "suggested by a table of values",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "2"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 8540,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0003",
+      "statement": "forall y : int, x : real. x / ((5/3) * y + 3) / (x + 6) <= x / (((5/3) * y + 2) * (x + 6))",
+      "symbols": {
+        "y": "a variable ranging over the integers",
+        "x": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 3,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 93033,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 4,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 20,
+          "seed": 8,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 100,
+          "seed": 27835,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "y": "0",
+            "x": "-1"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 7,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}

@@ -3,10 +3,15 @@
 --
 -- The status of an entry is never set directly. It starts as 'Observed' and
 -- changes only by 'investigate', which runs a check and appends the evidence
--- together with the change it caused. 'audit' replays the history: the status
--- must be what the evidence gives, every counterexample must still be one, and
--- every proof must still go through. A file edited by hand to promote a claim
--- fails the audit.
+-- together with the change it caused. 'audit' replays the history: it makes
+-- every piece of evidence again and compares, and the status must be what the
+-- evidence gives. What a file says about itself counts for nothing. Lean's
+-- proofs can be made again only by Lean, so an entry with one fails unless the
+-- answers of a new run are given ('recheck', 'Ran').
+--
+-- What no audit can see: entries or checks left out, and text that nothing is
+-- computed from, namely the origin, related results, version names, and that
+-- Lean was tried in vain.
 --
 -- The statuses, from the version 4 directive:
 --
@@ -31,7 +36,11 @@ module TypedGP.Exact.Registry
   , investigate
   , advance
   , audit
+  , auditWith
   , auditRegistry
+  , auditRegistryWith
+  , auditFile
+  , LeanRun (..)
   , findEntry
   , nextId
   , symbolsOf
@@ -44,7 +53,8 @@ module TypedGP.Exact.Registry
   , recheck
   ) where
 
-import Data.List (nub, sort)
+import Data.Char (GeneralCategory (..), generalCategory)
+import Data.List (isPrefixOf, nub, sort, sortOn)
 import Data.Ratio (denominator, numerator, (%))
 import Data.Word (Word64)
 
@@ -207,10 +217,13 @@ advance from ev = case ev of
 -- the reverse) leaves the status as it was and is recorded as an attempt, so
 -- that the audit shows it.
 investigate :: Int -> Word64 -> Claim -> Entry -> Entry
-investigate budget seed c e = record evidence e
-  where
-    (verdict, report) = checkWith budget seed c
-    evidence = case (verdict, report) of
+investigate budget seed c = record (evidenceFrom budget seed c)
+
+-- | The evidence a check gives. The same budget and seed give the same
+-- evidence, which is what lets the audit make it again.
+evidenceFrom :: Int -> Word64 -> Claim -> Evidence
+evidenceFrom budget seed c =
+    case checkWith budget seed c of
       (C.Proved how conds, _) -> Proof how (map renderCondition conds)
       (C.Refuted how env, Just r) -> Counterexample env how budget seed (maybe "" id (reportFoundBy r))
       (C.Refuted how env, Nothing) -> Counterexample env how 0 seed "no search: the claim has no variables"
@@ -261,28 +274,50 @@ formalise setup es = do
       [] -> Nothing
       errs -> Just (last errs)
 
+-- | What Lean says today about recorded proofs.
+data LeanRun
+  = NotRun
+  | Ran [(String, String, Either String [String])]
+    -- ^ For a Lean statement and a tactic: the axioms its proof uses, or why
+    -- there is no proof.
+  deriving (Eq, Show)
+
 -- | Run Lean again on every recorded Lean proof, with the statement as TypedGP
--- translates it today and the recorded tactic. Problems, by entry.
-recheck :: L.LeanSetup -> [Entry] -> IO (Either String [(String, String)])
+-- translates it today and the recorded tactic. The answers are for
+-- 'auditRegistryWith' to compare with the records.
+recheck :: L.LeanSetup -> [Entry] -> IO (Either String LeanRun)
 recheck setup es = do
   let jobs = [ (entryId e, c, t) | e <- es, Right c <- [parseClaim (entryStatement e)]
-             , Event _ _ (Formal _ _ _ tactic _) _ <- entryHistory e, t <- L.tactics, L.tacticName t == tactic ]
-      unknown = [ (entryId e, "a recorded tactic is not one TypedGP knows: " ++ tactic)
-                | e <- es, Event _ _ (Formal _ _ _ tactic _) _ <- entryHistory e, tactic `notElem` map L.tacticName L.tactics ]
+             , Event _ _ (Formal _ _ st tactic _) _ <- entryHistory e, st == L.leanStatement c, t <- L.tactics, L.tacticName t == tactic ]
       file = L.buildFileWith jobs
-  if null jobs then pure (Right unknown) else do
-    result <- L.runLean setup "recheck" file
-    pure (fmap (\msgs -> unknown ++ [ (L.attemptClaim (L.outcomeAttempt o), "Lean no longer proves it" ++ maybe "" (": " ++) (L.outcomeError o))
-                                     | o <- L.judgeFile file msgs, not (L.outcomeProved o) ]) result)
+      answer o = ( L.attemptStatement (L.outcomeAttempt o), L.attemptTactic (L.outcomeAttempt o)
+                 , case L.outcomeAxioms o of
+                     Just ax | L.outcomeProved o -> Right ax
+                     _ -> Left (maybe "no proof" id (L.outcomeError o)) )
+  if null jobs then pure (Right (Ran [])) else
+    fmap (Ran . map answer . L.judgeFile file) <$> L.runLean setup "recheck" file
 
--- | Everything wrong with an entry; empty if it is sound.
+-- | Everything wrong with an entry; empty if it is sound. A recorded Lean proof
+-- is a problem here, since Lean was not run.
 audit :: Entry -> [String]
-audit e = case parseClaim (entryStatement e) of
+audit = auditWith NotRun
+
+auditWith :: LeanRun -> Entry -> [String]
+auditWith run e = case parseClaim (entryStatement e) of
   Left why -> ["the statement does not parse: " ++ why]
-  Right c -> statementProblems c ++ replayProblems ++ formalProblems ++ concatMap (evidenceProblems c) (entryHistory e)
+  Right c -> statementProblems c ++ replayProblems ++ formalProblems ++ textProblems ++ concatMap (evidenceProblems c) (entryHistory e)
   where
+    -- Text that would print as something else.
+    textProblems = [ "its text holds characters that are not shown" | any (any hidden) (strings (entryJson e)) ]
+    hidden ch = generalCategory ch `elem` [Control, Format, LineSeparator, ParagraphSeparator, Surrogate, PrivateUse, NotAssigned]
+    strings j = case j of
+      JStr s -> [s]
+      JArr xs -> concatMap strings xs
+      JObj kvs -> concat [ k : strings v | (k, v) <- kvs ]
+      _ -> []
     formalProblems = [ "the formalisation reads " ++ show (entryFormal e) ++ " but the history gives " ++ show (formalisationOf (entryHistory e)) | entryFormal e /= formalisationOf (entryHistory e) ]
     statementProblems c = [ "the statement is not in standard form; it reads back as: " ++ renderClaim c | renderClaim c /= entryStatement e ]
+      ++ [ "the meanings given for its symbols are not those TypedGP gives" | sort (entrySymbols e) /= sort (symbolsOf c) ]
     replayProblems = replay Observed (entryHistory e)
     replay s [] = [ "the status is " ++ statusName (entryStatus e) ++ " but the evidence gives " ++ statusName s | s /= entryStatus e ]
     replay s (ev : rest)
@@ -297,31 +332,75 @@ audit e = case parseClaim (entryStatement e) of
         | sort (map fst env) /= sort (map fst (claimVariables c)) -> ["a counterexample does not give every variable a value"]
         | not (all (\(v, r) -> maybe False (`fits` r) (lookup v (claimVariables c))) env) -> ["a counterexample has a value outside its variable's type"]
         | claimIsGround c -> case fst (checkWith 0 0 c) of
-            C.Refuted _ _ -> []
+            C.Refuted _ _ -> madeAgain c ev
             _ -> ["the claim has no variables and is no longer refuted"]
         | otherwise -> case judge c env of
-            Fails _ -> []
+            Fails _ -> madeAgain c ev
             _ -> ["a recorded counterexample is not one: " ++ renderValues env]
       Proof { evConditions = conds } -> case fst (checkWith 0 0 c) of
-        C.Proved _ conds' | map renderCondition conds' == conds -> []
+        C.Proved _ conds' | map renderCondition conds' == conds -> madeAgain c ev
         _ -> ["a recorded proof does not go through, or has other conditions"]
       Formal { evStatement = st, evTactic = t, evAxioms = ax }
         | st /= L.leanStatement c -> ["a Lean proof is of a different statement from the one TypedGP writes for this claim today: " ++ st]
         | not (all (`elem` L.standardAxioms) ax) -> ["a Lean proof uses axioms beyond the standard three: " ++ joinWith ", " ax]
         | t `notElem` map L.tacticName L.tactics -> ["a Lean proof's tactic is not one TypedGP knows: " ++ t]
-        | otherwise -> []
-      _ -> []
+        | otherwise -> leanProblems st t ax
+      Attempt m
+        | "contradiction: " `isPrefixOf` m -> ["a contradiction is recorded: " ++ m]
+        | "Lean: none of the " `isPrefixOf` m -> []
+        | otherwise -> madeAgain c ev
+      Searched {} -> madeAgain c ev
+    -- The same check today must give the same evidence, to the letter.
+    madeAgain c ev = [ "a recorded check gives something else when it is made again: " ++ describeEvidence again | again /= recorded ]
+      where
+        recorded = eventEvidence ev
+        again = case recorded of
+          Searched { evBudget = b, evSeed = s } -> evidenceFrom b s c
+          Counterexample { evBudget = b, evSeed = s } -> evidenceFrom b s c
+          _ -> evidenceFrom 0 1 c
+    leanProblems st t ax = case run of
+      NotRun -> ["a Lean proof was not checked again, and the record alone shows nothing; use --audit --recheck"]
+      Ran answers -> case [ a | (st', t', a) <- answers, st' == st, t' == t ] of
+        [] -> ["a Lean proof was not checked again: Lean gave no answer for it"]
+        as | Left why : _ <- [ a | a@(Left _) <- as ] -> ["Lean does not prove it: " ++ why]
+           | or [ sort ax' /= sort ax | Right ax' <- as ] -> ["a Lean proof uses other axioms than the record says"]
+           | otherwise -> []
     fits d r = case d of
       Naturals -> denominator r == 1 && r >= 0
       Integers -> denominator r == 1
       _ -> True
 
--- | Problems with each entry, and identifiers used twice.
+-- | Problems with each entry, and identifiers used twice. Recorded Lean proofs
+-- are problems here, since Lean was not run.
 auditRegistry :: [Entry] -> [(String, String)]
-auditRegistry es =
-  [ (entryId e, p) | e <- es, p <- audit e ]
+auditRegistry = auditRegistryWith NotRun
+
+auditRegistryWith :: LeanRun -> [Entry] -> [(String, String)]
+auditRegistryWith run es =
+  [ (entryId e, p) | e <- es, p <- auditWith run e ]
     ++ [ (i, "this identifier is used more than once") | i <- nub ids, length (filter (== i) ids) > 1 ]
   where ids = map entryId es
+
+-- | As 'auditRegistryWith', and the file must hold what TypedGP would write for
+-- these entries, no more and no less, in any order of fields: a field it does
+-- not know, or one given twice, would be read by a person and not by the audit.
+auditFile :: LeanRun -> Json -> [Entry] -> [(String, String)]
+auditFile run file es =
+  [ ("registry", "there is no entry, so there is nothing to check") | null es ]
+    ++ [ ("registry", "the file has fields TypedGP does not write") | fieldNames file /= fieldNames (registryToJson es) ]
+    ++ [ (entryId e, "the entry in the file has fields or values TypedGP would not write for it") | (e, j) <- zip es written, ordered j /= ordered (entryJson e) ]
+    ++ auditRegistryWith run es
+  where
+    written = case field "entries" file of
+      Just (JArr xs) -> xs
+      _ -> []
+    fieldNames j = case j of
+      JObj kvs -> sort (map fst kvs)
+      _ -> []
+    ordered j = case j of
+      JObj kvs -> JObj (sortOn fst [ (k, ordered v) | (k, v) <- kvs ])
+      JArr xs -> JArr (map ordered xs)
+      _ -> j
 
 findEntry :: String -> [Entry] -> Maybe Entry
 findEntry statement es = case [ e | e <- es, entryStatement e == statement ] of
@@ -352,19 +431,22 @@ renderEntry e =
   , "  status: " ++ statusName (entryStatus e) ++ "; " ++ entryFormal e
   , "  origin: " ++ entryOrigin e
   ] ++ [ "  related: " ++ joinWith "; " (entryRelated e) | not (null (entryRelated e)) ]
-    ++ [ "  " ++ show i ++ ". " ++ describe (eventEvidence ev) ++ arrow ev | (i, ev) <- zip [1 :: Int ..] (entryHistory e) ]
+    ++ [ "  " ++ show i ++ ". " ++ describeEvidence (eventEvidence ev) ++ arrow ev | (i, ev) <- zip [1 :: Int ..] (entryHistory e) ]
   where
     arrow ev
       | eventFrom ev == eventTo ev = ""
       | otherwise = "  [" ++ statusName (eventFrom ev) ++ " -> " ++ statusName (eventTo ev) ++ "]"
-    describe ev = case ev of
-      Searched b s t a h -> "searched " ++ show t ++ " values (budget " ++ show b ++ ", seed " ++ show s ++ "): held at " ++ show h ++ " of " ++ show a ++ " admissible"
-      Counterexample [] m _ _ _ -> "false, by " ++ m
-      Counterexample vs m _ _ st -> "counterexample " ++ renderValues vs ++ " (" ++ m ++ ", found in the " ++ st ++ " stage)"
-      Proof m [] -> "proved by " ++ m
-      Proof m cs -> "proved by " ++ m ++ " where " ++ joinWith ", " cs
-      Attempt m -> "not settled: " ++ m
-      Formal v m st t ax -> "proved in Lean by " ++ t ++ " (" ++ v ++ ", Mathlib " ++ m ++ "; axioms: " ++ (if null ax then "none" else joinWith ", " ax) ++ ")\n       theorem : " ++ st
+
+-- | A piece of evidence in words.
+describeEvidence :: Evidence -> String
+describeEvidence ev = case ev of
+  Searched b s t a h -> "searched " ++ show t ++ " values (budget " ++ show b ++ ", seed " ++ show s ++ "): held at " ++ show h ++ " of " ++ show a ++ " admissible"
+  Counterexample [] m _ _ _ -> "false, by " ++ m
+  Counterexample vs m _ _ st -> "counterexample " ++ renderValues vs ++ " (" ++ m ++ ", found in the " ++ st ++ " stage)"
+  Proof m [] -> "proved by " ++ m
+  Proof m cs -> "proved by " ++ m ++ " where " ++ joinWith ", " cs
+  Attempt m -> "not settled: " ++ m
+  Formal v m st t ax -> "proved in Lean by " ++ t ++ " (" ++ v ++ ", Mathlib " ++ m ++ "; axioms: " ++ (if null ax then "none" else joinWith ", " ax) ++ ")\n       theorem : " ++ st
 
 -- JSON -----------------------------------------------------------------------------
 

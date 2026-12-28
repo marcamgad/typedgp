@@ -1,0 +1,158 @@
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall x : int, y : real. (x + (1/4)) / ((6 * y + (5/4)) * (x + (1/4) + -2)) /= (x + (1/4)) / (6 * y + (5/4)) / (x + (1/4) + -2)",
+      "symbols": {
+        "x": "a variable ranging over the integers",
+        "y": "a variable ranging over the real numbers"
+      },
+      "origin": "stated by hand",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 10,
+          "seed": 5,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 11,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 1,
+          "stage": "simple"
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "x": "0",
+            "y": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 300,
+          "seed": 4,
+          "stage": "simple"
+        }
+      ]
+    },
+    {
+      "id": "C-0002",
+      "statement": "forall t : real. (-81 + t)^2 - (72 + t)^2 > -(306 * t) + 1377",
+      "symbols": {
+        "t": "a variable ranging over the real numbers"
+      },
+      "origin": "textbook",
+      "related": [],
+      "status": "refuted",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "counterexample",
+          "values": {
+            "t": "0"
+          },
+          "method": "exact arithmetic",
+          "budget": 50,
+          "seed": 2,
+          "stage": "simple"
+        }
+      ]
+    }
+  ]
+}
+{
+  "description": "Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.",
+  "entries": [
+    {
+      "id": "C-0001",
+      "statement": "forall n m : nat. sum(k = m - 2 .. n + n^0, k + 8) >= sum(k = m - 2 .. n + n^0 - 1, k + 8) + (n + n^0 + 8)",
+      "symbols": {
+        "n": "a variable ranging over the natural numbers 0, 1, 2, ...",
+        "m": "a variable ranging over the natural numbers 0, 1, 2, ..."
+      },
+      "origin": "homework sheet 4",
+      "related": [],
+      "status": "symbolically derived",
+      "formalisation": "not formalised",
+      "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 4,
+          "tried": 10,
+          "admissible": 10,
+          "held": 10
+        },
+        {
+          "from": "refuted",
+          "to": "refuted",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "search",
+          "budget": 10,
+          "seed": 12,
+          "tried": 10,
+          "admissible": 10,
+          "held": 10
+        },
+        {
+          "from": "refuted",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        },
+        {
+          "from": "symbolically derived",
+          "to": "symbolically derived",
+          "tool": "typedgp 0.3.0.0, version 4 phase 7",
+          "kind": "proof",
+          "method": "normal form",
+          "conditions": []
+        }
+      ]
+    }
+  ]
+}
