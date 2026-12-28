@@ -14,6 +14,7 @@ module TypedGP.Files
   ( Found (..)
   , readUtf8File
   , replaceFile
+  , clearAway
   ) where
 
 import Control.Concurrent (threadDelay)
@@ -85,6 +86,17 @@ replaceFile enc path expected text = do
     moveOnto new = patiently (20 :: Int) (do
       ok <- move new path
       pure (if ok then Right () else Left "the file could not be replaced; it may be open in another program or read-only"))
+
+-- | Remove files that another program is about to write, so that what is there
+-- afterwards is what it wrote. Or say which file is still there.
+clearAway :: [FilePath] -> IO (Either String ())
+clearAway [] = pure (Right ())
+clearAway (path : rest) = do
+  gone <- patiently (20 :: Int) (do
+    _ <- withFilePath path c_remove
+    now <- readUtf8File path
+    pure (if now == Missing then Right () else Left ("the old file " ++ path ++ " could not be removed")))
+  either (pure . Left) (const (clearAway rest)) gone
 
 -- | Run this while no other TypedGP does the same for this lock file. The
 -- system drops the lock of a program that was stopped.

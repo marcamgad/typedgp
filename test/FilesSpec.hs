@@ -1,5 +1,6 @@
 -- | Can a registry file, or any file TypedGP writes over, lose what is in it?
--- These tests use real files, in the folder for temporary files.
+-- And is an old answer of Lean ever taken for a new one? These tests use real
+-- files, in the folder for temporary files.
 module FilesSpec (tests) where
 
 import Control.Exception (IOException, bracket, try)
@@ -7,14 +8,17 @@ import Foreign.C.String (CString, withCString)
 import Foreign.C.Types (CInt (..))
 import System.Environment (lookupEnv)
 import System.IO
+import System.Info (os)
 
 import TypedGP.Exact.Json
+import TypedGP.Exact.Lean
 import TypedGP.Exact.Registry
 import TypedGP.Exact.RegistryFile
 import TypedGP.Exact.Term
 import TypedGP.Files
 
 foreign import ccall "stdio.h remove" c_remove :: CString -> IO CInt
+foreign import ccall "stdlib.h system" c_system :: CString -> IO CInt
 
 -- | A file holding these bytes, given as characters up to 255.
 withBytes :: String -> (FilePath -> IO a) -> IO a
@@ -82,6 +86,48 @@ replace a b s = go s
 withField :: String -> String
 withField f = replace "\"id\":" (f ++ ", \"id\":") good
 
+-- | A Lean project folder with a @work@ folder that holds the answers of an
+-- earlier run: a proof of attempt1. Its name is the path of a new temporary
+-- file and this ending, as the system's shell must be told it and as it is.
+withOldAnswers :: (String, String) -> (LeanSetup -> IO a) -> IO a
+withOldAnswers (told, ending) use = withBytes "" (\path -> do
+  let project = path ++ ".lean" ++ ending
+      quoted = "\"" ++ [ if ch == '/' && windowsHere then '\\' else ch | ch <- path ] ++ ".lean\"" ++ told
+      answers = [ (project ++ "/work/claim.json", proofOf "attempt1"), (project ++ "/work/claim.err", ""), (project ++ "/work/version.txt", "Lean (version 9.9.9)") ]
+      run c = () <$ withCString c c_system
+      emptied = mapM (\f -> withCString f c_remove) ((project ++ "/work/claim.lean") : map fst answers)
+  run ("mkdir " ++ quoted ++ " && mkdir " ++ quoted ++ (if windowsHere then "\\work" else "/work"))
+  bracket (mapM (\(f, t) -> writeFile f t) answers) (const (emptied >> elsewhere run path >> run ("rmdir " ++ quoted ++ (if windowsHere then "\\work" else "/work") ++ " && rmdir " ++ quoted)))
+    (const (use (LeanSetup "no-such-lean" project))))
+  where
+    windowsHere = os == "mingw32"
+    -- What went into the folder the shell takes the name for.
+    elsewhere run path
+      | windowsHere && ending /= "" = run ("cd /d \"" ++ path ++ ".lean" ++ ending ++ "\" && del /q work\\* && rmdir work && cd .. && rmdir \"" ++ path ++ ".lean" ++ ending ++ "\"")
+      | otherwise = pure ()
+    proofOf thm = "{\"severity\":\"information\",\"pos\":{\"line\":9,\"column\":0},\"data\":\"'" ++ thm ++ "' does not depend on any axioms\"}\n"
+
+-- | A folder whose name the shell reads as another one, taking part of it for
+-- a variable, so that Lean's answer never reaches the folder; and one with a
+-- plain name.
+noEntry, plainFolder :: (String, String)
+noEntry = if os == "mingw32" then ("%^OS%", "%OS%") else ("", "")
+plainFolder = ("", "")
+
+-- | With the file read-only, so that nothing can be written into it.
+readOnly :: FilePath -> IO a -> IO a
+readOnly path act = bracket (attrib "+r") (const (attrib "-r")) (const act)
+  where attrib o = withCString ("attrib " ++ o ++ " \"" ++ [ if ch == '/' then '\\' else ch | ch <- path ] ++ "\"") c_system
+
+-- | A false claim put to a Lean that cannot run: is it called proved?
+falseClaimProved :: LeanSetup -> IO Bool
+falseClaimProved setup = case parseClaim "forall x : real. x > x + 1" of
+  Left why -> error why
+  Right c -> do
+    let file = buildFile [("claim", c)] (take 1 tactics)
+    r <- runLean setup "claim" file
+    pure (either (const False) (any outcomeProved . judgeFile file) r)
+
 tests :: IO [(String, Bool)]
 tests = mapM (\(name, t) -> (,) name . either (const False :: IOException -> Bool) id <$> try t)
   [ ("an update keeps the old entries and adds the new one", withBytes good (\p -> do
@@ -124,5 +170,12 @@ tests = mapM (\(name, t) -> (,) name . either (const False :: IOException -> Boo
       r <- replaceFile utf8 p Nothing "n\x2264w"
       after <- readUtf8File p
       pure (r == Right () && after == Found "n\x2264w")))
+  , ("an old answer is not Lean's when the shell reads its folder's name otherwise", withOldAnswers noEntry (fmap not . falseClaimProved))
+  , ("an old answer is not Lean's when its file cannot be written", withOldAnswers plainFolder (\s ->
+      readOnly (setupProject s ++ "/work/claim.json") (not <$> falseClaimProved s)))
+  , ("an old answer is not Lean's when Lean is missing", withOldAnswers plainFolder (fmap not . falseClaimProved))
+  , ("an old version is not Lean's when the shell reads its folder's name otherwise", withOldAnswers noEntry (fmap (== "unknown") . leanVersion))
+  , ("an old version is not Lean's when its file cannot be written", withOldAnswers plainFolder (\s ->
+      readOnly (setupProject s ++ "/work/version.txt") ((== "unknown") <$> leanVersion s)))
   , ("a new identifier is new, whatever the numbers", pure (nextId [one { entryId = "C-9223372036854775807" }] == "C-9223372036854775808"))
   ]

@@ -58,6 +58,7 @@
 | **W44** | Low | the Lean translation refuses limits with division, `abs` or an inner sum, even when their value is always whole: with real and rational limits, 1,119 of 4,831 red-team claims (23%) | V | translate the safe cases | share falls, still 0 wrong |
 | **W45** | Medium | the audit makes a recorded search again whatever its budget, so a registry with an enormous budget keeps it busy without end; nothing false is accepted (belongs with W30) | V by reading | a limit, then "not confirmed" | answers in 1 minute |
 | **W46** | Low | outside the audit, a status is shown as the file gives it: `--conjecture` on a claim that is already in a forged registry prints the forged status | V by reading | point to the audit | the line names it |
-| **W47** | Low | if Lean's project folder cannot be entered after its input file was written, an older answer file could be read as Lean's answer | V by reading, never seen | empty the answer file first | a test with such a folder |
+| **W47** | High | an older answer file could be read as Lean's answer: when the answer file cannot be written, or the shell reads the folder's name otherwise (a name holding `%OS%`). Shown on 28 December 2026: `x > x + 1` counted as proved. Rated Low until it was shown | V | **repaired**, 28 December 2026: the old answers are removed first, and Lean is not run if one stays | met: four of five new tests failed before ([record](../experiments/v5/w47/tests-before.txt)), all pass now |
+| **W48** | Low | two TypedGP runs that use Lean in one project folder at the same moment write the same files, so one can read the other's question or answer | V by reading, never seen | a folder of its own for each run | two runs at once give their own answers |
 
 **Open and Critical: W01, W03, W04.**

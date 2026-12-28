@@ -56,6 +56,7 @@ import System.IO (IOMode (..), hGetContents, hPutStr, hSetEncoding, utf8, withFi
 import TypedGP.Exact.Json
 import TypedGP.Exact.Normal (Condition (..), conditionsWithin)
 import TypedGP.Exact.Term
+import TypedGP.Files (clearAway)
 
 -- Translation ------------------------------------------------------------------------
 
@@ -542,8 +543,20 @@ data LeanSetup = LeanSetup
 runLean :: LeanSetup -> String -> LeanFile -> IO (Either String [Message])
 runLean setup base f = do
   let work = setupProject setup ++ "/work"
+      answers = [work ++ "/" ++ base ++ ".json", work ++ "/" ++ base ++ ".err"]
   _ <- shell ("mkdir " ++ quote (windows work) ++ " 2> nul")
   writeUtf8 (work ++ "/" ++ base ++ ".lean") (fileText f)
+  -- Nothing may be left of an earlier run: when the shell cannot enter the
+  -- folder or write the file, an old answer would be read as this one's.
+  cleared <- clearAway answers
+  case cleared of
+    Left why -> pure (Left ("Lean was not run: " ++ why))
+    Right () -> askLean setup base
+
+-- | Run Lean on the file of this name in @work@, where no answer is yet.
+askLean :: LeanSetup -> String -> IO (Either String [Message])
+askLean setup base = do
+  let work = setupProject setup ++ "/work"
   -- Inside the project, so the paths after cd are relative to it. Lean stops
   -- after 100 errors unless told otherwise, and every failed attempt is one.
   _ <- inProject setup ("-DmaxErrors=1000000 --json " ++ quote ("work\\" ++ base ++ ".lean") ++ " > " ++ quote ("work\\" ++ base ++ ".json") ++ " 2> " ++ quote ("work\\" ++ base ++ ".err"))
@@ -552,16 +565,21 @@ runLean setup base f = do
   case out of
     Nothing -> pure (Left "Lean wrote nothing; is lean on the path, or given with --lean-bin?")
     Just text
-      | null (parseMessages text) && not (null (maybe "" id err)) -> pure (Left ("Lean did not run: " ++ take 400 (maybe "" id err)))
+      -- Every file asks for the axioms of its theorems, so an answer without
+      -- any message is no answer.
+      | null (parseMessages text) -> pure (Left ("Lean did not run: " ++ take 400 (maybe "" id err)))
       | otherwise -> pure (Right (parseMessages text))
 
 -- | Lean's version, as @lean --version@ prints it.
 leanVersion :: LeanSetup -> IO String
 leanVersion setup = do
   _ <- shell ("mkdir " ++ quote (windows (setupProject setup ++ "/work")) ++ " 2> nul")
-  _ <- inProject setup ("--version > " ++ quote "work\\version.txt" ++ " 2>&1")
-  text <- readUtf8 (setupProject setup ++ "/work/version.txt")
+  cleared <- clearAway [path]
+  text <- if cleared /= Right () then pure Nothing else do
+    _ <- inProject setup ("--version > " ++ quote "work\\version.txt" ++ " 2>&1")
+    readUtf8 path
   pure (maybe "unknown" (takeWhile (`notElem` "\r\n")) text)
+  where path = setupProject setup ++ "/work/version.txt"
 
 -- | Run lean with these arguments inside the project, with the search path
 -- lake would give it: the build folder of every package, then the project's.

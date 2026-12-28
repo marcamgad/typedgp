@@ -1,0 +1,5 @@
+  [FAIL ] an old answer is not Lean's when its folder cannot be entered
+  [FAIL ] an old answer is not Lean's when its file cannot be written
+  [pass ] an old answer is not Lean's when Lean is missing
+  [FAIL ] an old version is not Lean's when its folder cannot be entered
+  [FAIL ] an old version is not Lean's when its file cannot be written

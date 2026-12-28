@@ -240,3 +240,11 @@ published version 3 numbers stay true.
 - **Gate: PASS.** 0 of 4,075 damaged files lost anything (1,046 before), 1,092 of 1,092 intact files accepted.
 - **The audit accepts a registry without entries again**, as Marc agreed, and says that there is nothing to check. A missing file stays an error.
 - **Checkpoints and study reports** are written the same way. Their contents are the same as before, and the frozen search is untouched.
+
+## 2026-12-28 · Version 5, W47: old answers of Lean
+
+- **Cause:** TypedGP read Lean's answer file without making sure that this run had written it. If the file could not be written, the answer of an earlier run was read, and `x > x + 1` counted as proved.
+- **Same mistake elsewhere:** the file with Lean's version. Repaired too.
+- **Rule now:** the old files are removed first; if one stays, Lean is not run and nothing is proved. An answer without any message is no answer.
+- **Tests first:** 5 new ones, 4 failed before the repair. All pass after it.
+- **Rated too low:** the register had it as Low and "never seen". Both ways to make it happen took a test of a few lines.
