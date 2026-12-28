@@ -1,0 +1,20 @@
+
+huge numbers?
+  huge                               F   485  check {'refuted': 478, 'unknown': 7}  prove {'unknown': 485}
+  huge                               T   515  check {'proved': 505, 'unknown': 10}  prove {'proved': 216, 'unknown': 299}
+  ordinary                           F  4201  check {'refuted': 3908, 'unknown': 293}  prove {'unknown': 4201}
+  ordinary                           T   899  check {'proved': 881, 'unknown': 18}  prove {'unknown': 635, 'proved': 264}
+
+family
+  inequality false at one point      F   700  check {'unknown': 269, 'refuted': 431}  prove {'unknown': 700}
+  near-miss identity                 F  1400  check {'refuted': 1388, 'unknown': 12}  prove {'unknown': 1400}
+  numbers, huge and tiny             F   485  check {'refuted': 478, 'unknown': 7}  prove {'unknown': 485}
+  numbers, huge and tiny             T   515  check {'proved': 505, 'unknown': 10}  prove {'proved': 216, 'unknown': 299}
+  numbers, ordinary size             F   696  check {'refuted': 695, 'unknown': 1}  prove {'unknown': 696}
+  numbers, ordinary size             T   704  check {'proved': 702, 'unknown': 2}  prove {'unknown': 455, 'proved': 249}
+  sum over naturals                  F  1200  check {'refuted': 1200}  prove {'unknown': 1200}
+  zeta near its value                F   205  check {'refuted': 194, 'unknown': 11}  prove {'unknown': 205}
+  zeta near its value                T   195  check {'proved': 179, 'unknown': 16}  prove {'unknown': 180, 'proved': 15}
+
+false accepted 0 | true refuted 0
+GATE FAIL (too few false or huge claims)

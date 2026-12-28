@@ -33,6 +33,7 @@ import qualified EvolutionSpec
 import qualified UnitsSpec
 import qualified DiscoverySpec
 import qualified ExactSpec
+import qualified HugeSpec
 import qualified DynamicsSpec
 import qualified ExprSpec
 import qualified FitnessSpec
@@ -69,6 +70,7 @@ suites =
   , ("Constants",            ConstantsSpec.tests)
   , ("Analysis",             AnalysisSpec.tests)
   , ("Exact",                ExactSpec.tests)
+  , ("Exact, huge numbers",  HugeSpec.tests)
   , ("Links",                LinksSpec.tests)
   , ("LocalSearch",          LocalSearchSpec.tests)
   , ("Domain validity",      DomainSpec.tests)

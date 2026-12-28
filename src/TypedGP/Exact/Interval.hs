@@ -57,9 +57,13 @@ outward k lo hi
 point :: Double -> Interval
 point x = Interval x x
 
--- | The smallest interval of doubles around a rational.
+-- | The smallest interval of doubles around a rational. Beyond the largest
+-- double 'fromRational' gives an infinity, and 'toRational' of an infinity is
+-- the finite number 2^1024, so an infinite @d@ must never be compared: all that
+-- is known is that the number lies beyond the largest double.
 exact :: Rational -> Interval
 exact r
+  | isInfinite d = if r > 0 then Interval (nextDown d) d else Interval d (nextUp d)
   | toRational d == r = point d
   | toRational d < r = Interval d (nextUp d)
   | otherwise = Interval (nextDown d) d
@@ -146,7 +150,8 @@ evalInterval env = go
       Big op k lo hi body -> do
         Interval p p' <- go lo
         Interval q q' <- go hi
-        if p /= p' || q /= q' || p /= fromInteger (round p) || q /= fromInteger (round q) || q - p + 1 > fromInteger bigLimit
+        -- 'round' of an infinity is the finite number 2^1024, too.
+        if p /= p' || q /= q' || isInfinite p || isInfinite q || p /= fromInteger (round p) || q /= fromInteger (round q) || q - p + 1 > fromInteger bigLimit
           then Nothing
           else do
             parts <- mapM (\i -> evalInterval ((k, exact (fromInteger i)) : env) body) [round p .. round q :: Integer]
