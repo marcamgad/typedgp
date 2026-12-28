@@ -1,6 +1,6 @@
 # Handoff
 
-*End of step C1.3, 28 December 2026.* Check these statements before relying on them.
+*End of step C1.4, 28 December 2026.* Check these statements before relying on them.
 
 **Decided by Marc on 28 December 2026:** the V5 plan; step C1 before step B; the flagship claim as worded; PyOperon and data downloads for step B, but only after every licence (NIST's included) is
 listed and Marc confirms; published numbers may change. Rules: a failing test first, nothing outside the current sub-step, the frozen search untouched, stop and report after each sub-step.
@@ -17,7 +17,12 @@ results. Defect notices in 21 documents. The two contradictions about PySR resol
 **Done in C1.3.** `src/TypedGP/Files.hs`, `src/TypedGP/Exact/RegistryFile.hs`, `Json.hs`, `app/Main.hs`: a registry is updated only if it was read completely, and replaced in one step.
 `test/FilesSpec.hs`: 21 tests. `experiments/v5/redteam5/`: damaged files, gate, results. Gate passed. The audit accepts a registry without entries.
 
-**Failed or open.** Planted-bug gate 58%, coverage gate not met.
+**Done as W47.** `src/TypedGP/Exact/Lean.hs`, `Files.hs`: an old answer of Lean is never read as a new one. `test/FilesSpec.hs`: 5 tests.
+
+**Done in C1.4, second part.** `src/TypedGP/Exact/Standing.hs` (new), `Normal.hs`, `Decide.hs`, `Prove.hs`, `Check.hs`, `Registry.hs`: no proof of a claim that says nothing, and warnings. `test/MeaningSpec.hs`:
+70 tests. `experiments/v5/redteam6/`: two sets of claims, gate, results. Gate passed on both.
+
+**Failed or open.** The forged-registry gate prints FAIL since C1.4: 120 honest entries follow the old rules (W49). Planted-bug gate 58%, coverage gate not met.
 The repaired program still calls itself 0.3.0 (W41).
 
 **Not verified.** The Lean runs on the textbook, proof and zeta sets since the repairs: due at the end of C1. Anything on Linux or another computer. About 40 engine modules, not read. The blind test of version 3. What a person has reviewed.
@@ -27,4 +32,4 @@ NIST's terms of use.
 
 **Waiting for Marc:** permission to go on after this report.
 
-**Single next step:** the rest of C1.4 in [V5_ROADMAP.md](V5_ROADMAP.md): undefined sums and impossible assumptions (W26).
+**Single next step:** C1.5 in [V5_ROADMAP.md](V5_ROADMAP.md): claims that run without end or use up the memory (W30, W45). Only when Marc says so.

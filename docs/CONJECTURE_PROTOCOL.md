@@ -4,7 +4,7 @@
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -89,12 +89,16 @@ The history is the counterexample search history and the record of failed attemp
 | observed | nothing; or a search where no value satisfied the assumptions | any |
 | conjectured | a search with at least one admissible value and no counterexample | conditionally proved, symbolically derived, refuted |
 | conditionally proved | a proof valid where listed conditions hold | symbolically derived |
-| symbolically derived | a proof with no conditions left over | formally verified |
+| symbolically derived | a proof with no conditions left over, of a claim that speaks of some value | formally verified |
 | formally verified | a Lean proof with standard axioms only ([protocol](FORMAL_VERIFICATION_PROTOCOL.md)) | |
 | refuted | a counterexample | nothing |
 
 A counterexample for a proved claim, or a proof for a refuted one, would mean TypedGP is wrong.
 It leaves the status alone and is recorded as a contradiction, which the audit reports.
+
+**Warnings.** A proved entry lists what its proof rests on in the field `warnings`: places where a side is not defined, and sums that may have no terms. The field is there only if there is something to
+list; the audit compares it with what the statement calls for. `--investigate` adds it to files made before 28 December 2026. A claim for which no value is known that satisfies its assumptions, with both
+sides defined, is never recorded as proved, also not when Lean proves its statement.
 
 ## 5. The counterexample search
 

@@ -28,12 +28,13 @@
 -- are defined for every value, so that the hypothesis is never empty.
 module TypedGP.Exact.Prove
   ( Proof (..)
-  , prove
+  , derive
   , proveWith
   , renderProof
   , feasible
   , fitRational
   , defaultFuel
+  , conditionShown
   ) where
 
 #if !MIN_VERSION_base(4,20,0)
@@ -43,7 +44,7 @@ import Data.List (nub)
 import Data.Maybe (isJust, mapMaybe)
 import Data.Ratio (denominator, numerator)
 
-import TypedGP.Exact.Normal (Condition (..), Outcome (..), compareTerms, conditionsOf, normalForms)
+import TypedGP.Exact.Normal (Condition (..), Outcome (..), compareTerms, conditionVariables, conditionsOf, normalForms, replaceInCondition)
 import TypedGP.Exact.Poly
 import TypedGP.Exact.Term
 import TypedGP.Exact.Univariate (Decision (..), decideUnivariate, toRatFun)
@@ -60,8 +61,11 @@ renderProof (Proof steps) = unlines [ replicate (2 * d) ' ' ++ s | (d, s) <- ste
 defaultFuel :: Int
 defaultFuel = 7
 
-prove :: Claim -> Maybe Proof
-prove = proveWith defaultFuel
+-- | A derivation of the relation from the assumptions, wherever both sides are
+-- defined. It does not ask whether there are such values: that, and the name
+-- of proof, is for "TypedGP.Exact.Standing".
+derive :: Claim -> Maybe Proof
+derive = proveWith defaultFuel
 
 proveWith :: Int -> Claim -> Maybe Proof
 proveWith fuel c = Proof <$> closeGoal fuel (Goal (claimVariables c) (claimAssumptions c) (claimConclusion c))
@@ -116,6 +120,36 @@ closeBig fuel g0 =
        , (legend atomized ++) <$> byCertificate (atomGoal atomized)
        , if fuel >= 3 then byInduction fuel g else Nothing
        ])
+
+-- | Does a condition hold for all values of these types that satisfy these
+-- facts? A bound index becomes a whole-number variable between its limits.
+conditionShown :: Int -> [(String, Domain)] -> [Relation] -> Condition -> Bool
+conditionShown fuel vars facts cond = case cond of
+  NonZero t -> shown (Relation Unequal t (Num 0))
+  NonNegative t -> shown (Relation AtLeast t (Num 0))
+  Positive t -> shown (Relation Greater t (Num 0))
+  MayBeEmpty _ lo hi -> shown (Relation AtLeast hi lo)
+  Whole t -> whole t
+  Within k lo hi c ->
+    let used = map fst vars ++ termVariables lo ++ termVariables hi ++ concatMap termVariables (concatMap relationTerms facts) ++ conditionVariables c
+        k' = if k `elem` map fst vars then k ++ replicate (1 + maximum (map length used)) '\'' else k
+    in conditionShown fuel ((k', Integers) : vars) (Relation AtLeast (Var k') lo : Relation AtMost (Var k') hi : facts) (replaceInCondition k (Var k') c)
+  where
+    -- First with the facts about the variables concerned alone.
+    shown r =
+      let vs = nub (concatMap termVariables (relationTerms r))
+          near = [ f | f <- facts, all (`elem` vs) (concatMap termVariables (relationTerms f)) ]
+      in isJust (closeGoal fuel (Goal vars near r)) || (length near < length facts && isJust (closeGoal fuel (Goal vars facts r)))
+    whole t = case t of
+      Num r -> denominator r == 1
+      Var v -> lookup v vars `elem` [Just Naturals, Just Integers]
+      Neg a -> whole a
+      Add a b -> whole a && whole b
+      Sub a b -> whole a && whole b
+      Mul a b -> whole a && whole b
+      Pow a n -> n >= 0 && whole a
+      Fn Abs a -> whole a
+      _ -> False
 
 -- Normal form ---------------------------------------------------------------------------
 
@@ -423,30 +457,6 @@ atomFacts v (Big o k lo _ body)
                      ++ [ Relation AtLeast (Var v) (Num 1) | holdsFrom (Relation AtLeast body (Num 1)) ]
 atomFacts _ _ = []
 
--- | Substitute a term for a variable, keeping bound indices apart.
-replaceVar :: String -> Term -> Term -> Term
-replaceVar v r = go
-  where
-    go t = case t of
-      Var w | w == v -> r
-      Neg a -> Neg (go a)
-      Add a b -> Add (go a) (go b)
-      Sub a b -> Sub (go a) (go b)
-      Mul a b -> Mul (go a) (go b)
-      Div a b -> Div (go a) (go b)
-      Pow a n -> Pow (go a) n
-      Fn f a -> Fn f (go a)
-      Big o k lo hi body
-        | k == v -> Big o k (go lo) (go hi) body
-        | k `elem` termVariables r ->
-            let k' = head' [ c | c <- iterate (++ "'") (k ++ "'"), c `notElem` termVariables r, c `notElem` termVariables body ]
-            in Big o k' (go lo) (go hi) (go (replaceVar k (Var k') body))
-        | otherwise -> Big o k (go lo) (go hi) (go body)
-      _ -> t
-    head' xs = case xs of
-      (x : _) -> x
-      [] -> v
-
 -- Lowering bounds -----------------------------------------------------------------------------
 
 -- | Write each sum or product whose upper bound is @h + c@, for a whole
@@ -464,9 +474,11 @@ lowerGoal fuel g =
               let extra = [ replaceVar k (Add h (Num (fromInteger i))) body | i <- [1 .. c] ]
               in Just (foldl' (combine o) (Big o k lo h body) extra)
           -- From l + c is from l less c terms only when hi >= l + c - 1.
-          | o == SumOf, Just (l, c) <- split lo, valid lo hi ->
-              let first = [ replaceVar k (Add l (Num (fromInteger i))) body | i <- [0 .. c - 1] ]
-              in Just (foldl' Sub (Big o k l hi body) first)
+          -- These terms were not in the sum, so they must be shown to be defined.
+          | o == SumOf, Just (l, c) <- split lo, valid lo hi
+          , let first = [ replaceVar k (Add l (Num (fromInteger i))) body | i <- [0 .. c - 1] ]
+          , all (conditionShown (fuel - 1) (goalVars g) simpleFacts) (concatMap conditionsOf first) ->
+              Just (foldl' Sub (Big o k l hi body) first)
           | otherwise -> Nothing
         Neg a -> Neg <$> once a
         Pow a n -> (`Pow` n) <$> once a
@@ -518,13 +530,9 @@ byInduction fuel g = firstJust [ on v | (v, Naturals) <- goalVars g, inBounds v 
       let b = maximum (0 : bounds)
           from = Relation AtLeast (Var v) (Num (fromInteger b))
           Relation o lhs rhs = goalConclusion g
-          -- Defined for every value: the conditions outside the sums.
-          conditions = [ c | c <- conditionsOf lhs ++ conditionsOf rhs ]
-          conditionGoal c = Goal (goalVars g) (from : others) (case c of
-            NonZero t -> Relation Unequal t (Num 0)
-            NonNegative t -> Relation AtLeast t (Num 0)
-            Positive t -> Relation Greater t (Num 0))
-      _ <- mapM (closeGoal (fuel - 1) . conditionGoal) conditions
+      -- Defined for every value, inside the sums, too: the step uses the
+      -- claim at v, which says nothing where it is not defined.
+      if all (conditionShown (fuel - 1) (goalVars g) (from : others)) (conditionsOf lhs ++ conditionsOf rhs) then Just () else Nothing
       -- The base.
       let atBase = onRelation (expandBig . substitute [(v, fromInteger b)])
           baseGoal = Goal [ p | p@(w, _) <- goalVars g, w /= v ] (map atBase others) (atBase (goalConclusion g))

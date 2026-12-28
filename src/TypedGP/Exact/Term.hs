@@ -33,6 +33,7 @@ module TypedGP.Exact.Term
     -- * Values
   , exactValue
   , substitute
+  , replaceVar
   , termVariables
   , claimIsGround
     -- * The search language
@@ -209,6 +210,30 @@ substitute env = go
       Fn f a -> Fn f (go a)
       Big op k lo hi body -> Big op k (go lo) (go hi) (substitute [ p | p@(v, _) <- env, v /= k ] body)
       _ -> t
+
+-- | Substitute a term for a variable, keeping bound indices apart.
+replaceVar :: String -> Term -> Term -> Term
+replaceVar v r = go
+  where
+    go t = case t of
+      Var w | w == v -> r
+      Neg a -> Neg (go a)
+      Add a b -> Add (go a) (go b)
+      Sub a b -> Sub (go a) (go b)
+      Mul a b -> Mul (go a) (go b)
+      Div a b -> Div (go a) (go b)
+      Pow a n -> Pow (go a) n
+      Fn f a -> Fn f (go a)
+      Big o k lo hi body
+        | k == v -> Big o k (go lo) (go hi) body
+        | k `elem` termVariables r ->
+            let k' = head' [ c | c <- iterate (++ "'") (k ++ "'"), c `notElem` termVariables r, c `notElem` termVariables body ]
+            in Big o k' (go lo) (go hi) (go (replaceVar k (Var k') body))
+        | otherwise -> Big o k (go lo) (go hi) (go body)
+      _ -> t
+    head' xs = case xs of
+      (x : _) -> x
+      [] -> v
 
 termVariables :: Term -> [String]
 termVariables t = nub (go t)

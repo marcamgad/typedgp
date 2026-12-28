@@ -3,7 +3,7 @@
 -- stops at 0 and that division by zero gives 0, and knows nothing of how
 -- "TypedGP.Exact.Lean" makes it. Where a claim holds or fails at a point, its
 -- Lean statement must do the same.
-module LeanSpec (tests, evalLean) where
+module LeanSpec (tests, grid, randomClaims) where
 
 import Data.Char (isAlpha, isAlphaNum, isDigit, isSpace)
 import Data.List (isInfixOf)

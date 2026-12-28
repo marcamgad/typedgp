@@ -19,6 +19,7 @@
 | Red-team claims, third set | 4,831 | step C1.4, first part: meaning of Lean statements | spent on 28 December 2026 |
 | Forged registries | 4,810 entries, 84 files | step C1.2 | spent on 28 December 2026 |
 | Damaged registry files | 5,167 files | step C1.3 | spent on 28 December 2026 |
+| Claims that say nothing, first and second set | 7,890 + 7,890 | step C1.4, second part | spent on 28 December 2026 |
 
 **No unused set exists.** Rules for the next ones: made by someone else or by a frozen generator, hashed and published before the first run, run once, entered here. The V3 seeds already used are in
 [v3-results.md](v3-results.md).

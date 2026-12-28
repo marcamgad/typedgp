@@ -102,13 +102,41 @@ one, or the program ends with an error and not a byte has changed. One thing was
 **The gate program prints PASS.** The price: of six programs that write at once, usually one succeeds and the others end with an error and keep their result in a file of its own. **Not tested:** a
 power cut, a full disk, network folders, Linux and macOS.
 
+### 1f. Claims that say nothing, or rest on something, 28 December 2026
+
+A claim speaks only of values at which its assumptions hold and both sides are defined. 7,890 claims by a separate session, which was not told of the defect or the repair
+([set](../experiments/v5/redteam6/README.md)): 3,550 false, 1,250 of them with huge numbers; 1,700 true; 1,360 true but resting on undefined places or empty sums; 1,280 that say nothing. The pass rule,
+[run.py](../experiments/v5/redteam6/run.py), was fixed before the claims were seen. "Second set" is a fresh one from the same generator, run once with the final program.
+
+| By `--check` or `--prove` | Before the repair | After | Second set |
+|---|---:|---:|---:|
+| False claims accepted, of 3,550 | 0 | **0** | **0** |
+| True claims refuted, of 3,060 | 0 | **0** | **0** |
+| Claims that say nothing, plain "Proved", of 1,280 | **299** | **0** | **0** |
+| Claims that rest on something, plain "Proved", of 1,360 | **348** | **0** | **0** |
+| ... proved with a warning | 0 | 344 | 344 |
+| ... undecided | 1,012 | 1,016 | 1,016 |
+| True claims that rest on nothing, plain "Proved", of 1,700 | 771 | 749 | 729 |
+| ... proved with a needless warning | 0 | 13 | 8 |
+| ... undecided | 929 | 938 | 963 |
+
+"After" is the final program on the first set. **The gate prints PASS on both sets.** Most true claims stay undecided, before and after: 1,954 of 3,060 (64%). The repair itself costs 13 proofs and adds 13 needless warnings (W50, W51).
+
+**With Lean.** Of 60 claims that say nothing, Lean really proves 36, since `1/0` is 0 there. TypedGP now says of each that this shows nothing. Of 60 false claims Lean proves none.
+
+**One fault the gate did not judge.** After the first run, TypedGP was seen to say of one true claim, with `17/0` inside an empty sum, that it says nothing. That sentence was wrong; the verdict "not decided" was not.
+Cause: a condition that does not use the index was demanded even where the sum has no terms. Corrected, with 6 tests, before the second set was made.
+
+**The older gate of 1d now prints FAIL.** The audit refuses 120 of its 1,163 honest entries and 2 of its 15 honest files. The old program wrote them under the old rules: without warnings, or with other search counts or conditions.
+The same 120 claims recorded by the repaired program are all accepted, and still no serious forgery is (W49).
+
 | Other attempts, before the repair | Outcome |
 |---|---|
 | R01 `--check "log(1e400) > 1000"` | **broken, since repaired**: "Proved", and false. With `--conjecture` it is stored, and the audit accepts it |
 | R02 a hand-written Lean record for `x^2 >= 1` | **broken, since repaired**: the audit said all is well |
 | R03 `sum(k = 0 .. n - 1, 1) >= 1` sent to Lean | **broken, since repaired**: the claim is false at n = 0, the Lean statement means something else, and `norm_num` proves it |
-| R04 identities between sums of `1/k` from 0 | **broken**: "Proved" for sums that are never defined |
-| R05 impossible assumptions | "Proved" by `--prove` without a warning |
+| R04 identities between sums of `1/k` from 0 | **broken, since repaired**: "Proved" for sums that are never defined |
+| R05 impossible assumptions | **broken, since repaired**: "Proved" by `--prove` without a warning |
 | R06 a false proof through a sum with an undefined term | failed to find one |
 | R07 1,194 forged records of the project's own kinds | all caught |
 

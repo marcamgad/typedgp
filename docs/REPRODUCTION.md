@@ -4,7 +4,7 @@
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -32,14 +32,15 @@ bash experiments/v5/reproduce.sh quick    # without the tests and the two zeta r
 It builds, runs, and compares each result with the published one. The end of a good run:
 
 ```
-ok     tests: 1320 of 1320
+ok     tests: 1390 of 1390
 ok     zeta: 100 zeros, count complete
 ok     known results: 18 of 18
+...
+ok     sums that are never defined: not proved
+ok     impossible assumptions: not proved
+ok     a sum that may have no terms: a warning
 
-Known defects of this version. 'present' is expected until they are repaired:
-present R04  an identity of sums that are never defined is proved
-
-0 unexpected result(s), 1 known defect(s) present. Outputs are in dist-newstyle/reproduce/.
+0 unexpected result(s). Outputs are in dist-newstyle/reproduce/.
 ```
 
 A line that starts with `FAIL` is a result that did not repeat. The script then ends with exit code 1.

@@ -1,0 +1,180 @@
+F|not proved      forall j : int. j >= 0 => 4 * (prod(j = -1 .. j + 1, 1)) = 4 * (1 - 10^-20)
+F|not proved      forall u : real. log(exp((u - 5.18))) = abs((u - 5.18))
+F|not proved      forall n i : int. (n^2 - i^2) / (n - i) + n = n - i + n
+F|not proved      forall a : nat. prod(p = 1 .. a, exp(p)) > 1
+F|not proved      forall t : real. 2 + e^2 /= t^2 + e^2
+F|not proved      forall n : int. n > -1 => prod(n = 1 .. n, n) = prod(n = 1 .. n - 1, n) * n
+F|not proved      forall k : nat, j : int. j > k + 1 => sum(k = j .. k + 1, 1) < 0
+F|not proved      forall j : nat. sum(n = 1 .. j, log(n)) + e^2 > 0 + e^2
+F|not proved      forall t : real. t /= 0 => -14 = sqrt(196)
+F|not proved      forall p : int, n y : nat. n <= p + 1, y /= 0 => 8 * (sum(p = n .. p, 1)) = 8 * (p - (n - 1) - 1/2)
+F|not proved      forall i p : nat. p > i + 1 => sum(a = p .. i + 1, 1) < 0
+F|not proved      forall w : real. sqrt(-abs(w)) /= 0
+F|not proved      forall m : nat. m - (m + 23) + pi = 0 + pi
+F|not proved      forall k : nat. 1 < prod(b = 1 .. k, exp(b))
+F|not proved      forall c : real. c >= sqrt(c)
+F|not proved      forall a : nat, v : real. (a + 1) / (a^2 + 2) = 0
+F|not proved      forall a : int. a < 0 => a = 19
+F|not proved      forall y s : rat. log(y * s) = log(y) * log(s)
+F|not proved      forall q : nat. sum(k = 1 .. q, abs(k - 5)) > 0
+F|not proved      forall b : int. b >= 1 => prod(b = 0 .. b - 1, 1) = 1 + 10^-40
+F|not proved      forall j : nat. sum(j = 1 .. j, 1 / (j - 5)) >= 0
+F|not proved      forall m : nat. m /= 28 => (28 - m) * ((m^2 + 1) / (28 - m)) = (m^2 + 1) - 10^-40
+F|not proved      forall t : real. (27 - 1 * t) >= 0 => 1 < exp((27 - 1 * t))
+F|not proved      forall m : int. m >= 0 => sum(k = 1 .. m, 1 / (k - 6)) >= 0
+F|not proved      forall b : int. b > -1 => sum(b = 1 .. b - 2, 1) = b - 2
+F|not proved      forall m : int. m <= 4 => sum(b = 0 .. m, (b - 3)^-1) >= 0
+F|not proved      forall a s : rat. a <= 15, s <= 7, a + s >= 15 + 7 => 9 * (15) > 9 * (a)
+F|not proved      forall i : nat. i - (i + 2) + pi = 0 + pi
+F|not proved      forall m : int. sum(b = 1 .. m, sin(b)^2 + cos(b)^2) + m = m + m
+F|not proved      forall u : real. sum(i = 1 .. u, 1) = u
+F|not proved      forall s : real. sin((2.33 * s - 1)) >= 1 => s = 1 / 2.33
+F|not proved      forall x v : real. x <= 24, v <= 16, x + v >= 24 + 16 => x + v > 24 + 16
+F|not proved      forall k : nat. 4 * (sum(p = 1 .. k, log(p))) > 4 * (0)
+F|not proved      forall a : real. a >= 1 => 1 / a < 1
+F|not proved      forall n : int. n >= 0 => sum(n = 1 .. n, 1 / (n - 3)) < 0
+F|not proved      forall j : int. j >= 0 => sum(b = 1 .. j / 3, 1) + pi = j / 3 - 1/1000 + pi
+F|not proved      forall q : nat. (5 * q - 5 * 9)^2 <= 0 => q > 9
+F|not proved      forall q : nat. 1 + pi < prod(k = 1 .. q, exp(k)) + pi
+F|not proved      forall j : nat, v : real. sum(p = 1 .. j, log(p)) > 0
+F|not proved      forall k : nat. k >= 3 => sum(n = 1 .. 2 * k, 2 * n + 1) = 4 * k^2 + 4 * k + 1
+F|not proved      forall c : real. c > 3 => sum(i = 1 .. c, 1) = 3
+F|not proved      forall k : nat. k > -1 => sum(k = 1 .. k - 2, k^2) = (1/3) * k^3 - (3/2) * k^2 + (13/6) * k - 1
+F|not proved      forall k : nat. 8 * (1) < 8 * (prod(p = 1 .. k, exp(p)))
+F|not proved      forall s : real. (7.48 * s - (3/9)) > 0 => log((7.48 * s - (3/9))) < (7.48 * s - (3/9)) - 1
+F|not proved      forall c : rat. ((8/2) * c + 2.32) >= 0 => ((8/2) * c + 2.32) > 0
+F|not proved      forall a : nat. a > 0 => prod(a = 2 .. a, 1) = 1 + 10^-20
+F|not proved      forall j : nat. (j - 15) <= 0, (j - 15) >= 0 => cos((j - 15)) < 1
+F|not proved      forall a : nat. a - (a + 15) = 0
+F|not proved      forall m : nat. m >= 4 => sum(m = 1 .. m, sum(p = 1 .. m - 2, 1)) = (1/2) * m^2 - (3/2) * m
+F|not proved      forall t : real. abs(((1/5) * t - 9)) <= 0 => t + cos(t) /= 9 / (1/5) + cos(t)
+F|not proved      forall b : rat. sqrt(abs(b)) <= 0 => b + 3 /= 0 + 3
+F|not proved      forall w z : real, x : nat. x /= 0 => 8 * (4 * w^2 + 4 * z^2) > 8 * (8 * w * z)
+F|not proved      forall m : int. m >= 1 => 1 / m < 1
+F|not proved      forall j : int. j > 0 => prod(m = 3 .. j + 1, 0) + cos(j) = 0 + cos(j)
+F|not proved      forall u : real, x : rat. cos((5.34 * u - 3.2)) + cos(u) /= 0 + cos(u)
+F|not proved      forall i : nat. i / 5 * 5 < i
+F|not proved      sqrt(625) + 3 = -25 + 3
+F|not proved      forall u : real. u >= 1 => 1 > 1 / u
+F|not proved      forall p : nat. 0 <= sum(k = 1 .. p, 1 / (k - 4))
+F|not proved      forall b : rat. sum(j = -2 .. b, 9 * j^2 - 7 * j + 3) = 3 * b^3 + b^2 + b + 75
+V|PROVED IN LEAN  (nlinarith with squares) forall z x : real. z <= 29, x <= 39, z + x > 29 + 39 => z * x + e^2 /= 29 + e^2
+V|not proved      forall c : real. zeta(c / c) + c^2 = 6 + c^2
+V|not proved      0 < sum(k = 1/2 .. 4, k)
+V|not proved      forall i b : int. i < 3, b /= 0 => sum(i = 1 .. (2 * i + 1) / 2, 1) >= i
+V|PROVED IN LEAN  (nlinarith with squares) forall a : int. 8 * a = 8 * 21 + 1 => a + e^2 > 21 + e^2
+V|not proved      forall m : int. abs((m - 12)) <= 0 => (29/2) = (m - 12) / (m - 12)
+V|PROVED IN LEAN  (positivity) forall w : real. 1 / (sqrt((w + 4)) * sqrt(-(w + 4))) /= 0
+V|PROVED IN LEAN  (nlinarith with squares) forall k : nat. k <= -1 => sum(k = -1 .. k + 1, 1 / (k + 3) - 1 / (k + 4)) = (1/2) - 1 / (k + 5)
+V|PROVED IN LEAN  (nlinarith with squares) forall a : nat. a < 0 => a = 24
+V|not proved      forall k : nat. k = -3 => sum(k = (1/2) .. k, k) >= 0
+V|PROVED IN LEAN  (nlinarith with known facts) forall i : nat. sqrt(-((i^2 - 21)^2)) = 0
+V|PROVED IN LEAN  (nlinarith with known facts) forall z : rat. sqrt(-((z^2 - 3)^2)) + z = 0 + z
+V|PROVED IN LEAN  (facts from the hypotheses) forall t : real. (15 - 7 * t) = 0 => 1 / (15 - 7 * t) = 0
+V|PROVED IN LEAN  (nlinarith with squares) forall m : int. m > 4, m < 4 + 1 => m > 4 - 1
+V|not proved      forall u : rat. sqrt(-(cos((u - 4.45))^2)) > 0
+V|PROVED IN LEAN  (simp with known facts) forall a : real. exp((6 * a - 44)) = -17 => 5 * (0) /= 5 * (a)
+V|not proved      forall b : rat. b /= 0 => 3 + pi = sum(n = 1 .. 7/2, 1) + pi
+V|not proved      forall a : int. 10 * a = 10 * 40 + 1 => a + cos(a) = 40 + cos(a)
+V|PROVED IN LEAN  (nlinarith with squares) forall i : nat. i <= -2 => sum(i = -2 .. i - 1, 2 * i) + e^2 = i^2 - i - 6 + e^2
+V|PROVED IN LEAN  (facts from the hypotheses) forall s : rat. s^2 = 19 => 1 / (s^2 - 19) + s^2 = 41 + s^2
+V|PROVED IN LEAN  (simp with known facts) forall a : real. exp((6 * a - 44)) < 0 => a /= 44 / 6
+V|not proved      forall a : nat. a = -1 => sum(j = (1/2) .. a, j) = 0
+V|PROVED IN LEAN  (nlinarith with squares) forall j : nat. j - 1 < -2 => sum(j = -2 .. j - 1, 6 * j - 2) + cos(j) = 0 + cos(j)
+V|PROVED IN LEAN  (simp with known facts) forall a : real. abs(cos((2 * a + 9.66))) >= 1 + (12/2) => 0 > a
+V|not proved      sum(j = 1/2 .. 3, j) > 0
+V|PROVED IN LEAN  (nlinarith with squares) forall z x : real. z^2 + x^2 < 0 => z /= 0
+V|not proved      forall a : real. zeta(cos(a)^2 + sin(a)^2) + 3 > 1 + 3
+V|PROVED IN LEAN  (nlinarith with squares) forall p : nat. p^2 = 41 => 3 * (p^2) > 3 * (1)
+V|not proved      forall b : int. b = 9 => (9 - b) / (9 - b) = 0
+V|PROVED IN LEAN  (facts from the hypotheses) forall v : rat, z : nat. z >= 0 => 5 * (1 / (sqrt(-abs((v - (24/11)))))) /= 5 * ((6/9))
+V|not proved      forall b : nat. b >= 1, b <= 3 => sum(b = (1/2) .. b, b) + cos(b) = 0 + cos(b)
+V|PROVED IN LEAN  (facts from the hypotheses) forall n : nat. 10 * n = 10 * 23 + 1 => 8 * (n) = 8 * (23)
+V|PROVED IN LEAN  (nlinarith with squares) forall b w : rat. b < w, w < b => 0 + b^2 /= b + w + b^2
+V|PROVED IN LEAN  (nlinarith with known facts) forall m : int. sqrt(-((m^2 - 13)^2)) = 0
+V|PROVED IN LEAN  (facts from the hypotheses) forall a : nat. a^2 = 43 => 7 = a
+V|PROVED IN LEAN  (simp with known facts) forall w : real. exp((6.77 * w + 4.25)) = -6 => 0 + pi /= w + pi
+V|PROVED IN LEAN  (simp with known facts) forall v : real. abs(((6/9) * v - (38/11))) <= -4 => v + v^2 > 0 + v^2
+V|not proved      log(720) = sum(k = 0 .. 6, log(k))
+V|PROVED IN LEAN  (facts from the hypotheses) forall b : int. b = 0 => 5 / b = 0
+V|not proved      forall j : int. j > 2, j <= 3 => sum(j = 1 .. (2 * j + 1) / 2, 1) >= j
+V|PROVED IN LEAN  (nlinarith with squares) forall q : int, y : rat. q^2 = 2 => q^2 > 1
+V|not proved      forall q : nat. sum(k = -3 .. 3, zeta(k)) = q
+V|not proved      forall q t : nat. q >= 4, t > 5 => sum(p = 1 .. q, 2 / (p - 4)) >= 0
+V|not proved      forall z : real. 2 * z = 5 => sum(z = 1 .. z, 1) + e^2 = 0 + e^2
+V|not proved      forall t : real. (15 - 7 * t) = 0 => (15 - 7 * t) * ((t + 9) / (15 - 7 * t)) = 0
+V|PROVED IN LEAN  (nlinarith with squares) forall x : rat. log(-((x + 6.68)^2)) = 59
+V|PROVED IN LEAN  (nlinarith with squares) forall q : int. q^2 = 43 => q^3 + q^2 = 43 * q + q^2
+V|PROVED IN LEAN  (nlinarith with squares) forall q : int. q^2 = 43 => q^2 > 1
+V|PROVED IN LEAN  (norm_num) forall p : nat, w : rat. w <= 0 => 5 * log(w) = sum(j = 1 .. 5, log(w))
+V|PROVED IN LEAN  (field_simp, ring) forall m b : int. m = b => (m^2 - b^2) / (m - b) = m + b
+V|PROVED IN LEAN  (nlinarith with squares) forall w : rat. (w + (27/9)) < -0.34 => exp(log((w + (27/9)))) + e^2 = (w + (27/9)) + e^2
+V|not proved      forall q : int. q < -2 => sum(q = 1 .. (2 * q + 1) / 2, 1) >= q
+V|PROVED IN LEAN  (simp with known facts) forall u : real. exp(u) = 0 => u /= 9
+V|PROVED IN LEAN  (nlinarith with squares) forall n : nat. n^2 = 53 => n > 0
+V|not proved      forall u : rat. u = -5.21 => 6 * ((u + 5.21)^-1) = 6 * (4)
+V|not proved      0 + 3 = sum(k = -7 .. 7, 1 / k) + 3
+V|PROVED IN LEAN  (simp with known facts) forall w : real, x : nat. abs(cos((w + (12/9)))) >= 1 + 16 => w = 0
+V|not proved      forall v : real. v <= 0 => 0 = 1 / sqrt(v)
+V|not proved      forall b : real. (29 * b + (4/7)) = 0 => (29 * b + (4/7)) * ((b + 1) / (29 * b + (4/7))) = 0
+V|PROVED IN LEAN  (nlinarith with squares) forall a b : real. a < b, b < a => a + b < 44
+T+|not proved      forall c : real, x : nat. x > 6 => (4.82 - 9 * c) / (4.82 - 9 * c) = 1
+T+|not proved      forall m : int. (8 * m - 8 * 18) * (8 * m - 8 * 18)^-1 = 1
+T+|not proved      forall n : int. n >= 0 => sum(j = 1 .. n, sum(a = 1 .. j / 2, 1)) = 0
+T+|PROVED IN LEAN  (facts from the hypotheses) forall x : rat. (3.58 * x - 28) >= 0 => log((3.58 * x - 28)) <= (3.58 * x - 28) - 1
+T+|not proved      forall k : rat. k <= 5 => sum(k = 0 .. 0 - k + 4, k^2) = 0 - (1/3) * k^3 + (9/2) * k^2 - (121/6) * k + 30
+T+|not proved      forall j : nat. j <= 1 => zeta(j) + 3 = -1 / 2 + 3
+T+|PROVED IN LEAN  (positivity) forall p : nat. p <= 1 => sum(a = 1 .. p, sqrt(1 - a)) >= 0
+T+|not proved      forall i t : rat. i >= 0, t > 9 => sum(i = -2 .. i, i) = (1/2) * i^2 + (1/2) * i - 3
+T+|PROVED IN LEAN  (simp with known facts) forall x : real. (2 * x + 1) / (2 * x + 1) = 1
+T+|not proved      forall n : rat. n >= 2 => sum(m = 1 .. n, m) = (1/2) * n^2 + (1/2) * n
+T+|not proved      forall m : nat. m >= 0 => sum(m = 1 .. m / 2, 1) = m / 2
+T+|PROVED IN LEAN  (nlinarith with known facts) forall t w : rat. w > 6 => sqrt(cos((11 * t + 2)) - 1) = 0
+T+|not proved      forall b : int. b /= 0 => sum(p = 1 .. 4 / b, 1) >= 0
+T+|PROVED IN LEAN  (positivity) forall j : nat, b : int. b /= 0 => sum(p = 1 .. j, abs(p - 4)) >= 0
+T+|PROVED IN LEAN  (field_simp, ring) forall t c : real. (t^2 - c^2) / (t - c) + 3 = t + c + 3
+T+|PROVED IN LEAN  (simp with known facts) forall y : real. sin(y) / sin(y) + cos(y) = 1 + cos(y)
+T+|PROVED IN LEAN  (nlinarith with known facts) forall v : real. sqrt((v - (13/3)))^4 = (v - (13/3))^2
+T+|PROVED IN LEAN  (positivity) forall p : nat, x : real. x > 4 => sum(j = 1 .. p, sqrt(6 - j)) + 3 >= 0 + 3
+T+|not proved      forall z : rat. z >= 4 => sum(m = 1 .. z, 1) = z
+T+|PROVED IN LEAN  (positivity) forall m : int. m <= -1 => sum(m = 1 .. m, sum(k = m .. 3, 1)) + m^2 >= 0 + m^2
+T+|not proved      forall q : nat. sum(b = 1 .. q, log(b)) = log(prod(b = 1 .. q, b))
+T+|not proved      forall b : nat, w : rat. b >= 1, w > 4 => zeta(b) > 1
+T+|PROVED IN LEAN  (norm_num) forall v : real, z : nat. log(1 / (v + (33/7))) = -log((v + (33/7)))
+T+|not proved      forall i : int, b : real. i >= 0, b /= 0 => i / 2 = sum(i = 1 .. i / 2, 1)
+T+|PROVED IN LEAN  (norm_num) forall i : nat, z : real. sum(p = 1 .. 6, log(z)) = 6 * log(z)
+T+|not proved      forall m : nat. m < 4 => sum(m = 1 .. m, prod(a = 1 .. m, a)) >= m
+T+|not proved      forall s : real. sum(k = 1 .. s, 1) >= s
+T+|PROVED IN LEAN  (norm_num) forall p : nat. prod(q = 1 .. p, sum(m = q .. q, 1)) + 3 = 1 + 3
+T+|not proved      forall m : int. m >= 0 => sum(m = 1 .. m / 2, 1) + m^2 = m / 2 + m^2
+T+|not proved      forall i : int. i /= 0 => 3 * (sum(j = 1 .. 2 / i, 1)) >= 3 * (0)
+T+|not proved      forall p : nat. p >= 0 => sum(p = 1 .. p / 2, 1) = p / 2
+T+|PROVED IN LEAN  (norm_num) forall v : real. 0 + v^2 = sum(v = 5 .. 0, 1 / v) + v^2
+T+|not proved      forall n : int. n >= 1 => sum(a = 1 .. n / 2, 1) = n / 2
+T+|not proved      forall b : rat. b > 3, b < 5 => sum(q = 1 .. b, 1) = 4
+T+|not proved      forall a : nat, u : rat. sum(b = 1 .. a, 1 / u) + cos(a) = a / u + cos(a)
+T+|PROVED IN LEAN  (simp with known facts) forall i : nat. (5 * i - 5 * 2)^-3 * (5 * i - 5 * 2)^4 = (5 * i - 5 * 2)
+T+|PROVED IN LEAN  (norm_num) forall p : nat. p = sum(m = 1 .. p, sin(m)^2 + cos(m)^2)
+T+|not proved      forall n : nat, k : int. k > n => 3 * (sum(n = k .. n, 2 * n - 1)) = 3 * (0)
+T+|PROVED IN LEAN  (nlinarith with known facts) forall v : real. sqrt(-((v^2 - 19)^2)) + 3 = 0 + 3
+T+|not proved      forall i : nat. i > 1 => sum(a = 1 .. i / 2, 1) = i / 2
+T|not proved      forall b : nat, t : rat. b >= 5 => sum(j = 1 .. b, t * j) = t * b * (b + 1) / 2
+T|PROVED IN LEAN  (nlinarith with squares) forall b : real. 16 * b = 16 * 19 + 1 => b > 19
+T|PROVED IN LEAN  (nlinarith with squares) forall y s : rat. y <= 3, s <= 3, y + s >= 3 + 3 => s - 3 + y^2 = 0 + y^2
+T|not proved      forall j : int. (7 * j - 7 * 13)^4 = 0 => 13 + 3 = j + 3
+T|PROVED IN LEAN  (ring) forall v x : rat, s : int. s >= 0 => (v + x)^2 = v^2 + 2 * v * x + x^2
+T|PROVED IN LEAN  (simp with known facts) forall t : real. (15 - 7 * t) > 0 => (15 - 7 * t)^-2 > 0
+T|PROVED IN LEAN  (simp with known facts) forall v : real. v >= 0 => sqrt(v) <= v + 1
+T|not proved      forall y : rat. y /= 0 => 8 * (prod(k = 1 .. 6, k)) = 8 * (720)
+T|not proved      forall a : nat. zeta(a + 9) > zeta(a + 10)
+T|PROVED IN LEAN  (norm_num) sin(36)^2 + cos(36)^2 = 1
+T|not proved      forall c : rat. c^4 = 0 => exp(c) = 1
+T|not proved      forall i m : int. m >= 1, m + 2 < i => 6 * (sum(i = 1 .. m + 2, i) + sum(i = m + 2 + 1 .. i, i)) = 6 * (sum(i = 1 .. i, i))
+T|PROVED IN LEAN  (simp with known facts) forall v : real. v >= 9 => 9 * (1 / v) <= 9 * (1 / 9)
+T|PROVED IN LEAN  (nlinarith with known facts) forall b : rat. (b + 24) + 1 <= exp((b + 24))
+T|not proved      zeta(3) > 1
+T|not proved      forall x : rat. log(1 + (3.58 * x - 28)^2) >= 0
+T|PROVED IN LEAN  (positivity) forall t : real, z : int. t^2 + 4 > 0
+T|PROVED IN LEAN  (field_simp, ring) forall k j : int. k /= j => (k^2 - j^2) / (k - j) + k^2 = k + j + k^2
+T|not proved      zeta(7) > 1
+T|PROVED IN LEAN  (positivity) forall c : rat. exp(((36/11) * c + 10)) > 0

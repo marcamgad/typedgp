@@ -164,7 +164,7 @@ tests =
   , ("a counterexample respects the assumptions and the types", case verdict "forall n : nat. n >= 3 => n^2 < 4 n" of
       Refuted _ [("n", r)] -> r >= 3 && r == fromIntegral (round r :: Integer)
       _ -> False)
-  , ("false assumptions make a claim without variables true", proved (verdict "1 > 2 => pi = 3"))
+  , ("false assumptions prove nothing", case verdict "1 > 2 => pi = 3" of { Undecided why -> "says nothing" `isIn` why; _ -> False })
   , ("verdicts are written", all (not . null . renderVerdict . verdict) claims)
 
   -- The counterexample search
@@ -317,12 +317,12 @@ tests =
   , ("a rational closed form is fitted", P.fitRational [ (m, fromInteger (m * (m + 1)) / 2) | m <- [0 .. 20] ] == Just ([0, 1 / 2, 1 / 2], [1])
                                           && P.fitRational [ (m, 1 / fromInteger (m + 1)) | m <- [0 .. 20] ] /= Nothing
                                           && P.fitRational [ (m, 2 ^ m) | m <- [0 .. 20] ] == Nothing)
-  , ("every development claim is proved", all (isJustProof . P.prove . claimOf) PS.proofDevelopment)
-  , ("no false development claim is proved", not (any (isJustProof . P.prove . claimOf) PS.proofDevelopmentFalse))
-  , ("hand-made false claims are not proved", not (any (isJustProof . P.prove . claimOf)
+  , ("every development claim is proved", all (isJustProof . P.derive . claimOf) PS.proofDevelopment)
+  , ("no false development claim is proved", not (any (isJustProof . P.derive . claimOf) PS.proofDevelopmentFalse))
+  , ("hand-made false claims are not proved", not (any (isJustProof . P.derive . claimOf)
       [ "forall n : nat. sum(k = 1 .. n, k) = n^2", "forall n : nat. prod(k = 1 .. n, 2) >= 2 n", "forall x : real. abs(x) <= x"
       , "forall n : nat. n >= 1 => sum(k = 1 .. n, 1 / k) <= 2", "forall x y : real. x y <= (x^2 + y^2) / 3" ]))
-  , ("hand-made true claims are proved", all (isJustProof . P.prove . claimOf)
+  , ("hand-made true claims are proved", all (isJustProof . P.derive . claimOf)
       [ "forall n : nat. sum(k = 0 .. n, 4 k) = 2 n (n + 1)", "forall x : real. abs(x + 1) <= abs(x) + 1"
       , "forall n : nat. n >= 1 => prod(k = 1 .. n, 3) >= n + 2", "forall x : real. x^2 + 2 > 2 x" ])
   ]

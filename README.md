@@ -114,7 +114,7 @@ the time had the right form **21 times out of 23**; those below 50%, 12 out of 3
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -184,7 +184,8 @@ cabal run typedgp -- --prove "forall n : nat. prod(j = 1 .. n, 3) >= 2 n + 1"
 ```
 
 ```
-Proved.
+Proved, with a warning:
+  a product from 1 to n can have no term, and then counts as 1
 Induction on n from 0.
   At n = 0:
     Both sides have the same normal form.
@@ -498,7 +499,7 @@ src/TypedGP/
   Laws.hs             the benchmark truths as formulas
 app/Main.hs           the command line
 bench/Main.hs         the benchmark
-test/                 1320 assertions, no test framework
+test/                 1390 assertions, no test framework
 ```
 
 Four properties hold throughout, and are the reason the code is shaped this way:
@@ -580,7 +581,7 @@ including the part that is actually hard — making crossover type-aware so a
 cabal test
 ```
 
-1320 hand-written assertions, with no test framework, because the
+1390 hand-written assertions, with no test framework, because the
 zero-dependency rule applies to the tests too. They check properties rather than
 examples wherever possible: column evaluation is bit-identical to the
 interpreter, solving never makes a formula worse, the formula shown has the error

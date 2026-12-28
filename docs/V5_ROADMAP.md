@@ -38,7 +38,7 @@ The plan of record puts step B before step C. **Swapped, approved on 28 December
 | C1.1 | `Interval.exact` outside the range of doubles | red team with a **new** generator, 3,000 or more false claims, a third with huge numbers: 0 accepted, 0 true ones refuted. **Done, 28 December 2026: met in the first round** |
 | C1.2 | the audit marks Lean records "not checked again" and fails on them without `--recheck` | `forged.json` refused; new kinds of forgery, written by someone else. **Done, 28 December 2026** ([report](RED_TEAM_REPORT.md), 1d) |
 | C1.3 | registry: stop on any reading error, write safely | damaged file unchanged, exit 1. **Done, 28 December 2026** ([report](RED_TEAM_REPORT.md), 1e) |
-| C1.4 | bounds with subtraction; conditions inside sums; impossible assumptions labelled | F3, F4 examples; a table of every difference between Lean's functions and TypedGP's, one test each. **Bounds: repaired on 28 December 2026** ([report](RED_TEAM_REPORT.md), 1c). The rest is open |
+| C1.4 | bounds with subtraction; conditions inside sums; impossible assumptions labelled | F3, F4 examples; a table of every difference between Lean's functions and TypedGP's, one test each. **Bounds: repaired on 28 December 2026** ([report](RED_TEAM_REPORT.md), 1c). **The rest: repaired on 28 December 2026** (1f) |
 | C1.5 | limits on the size of numbers | F7 examples answered in 1 s |
 | C1.6 | tests for the 15 surviving bugs | 80% or more of a **new** list of bugs caught; 90% of expressions run |
 

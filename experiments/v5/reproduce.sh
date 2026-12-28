@@ -4,7 +4,7 @@
 #   bash experiments/v5/reproduce.sh quick    without the tests and the two zeta runs, about 1 minute
 # Needs GHC (9.6 to 9.10) and cabal on the PATH, nothing else. Changes no file outside dist-newstyle.
 cd "$(dirname "$0")/../.." || exit 1
-out=dist-newstyle/reproduce; mkdir -p "$out"; bad=0; known=0
+out=dist-newstyle/reproduce; mkdir -p "$out"; bad=0
 say() { printf '%-6s %s\n' "$1" "$2"; }
 want() { # name, file, text that must be in it (runs of spaces count as one)
   if tr -d '\r' < "$out/$2" | tr -s ' ' | grep -qF -- "$3"; then say ok "$1"; else say FAIL "$1   (expected: $3; see $out/$2)"; bad=$((bad+1)); fi; }
@@ -32,7 +32,7 @@ if [ -s "$out/cores1.txt" ] && cmp -s "$out/cores1.txt" "$out/cores4.txt"; then 
 if [ "$1" != quick ]; then
   for k in 1 2 3 4; do "$tests" $k 4 +RTS -N2 > "$out/test$k.txt" 2>&1 & done; wait
   passed=$(awk '/assertions passed/{p+=$1} END{print p+0}' "$out"/test?.txt); total=$(awk '/assertions passed/{t+=$3} END{print t+0}' "$out"/test?.txt)
-  if [ "$passed" = 1320 ] && [ "$total" = 1320 ]; then say ok "tests: 1320 of 1320"; else say FAIL "tests: $passed of $total, expected 1320 of 1320"; bad=$((bad+1)); fi
+  if [ "$passed" = 1390 ] && [ "$total" = 1390 ]; then say ok "tests: 1390 of 1390"; else say FAIL "tests: $passed of $total, expected 1390 of 1390"; bad=$((bad+1)); fi
   "$bench" --zeros-check > "$out/zeros.txt" 2>&1 & "$bench" --riemann > "$out/riemann.txt" 2>&1 & wait
   want "zeta: 100 zeros, count complete"            zeros.txt "complete (count equals enclosures): True"
   want "known results: 18 of 18"                    riemann.txt "checked in full: 18 of 18"
@@ -44,9 +44,11 @@ want "the 129 discoveries without Lean confirmed" discoveries.txt "148 of 277 en
 printf '{"entries": [], "note": "caf\351"}' > "$out/damaged.json"; cp "$out/damaged.json" "$out/damaged-copy.json"
 "$cli" --conjecture "1 = 1" --registry "$out/damaged.json" > "$out/damaged.txt" 2>&1
 if [ $? = 1 ] && cmp -s "$out/damaged.json" "$out/damaged-copy.json"; then say ok "a damaged registry is left as it is"; else say FAIL "a damaged registry is left as it is"; bad=$((bad+1)); fi
-echo; echo "Known defects of this version. 'present' is expected until they are repaired:"
-"$cli" --prove "forall n : nat. 2 * sum(k = 0 .. n, 1/k) = sum(k = 0 .. n, 1/k) + sum(k = 0 .. n, 1/k)" > "$out/defect4.txt" 2>&1
-if grep -q '^Proved' "$out/defect4.txt"; then say present "R04  an identity of sums that are never defined is proved"; known=$((known+1))
-elif grep -q '^No proof found' "$out/defect4.txt"; then say gone R04; else say FAIL "R04, see $out/defect4.txt"; bad=$((bad+1)); fi
-echo; echo "$bad unexpected result(s), $known known defect(s) present. Outputs are in $out/."
+"$cli" --prove "forall n : nat. 2 * sum(k = 0 .. n, 1/k) = sum(k = 0 .. n, 1/k) + sum(k = 0 .. n, 1/k)" > "$out/undefined.txt" 2>&1
+want "sums that are never defined: not proved"     undefined.txt "Not decided:"
+"$cli" --prove "forall x : real. x > 1, x < 0 => x^2 < 0" > "$out/impossible.txt" 2>&1
+want "impossible assumptions: not proved"          impossible.txt "Not decided:"
+"$cli" --prove "forall n : nat. sum(k = 1 .. n, k) = n * (n + 1) / 2" > "$out/empty.txt" 2>&1
+want "a sum that may have no terms: a warning"     empty.txt "Proved, with a warning"
+echo; echo "$bad unexpected result(s). Outputs are in $out/."
 [ "$bad" = 0 ]

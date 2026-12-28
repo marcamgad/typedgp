@@ -4,7 +4,7 @@
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -69,7 +69,27 @@ theorem claim : ∀ (x : ℝ), (x - (1 : ℝ)) ≠ 0 → (((x ^ 2) - (1 : ℝ)) 
 
 **Limits are where the two languages differ most.** In ℕ, `0 - 1` is 0. Until 28 December 2026 limits were always written in ℕ, so a range `0 .. n - 1` that is empty at
 n = 0 had one term in Lean, and Lean proved a false claim ([V5_AUDIT.md](V5_AUDIT.md), F3). A condition from inside a sum is assumed only where the sum has terms:
-`(1 ≤ n → x ≠ 0)`. One that uses the index is not stated at all (F4, open).
+`(1 ≤ n → x ≠ 0)`. One that uses the index is not stated: the theorem then says more than the claim, which is safe for a false claim.
+
+**Every known difference between Lean's functions and TypedGP's.** Lean's functions have a value everywhere. So Lean can prove a statement about places where the claim says nothing, and such a proof
+shows nothing. Since 28 December 2026 every proof, also one by Lean, first passes one check (`TypedGP.Exact.Standing`): is there a value the claim speaks of, and what does the proof rest on?
+
+| Lean with Mathlib | TypedGP | What happens to a claim that depends on it | Test (`MeaningSpec` unless named) |
+|---|---|---|---|
+| `x / 0 = 0` | undefined | "says nothing" if no value is left, otherwise the divisor is named | Lean's 1/0 = 0; a divisor that can be 0 is named |
+| `0 ^ (-1) = 0` | undefined | the same | Lean's 0^-1 = 0; a power's base |
+| `log 0 = 0` | undefined | the same | Lean's log(0) = 0 |
+| `log (-x) = log x` | undefined | the same | Lean's log(-x) = log(x); a logarithm's argument |
+| `sqrt (-x) = 0` | undefined | the same | Lean's sqrt(-x) = 0; a root's argument |
+| `riemannZeta 1` is a number | undefined | the same | Lean's zeta(1); zeta's argument |
+| any of these for one index of a sum or product | the whole sum is undefined | the same; the condition reads "for every k from .. to .." | six tests "inside a sum" or "inside a product" |
+| in ℕ, `0 - 1 = 0` | -1 | written in ℝ or ℤ, never cut off | Lean's natural 0 - 1 = 0; `LeanSpec`: 6 tests of limits |
+| in ℕ, `1 / 2 = 0` | 1/2 | written in ℝ; in a limit refused | Lean's natural 1 / 2 = 0; `LeanSpec`: a limit that may be no whole number |
+| a limit must have a whole type | a limit that is not whole is undefined | Lean gets `sorry`; TypedGP names the limit | a limit that is no whole number; a real limit |
+| a sum over an empty range is 0, a product 1 | the same | a warning, since it is a convention | six tests of sums without terms |
+| `x ^ 0 = 1`, also for x = 0 | the same | no warning | none needed: no difference |
+
+Assumptions that can never hold are the same trap without Lean, and are caught by the same check (nine tests). **This list is what was found by reading and by tests; no one has proved it complete.**
 
 `x^0` is 1 for every x in both. A claim TypedGP calls *conditionally proved* states its
 conditions as hypotheses in Lean, so a Lean proof of it is a proof of the claim as TypedGP

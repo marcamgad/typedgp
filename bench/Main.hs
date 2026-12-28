@@ -97,6 +97,7 @@ import TypedGP.Exact.Textbook (textbookFalse, textbookTrue)
 import TypedGP.Exact.Classics (Sequence (..), classics, development)
 import qualified TypedGP.Exact.ProofSet as PS
 import qualified TypedGP.Exact.Prove as P
+import qualified TypedGP.Exact.Standing as S
 import TypedGP.Exact.Recurrence (Guess (..), Recurrence (..), checkedAtLeast, defaultUnknowns, renderClosedForm, renderRecurrence)
 import qualified TypedGP.Exact.Recurrence as Rec
 import qualified TypedGP.Exact.Discover as D
@@ -743,10 +744,11 @@ proofRun which = do
         t0 <- getMonotonicTime
         let outcome = case X.parseClaim text of
               Left problem -> Left problem
-              Right c -> Right (P.prove c)
-        _ <- evaluate (either length (maybe 0 (length . P.proofSteps)) outcome)
+              Right c -> Right (S.prove c)
+        _ <- evaluate (either length (sum . map length . S.renderAnswer) outcome)
         t1 <- getMonotonicTime
-        let proved = either (const False) isJust outcome
+        let proved = either (const False) S.isProof outcome
+            restsOn = case outcome of { Right (S.Shown _ cs) -> cs; _ -> [] }
             mark | proved && expectTrue = "  proved    "
                  | proved = "  UNSOUND   "
                  | expectTrue = "  open      "
@@ -754,16 +756,18 @@ proofRun which = do
         putStrLn (mark ++ fixed 2 (t1 - t0) ++ " s  " ++ text)
         case outcome of
           Left problem -> putStrLn ("      does not read: " ++ problem)
-          Right (Just p) -> putStr (unlines [ "      " ++ l | l <- lines (P.renderProof p) ])
-          Right Nothing -> pure ()
+          Right S.NotShown -> pure ()
+          Right a -> putStr (unlines [ "      " ++ l | l <- drop (if null restsOn && proved then 1 else 0) (S.renderAnswer a) ])
         hFlush stdout
-        pure (proved, t1 - t0)
+        pure (proved, t1 - t0, not (null restsOn))
   rowsTrue <- forM trueSet (attempt True)
   rowsFalse <- forM falseSet (attempt False)
   putStrLn ""
-  putStrLn ("true claims proved                  " ++ show (length (filter fst rowsTrue)) ++ " of " ++ show (length rowsTrue))
-  putStrLn ("false claims proved                 " ++ show (length (filter fst rowsFalse)) ++ " of " ++ show (length rowsFalse))
-  putStrLn ("seconds in all                      " ++ fixed 1 (sum (map snd (rowsTrue ++ rowsFalse))))
+  putStrLn ("true claims proved                  " ++ show (count rowsTrue) ++ " of " ++ show (length rowsTrue))
+  putStrLn ("  of these, with conditions or a warning " ++ show (length [ () | (True, _, True) <- rowsTrue ]))
+  putStrLn ("false claims proved                 " ++ show (count rowsFalse) ++ " of " ++ show (length rowsFalse))
+  putStrLn ("seconds in all                      " ++ fixed 1 (sum [ t | (_, t, _) <- rowsTrue ++ rowsFalse ]))
+  where count rows = length [ () | (True, _, _) <- rows ]
 
 -- | Phase 4 of version 4: the identity and inequality search, with the fate of
 -- every candidate counted.
@@ -995,7 +999,7 @@ proofsLean setup = do
     Right msgs -> do
       let outcomes = L.judgeFile file msgs
           provedBy ident = [ L.attemptTactic (L.outcomeAttempt o) | o <- outcomes, L.outcomeProved o, L.attemptClaim (L.outcomeAttempt o) == ident ]
-          ours c = isJust (P.prove c)
+          ours c = S.isProof (S.prove c)
           axiomSets = nubList [ ax | o <- outcomes, L.outcomeProved o, Just ax <- [L.outcomeAxioms o] ]
       putStrLn ("Lean took " ++ fixed 0 (t1 - t0) ++ " s in all, loading Mathlib included")
       putStrLn ""

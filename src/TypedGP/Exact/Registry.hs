@@ -25,6 +25,7 @@
 --   translated mechanically (see "TypedGP.Exact.Lean"), using no axioms beyond
 --   Lean's standard three. Whether the translation says what was meant is for a
 --   person to read; the Lean statement is stored with the proof for that;
+--   an entry that rests on conditions or conventions says so ('entryWarnings');
 -- * refuted: a counterexample is recorded.
 module TypedGP.Exact.Registry
   ( Status (..)
@@ -34,6 +35,8 @@ module TypedGP.Exact.Registry
   , Entry (..)
   , newEntry
   , investigate
+  , record
+  , refreshWarnings
   , advance
   , audit
   , auditWith
@@ -66,6 +69,7 @@ import TypedGP.Exact.Json
 import qualified TypedGP.Exact.Lean as L
 import TypedGP.Exact.Normal (renderCondition)
 import TypedGP.Exact.Search
+import TypedGP.Exact.Standing (Standing (..), standing)
 import TypedGP.Exact.Term
 
 data Status
@@ -131,6 +135,10 @@ data Entry = Entry
   , entryRelated :: ![String]
   , entryStatus :: !Status
   , entryFormal :: !String
+  , entryWarnings :: ![String]
+    -- ^ For a proved entry, what the proof rests on: where a side is not
+    -- defined, and sums that may have no terms. Written to the file only if
+    -- there are any.
   , entryHistory :: ![Event]
   } deriving (Eq, Show)
 
@@ -146,6 +154,7 @@ newEntry ident origin related c = Entry
   , entryRelated = related
   , entryStatus = Observed
   , entryFormal = formalisationOf []
+  , entryWarnings = []
   , entryHistory = []
   }
 
@@ -235,12 +244,31 @@ evidenceFrom budget seed c =
 -- | Append evidence and the status change it causes. A contradiction leaves
 -- the status alone and is recorded as such.
 record :: Evidence -> Entry -> Entry
-record evidence e = e { entryStatus = to, entryHistory = history, entryFormal = formalisationOf history }
+record evidence e = e { entryStatus = to, entryHistory = history, entryFormal = formalisationOf history, entryWarnings = warningsFor (entryStatement e) to }
   where
     (to, evidence') = case advance (entryStatus e) evidence of
       Right st -> (st, evidence)
       Left why -> (entryStatus e, Attempt ("contradiction: " ++ why ++ "; this is a fault in TypedGP"))
     history = entryHistory e ++ [Event (entryStatus e) to evidence' toolVersion]
+
+-- | What a proof of this statement rests on, for an entry with this status.
+warningsFor :: String -> Status -> [String]
+warningsFor statement status
+  | rank status < rank ConditionallyProved = []
+  | otherwise = case standing <$> parseClaim statement of
+      Right (Under conds) -> map renderCondition conds
+      Right (SaysNothing why) -> [why]
+      Left _ -> []
+
+-- | The entry with the warnings its statement and status call for: files made
+-- before there were warnings have none.
+refreshWarnings :: Entry -> Entry
+refreshWarnings e = e { entryWarnings = warningsFor (entryStatement e) (entryStatus e) }
+
+-- | How a proof by Lean is recorded that shows nothing: Lean's functions have
+-- values where TypedGP's have none, so Lean cannot tell.
+leanInVain :: String -> String
+leanInVain why = "Lean: the statement is proved, but that shows nothing: " ++ why
 
 -- | What the history says about formalisation.
 formalisationOf :: [Event] -> String
@@ -268,6 +296,7 @@ formalise setup es = do
     update version mathlib outcomes e = case [ o | o <- outcomes, L.attemptClaim (L.outcomeAttempt o) == entryId e ] of
       [] -> e
       os -> case [ o | o <- os, L.outcomeProved o ] of
+        _ : _ | Right (SaysNothing why) <- standing <$> parseClaim (entryStatement e) -> record (Attempt (leanInVain why)) e
         (o : _) -> record (Formal version mathlib (L.attemptStatement (L.outcomeAttempt o)) (L.attemptTactic (L.outcomeAttempt o)) (maybe [] id (L.outcomeAxioms o))) e
         [] -> record (Attempt ("Lean: none of the " ++ show (length os) ++ " tactics proved it (" ++ version ++ ", Mathlib " ++ mathlib ++ ")"
                                ++ maybe "" ("; the last error: " ++) (lastError os))) e
@@ -306,7 +335,7 @@ audit = auditWith NotRun
 auditWith :: LeanRun -> Entry -> [String]
 auditWith run e = case parseClaim (entryStatement e) of
   Left why -> ["the statement does not parse: " ++ why]
-  Right c -> statementProblems c ++ replayProblems ++ formalProblems ++ textProblems ++ concatMap (evidenceProblems c) (entryHistory e)
+  Right c -> statementProblems c ++ replayProblems ++ formalProblems ++ warningProblems ++ textProblems ++ concatMap (evidenceProblems c) (entryHistory e)
   where
     -- Text that would print as something else.
     textProblems = [ "its text holds characters that are not shown" | any (any hidden) (strings (entryJson e)) ]
@@ -317,6 +346,7 @@ auditWith run e = case parseClaim (entryStatement e) of
       JObj kvs -> concat [ k : strings v | (k, v) <- kvs ]
       _ -> []
     formalProblems = [ "the formalisation reads " ++ show (entryFormal e) ++ " but the history gives " ++ show (formalisationOf (entryHistory e)) | entryFormal e /= formalisationOf (entryHistory e) ]
+    warningProblems = [ "its warnings read " ++ show (entryWarnings e) ++ " but should read " ++ show due ++ " (--investigate writes them)" | let due = warningsFor (entryStatement e) (entryStatus e), entryWarnings e /= due ]
     statementProblems c = [ "the statement is not in standard form; it reads back as: " ++ renderClaim c | renderClaim c /= entryStatement e ]
       ++ [ "the meanings given for its symbols are not those TypedGP gives" | sort (entrySymbols e) /= sort (symbolsOf c) ]
     replayProblems = replay Observed (entryHistory e)
@@ -344,11 +374,13 @@ auditWith run e = case parseClaim (entryStatement e) of
       Formal { evStatement = st, evTactic = t, evAxioms = ax }
         | st /= L.leanStatement c -> ["a Lean proof is of a different statement from the one TypedGP writes for this claim today: " ++ st]
         | not (all (`elem` L.standardAxioms) ax) -> ["a Lean proof uses axioms beyond the standard three: " ++ joinWith ", " ax]
+        | SaysNothing why <- standing c -> ["a Lean proof of this shows nothing: " ++ why]
         | t `notElem` map L.tacticName L.tactics -> ["a Lean proof's tactic is not one TypedGP knows: " ++ t]
         | otherwise -> leanProblems st t ax
       Attempt m
         | "contradiction: " `isPrefixOf` m -> ["a contradiction is recorded: " ++ m]
         | "Lean: none of the " `isPrefixOf` m -> []
+        | SaysNothing why <- standing c, m == leanInVain why -> []
         | otherwise -> madeAgain c ev
       Searched {} -> madeAgain c ev
     -- The same check today must give the same evidence, to the letter.
@@ -425,8 +457,9 @@ renderEntry :: Entry -> [String]
 renderEntry e =
   [ entryId e ++ "  " ++ entryStatement e
   , "  status: " ++ statusName (entryStatus e) ++ "; " ++ entryFormal e
-  , "  origin: " ++ entryOrigin e
-  ] ++ [ "  related: " ++ joinWith "; " (entryRelated e) | not (null (entryRelated e)) ]
+  ] ++ [ "  warning, it rests on: " ++ joinWith "; " (entryWarnings e) | not (null (entryWarnings e)) ]
+    ++ [ "  origin: " ++ entryOrigin e ]
+    ++ [ "  related: " ++ joinWith "; " (entryRelated e) | not (null (entryRelated e)) ]
     ++ [ "  " ++ show i ++ ". " ++ describeEvidence (eventEvidence ev) ++ arrow ev | (i, ev) <- zip [1 :: Int ..] (entryHistory e) ]
   where
     arrow ev
@@ -453,7 +486,7 @@ registryToJson es = JObj
   ]
 
 entryJson :: Entry -> Json
-entryJson e = JObj
+entryJson e = JObj (
   [ ("id", JStr (entryId e))
   , ("statement", JStr (entryStatement e))
   , ("symbols", JObj [ (k, JStr v) | (k, v) <- entrySymbols e ])
@@ -461,8 +494,8 @@ entryJson e = JObj
   , ("related", JArr (map JStr (entryRelated e)))
   , ("status", JStr (statusName (entryStatus e)))
   , ("formalisation", JStr (entryFormal e))
-  , ("history", JArr (map eventJson (entryHistory e)))
-  ]
+  ] ++ [ ("warnings", JArr (map JStr (entryWarnings e))) | not (null (entryWarnings e)) ]
+    ++ [ ("history", JArr (map eventJson (entryHistory e))) ])
 
 eventJson :: Event -> Json
 eventJson ev = JObj ([("from", JStr (statusName (eventFrom ev))), ("to", JStr (statusName (eventTo ev))), ("tool", JStr (eventTool ev))] ++ evidenceFields (eventEvidence ev))
@@ -494,10 +527,14 @@ entryFrom j = do
     _ -> Right [])
   status <- inEntry (textField "status" j >>= statusFrom)
   formal <- inEntry (textField "formalisation" j)
+  warnings <- inEntry (case field "warnings" j of
+    Just (JArr xs) -> mapM (\x -> case x of { JStr s -> Right s; _ -> Left "a warning is not text" }) xs
+    Just _ -> Left "the warnings are not a list"
+    Nothing -> Right [])
   history <- inEntry (case field "history" j of
     Just (JArr xs) -> mapM eventFrom' xs
     _ -> Right [])
-  pure (Entry ident statement symbols origin related status formal history)
+  pure (Entry ident statement symbols origin related status formal warnings history)
 
 statusFrom :: String -> Either String Status
 statusFrom s = case [ x | x <- [minBound .. maxBound], statusName x == s ] of

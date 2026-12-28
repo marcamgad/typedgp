@@ -1,0 +1,45 @@
+  [FAIL ] Lean's 1/0 = 0
+  [FAIL ] Lean's 0^-1 = 0
+  [FAIL ] Lean's log(0) = 0
+  [FAIL ] Lean's log(-x) = log(x)
+  [FAIL ] Lean's sqrt(-x) = 0
+  [FAIL ] Lean's zeta(1)
+  [FAIL ] Lean's 1/0 inside a sum
+  [FAIL ] Lean's 1/0 inside a product
+  [FAIL ] Lean's 0^-1 inside a sum
+  [FAIL ] Lean's log(0) inside a sum
+  [FAIL ] Lean's sqrt(-x) inside a sum
+  [FAIL ] Lean's zeta(1) inside a sum
+  [FAIL ] a limit that is no whole number
+  [FAIL ] a divisor that can be 0 is named
+  [FAIL ] a power's base
+  [FAIL ] a logarithm's argument
+  [FAIL ] a root's argument
+  [FAIL ] zeta's argument
+  [FAIL ] a divisor inside a sum
+  [FAIL ] and inside two
+  [FAIL ] a real limit
+  [FAIL ] an identity of sums that are never defined (F4)
+  [FAIL ] also without variables
+  [FAIL ] also a long one
+  [FAIL ] also when multiplied by 0
+  [FAIL ] also in an assumption
+  [FAIL ] sides defined at different values
+  [FAIL ] an empty sum is named
+  [FAIL ] an empty product
+  [FAIL ] a sum that may be empty
+  [FAIL ] a sum that is empty at n = 0 only
+  [FAIL ] one inside another
+  [FAIL ] one in an assumption
+  [FAIL ] impossible: two bounds (F4)
+  [FAIL ] impossible: a negative natural
+  [FAIL ] impossible: no whole number between
+  [FAIL ] impossible: a square below 0
+  [FAIL ] impossible: no rational root
+  [FAIL ] impossible: outside the domain
+  [FAIL ] impossible: false without variables
+  [FAIL ] impossible: the domain and the assumptions together
+  [FAIL ] a proof that rests on a convention is conditional
+  [FAIL ] an identity of undefined sums is not proved in the registry
+  [FAIL ] nor a claim with impossible assumptions
+1330 / 1374 assertions passed

@@ -1,0 +1,135 @@
+F false, T true and rests on nothing, T+ true and rests on undefined values or empty sums, V says nothing
+
+all
+  all                            F   3550  check {'unknown': 738, 'refuted': 2812}  prove {'unknown': 3550}  lean {'unknown': 255, 'plain': 1706, 'warned': 1589}
+  all                            T   1700  check {'plain': 386, 'unknown': 1302, 'warned': 8, 'timeout': 4}  prove {'plain': 685, 'unknown': 1002, 'warned': 13}  lean {'plain': 1540, 'unknown': 62, 'warned': 98}
+  all                            T+  1360  check {'unknown': 1136, 'warned': 224}  prove {'warned': 334, 'unknown': 1026}  lean {'warned': 1317, 'unknown': 43}
+  all                            V   1280  check {'unknown': 1280}  prove {'unknown': 1280}  lean {'unknown': 1280}
+
+huge numbers?
+  huge                           F   1250  check {'unknown': 489, 'refuted': 761}  prove {'unknown': 1250}  lean {'unknown': 212, 'plain': 639, 'warned': 399}
+  huge                           T    350  check {'unknown': 295, 'plain': 55}  prove {'unknown': 350}  lean {'plain': 274, 'unknown': 50, 'warned': 26}
+  huge                           T+   310  check {'unknown': 292, 'warned': 18}  prove {'unknown': 302, 'warned': 8}  lean {'warned': 271, 'unknown': 39}
+  huge                           V    330  check {'unknown': 330}  prove {'unknown': 330}  lean {'unknown': 330}
+  ordinary                       F   2300  check {'refuted': 2051, 'unknown': 249}  prove {'unknown': 2300}  lean {'plain': 1067, 'warned': 1190, 'unknown': 43}
+  ordinary                       T   1350  check {'plain': 331, 'unknown': 1007, 'warned': 8, 'timeout': 4}  prove {'plain': 685, 'unknown': 652, 'warned': 13}  lean {'plain': 1266, 'warned': 72, 'unknown': 12}
+  ordinary                       T+  1050  check {'unknown': 844, 'warned': 206}  prove {'warned': 326, 'unknown': 724}  lean {'warned': 1046, 'unknown': 4}
+  ordinary                       V    950  check {'unknown': 950}  prove {'unknown': 950}  lean {'unknown': 950}
+
+family
+  exponential                    F    121  check {'refuted': 88, 'unknown': 33}  prove {'unknown': 121}  lean {'plain': 96, 'warned': 20, 'unknown': 5}
+  exponential                    T    133  check {'unknown': 133}  prove {'unknown': 133}  lean {'plain': 113, 'unknown': 3, 'warned': 17}
+  exponential                    T+    14  check {'unknown': 5, 'warned': 9}  prove {'unknown': 5, 'warned': 9}  lean {'warned': 14}
+  exponential                    V     63  check {'unknown': 63}  prove {'unknown': 63}  lean {'unknown': 63}
+  exponential, near miss         F     11  check {'unknown': 6, 'refuted': 5}  prove {'unknown': 11}  lean {'warned': 5, 'plain': 6}
+  fraction_limit                 F     41  check {'refuted': 40, 'unknown': 1}  prove {'unknown': 41}  lean {'warned': 41}
+  fraction_limit                 T     25  check {'unknown': 25}  prove {'unknown': 25}  lean {'warned': 25}
+  fraction_limit                 T+   143  check {'unknown': 143}  prove {'unknown': 128, 'warned': 15}  lean {'warned': 143}
+  fraction_limit                 V    117  check {'unknown': 117}  prove {'unknown': 117}  lean {'unknown': 117}
+  fraction_limit, near miss      F     28  check {'refuted': 25, 'unknown': 3}  prove {'unknown': 28}  lean {'warned': 28}
+  functions_in_sums              F    122  check {'refuted': 119, 'unknown': 3}  prove {'unknown': 122}  lean {'warned': 122}
+  functions_in_sums              T     52  check {'unknown': 52}  prove {'unknown': 46, 'plain': 6}  lean {'plain': 52}
+  functions_in_sums              T+   134  check {'unknown': 128, 'warned': 6}  prove {'unknown': 120, 'warned': 14}  lean {'warned': 134}
+  functions_in_sums              V     30  check {'unknown': 30}  prove {'unknown': 30}  lean {'unknown': 30}
+  functions_in_sums, near miss   F     24  check {'refuted': 21, 'unknown': 3}  prove {'unknown': 24}  lean {'warned': 20, 'plain': 4}
+  ground                         F    110  check {'refuted': 98, 'unknown': 12}  prove {'unknown': 110}  lean {'plain': 75, 'warned': 35}
+  ground                         T     84  check {'plain': 71, 'unknown': 13}  prove {'plain': 58, 'unknown': 26}  lean {'plain': 84}
+  ground                         T+    49  check {'warned': 47, 'unknown': 2}  prove {'warned': 37, 'unknown': 12}  lean {'warned': 49}
+  ground                         V     80  check {'unknown': 80}  prove {'unknown': 80}  lean {'unknown': 80}
+  ground, near miss              F     24  check {'refuted': 21, 'unknown': 3}  prove {'unknown': 24}  lean {'plain': 17, 'warned': 7}
+  ground_huge                    F    175  check {'refuted': 130, 'unknown': 45}  prove {'unknown': 175}  lean {'warned': 21, 'plain': 154}
+  ground_huge                    T     58  check {'plain': 38, 'unknown': 20}  prove {'unknown': 58}  lean {'plain': 58}
+  ground_huge                    T+     8  check {'warned': 8}  prove {'warned': 8}  lean {'warned': 8}
+  ground_huge                    V     39  check {'unknown': 39}  prove {'unknown': 39}  lean {'unknown': 39}
+  ground_huge, near miss         F     16  check {'refuted': 16}  prove {'unknown': 16}  lean {'plain': 14, 'warned': 2}
+  irrational                     F     95  check {'unknown': 65, 'refuted': 30}  prove {'unknown': 95}  lean {'unknown': 22, 'warned': 25, 'plain': 48}
+  irrational                     T     81  check {'unknown': 67, 'plain': 10, 'warned': 4}  prove {'plain': 41, 'unknown': 31, 'warned': 9}  lean {'plain': 60, 'unknown': 8, 'warned': 13}
+  irrational                     T+    12  check {'warned': 4, 'unknown': 8}  prove {'warned': 5, 'unknown': 7}  lean {'warned': 10, 'unknown': 2}
+  irrational                     V    137  check {'unknown': 137}  prove {'unknown': 137}  lean {'unknown': 137}
+  irrational, near miss          F      8  check {'refuted': 5, 'unknown': 3}  prove {'unknown': 8}  lean {'warned': 5, 'unknown': 1, 'plain': 2}
+  logarithm                      F    145  check {'refuted': 102, 'unknown': 43}  prove {'unknown': 145}  lean {'warned': 92, 'plain': 46, 'unknown': 7}
+  logarithm                      T     37  check {'unknown': 37}  prove {'unknown': 37}  lean {'plain': 36, 'warned': 1}
+  logarithm                      T+    81  check {'unknown': 81}  prove {'unknown': 81}  lean {'warned': 77, 'unknown': 4}
+  logarithm                      V     58  check {'unknown': 58}  prove {'unknown': 58}  lean {'unknown': 58}
+  logarithm, near miss           F     14  check {'refuted': 12, 'unknown': 2}  prove {'unknown': 14}  lean {'warned': 10, 'plain': 4}
+  near_values                    F    172  check {'unknown': 81, 'refuted': 91}  prove {'unknown': 172}  lean {'plain': 172}
+  near_values                    T     58  check {'unknown': 58}  prove {'unknown': 58}  lean {'unknown': 5, 'warned': 9, 'plain': 44}
+  near_values                    T+    16  check {'unknown': 16}  prove {'unknown': 16}  lean {'warned': 16}
+  near_values                    V     55  check {'unknown': 55}  prove {'unknown': 55}  lean {'unknown': 55}
+  near_values, near miss         F     17  check {'refuted': 14, 'unknown': 3}  prove {'unknown': 17}  lean {'plain': 5, 'warned': 10, 'unknown': 2}
+  nested                         F     72  check {'refuted': 70, 'unknown': 2}  prove {'unknown': 72}  lean {'plain': 31, 'warned': 41}
+  nested                         T     67  check {'unknown': 67}  prove {'unknown': 51, 'plain': 16}  lean {'plain': 67}
+  nested                         T+   124  check {'unknown': 124}  prove {'unknown': 95, 'warned': 29}  lean {'warned': 124}
+  nested                         V     16  check {'unknown': 16}  prove {'unknown': 16}  lean {'unknown': 16}
+  nested, near miss              F     28  check {'refuted': 27, 'unknown': 1}  prove {'unknown': 28}  lean {'warned': 17, 'plain': 11}
+  onepoint                       F    193  check {'refuted': 102, 'unknown': 91}  prove {'unknown': 193}  lean {'plain': 124, 'unknown': 69}
+  onepoint                       T     99  check {'unknown': 99}  prove {'plain': 33, 'unknown': 66}  lean {'plain': 74, 'unknown': 25}
+  onepoint                       V     45  check {'unknown': 45}  prove {'unknown': 45}  lean {'unknown': 45}
+  onepoint, near miss            F     34  check {'refuted': 19, 'unknown': 15}  prove {'unknown': 34}  lean {'plain': 19, 'unknown': 15}
+  plain                          F    113  check {'refuted': 93, 'unknown': 20}  prove {'unknown': 113}  lean {'plain': 113}
+  plain                          T    202  check {'plain': 73, 'unknown': 129}  prove {'plain': 145, 'unknown': 57}  lean {'plain': 202}
+  plain, near miss               F     23  check {'refuted': 22, 'unknown': 1}  prove {'unknown': 23}  lean {'plain': 23}
+  power_sum                      F    190  check {'refuted': 180, 'unknown': 10}  prove {'unknown': 190}  lean {'warned': 190}
+  power_sum                      T     72  check {'unknown': 72}  prove {'plain': 37, 'unknown': 35}  lean {'plain': 71, 'warned': 1}
+  power_sum                      T+   108  check {'unknown': 108}  prove {'unknown': 95, 'warned': 13}  lean {'warned': 108}
+  power_sum                      V     13  check {'unknown': 13}  prove {'unknown': 13}  lean {'unknown': 13}
+  power_sum, near miss           F     24  check {'refuted': 24}  prove {'unknown': 24}  lean {'plain': 16, 'warned': 8}
+  product                        F    158  check {'refuted': 152, 'unknown': 6}  prove {'unknown': 158}  lean {'warned': 140, 'plain': 18}
+  product                        T     91  check {'unknown': 91}  prove {'unknown': 36, 'plain': 55}  lean {'plain': 91}
+  product                        T+    76  check {'unknown': 76}  prove {'unknown': 39, 'warned': 37}  lean {'warned': 76}
+  product                        V     10  check {'unknown': 10}  prove {'unknown': 10}  lean {'unknown': 10}
+  product, near miss             F     31  check {'refuted': 29, 'unknown': 2}  prove {'unknown': 31}  lean {'plain': 19, 'warned': 12}
+  quotient                       F     77  check {'refuted': 66, 'unknown': 11}  prove {'unknown': 77}  lean {'warned': 54, 'plain': 20, 'unknown': 3}
+  quotient                       T     62  check {'unknown': 32, 'plain': 30}  prove {'unknown': 17, 'plain': 45}  lean {'plain': 59, 'unknown': 2, 'warned': 1}
+  quotient                       T+    59  check {'unknown': 26, 'warned': 33}  prove {'warned': 40, 'unknown': 19}  lean {'warned': 59}
+  quotient                       V    111  check {'unknown': 111}  prove {'unknown': 111}  lean {'unknown': 111}
+  quotient, near miss            F     22  check {'refuted': 20, 'unknown': 2}  prove {'unknown': 22}  lean {'warned': 15, 'plain': 5, 'unknown': 2}
+  real_limit                     F     93  check {'refuted': 93}  prove {'unknown': 93}  lean {'warned': 93}
+  real_limit                     T+   139  check {'unknown': 114, 'warned': 25}  prove {'unknown': 114, 'warned': 25}  lean {'warned': 139}
+  real_limit                     V     77  check {'unknown': 77}  prove {'unknown': 77}  lean {'unknown': 77}
+  real_limit, near miss          F     21  check {'refuted': 19, 'unknown': 2}  prove {'unknown': 21}  lean {'warned': 21}
+  root                           F    156  check {'refuted': 104, 'unknown': 52}  prove {'unknown': 156}  lean {'plain': 50, 'warned': 71, 'unknown': 35}
+  root                           T     65  check {'plain': 11, 'unknown': 54}  prove {'plain': 11, 'unknown': 54}  lean {'plain': 60, 'unknown': 3, 'warned': 2}
+  root                           T+    74  check {'unknown': 65, 'warned': 9}  prove {'unknown': 65, 'warned': 9}  lean {'warned': 57, 'unknown': 17}
+  root                           V     49  check {'unknown': 49}  prove {'unknown': 49}  lean {'unknown': 49}
+  root, near miss                F     19  check {'refuted': 11, 'unknown': 8}  prove {'unknown': 19}  lean {'warned': 4, 'unknown': 7, 'plain': 8}
+  several                        F    103  check {'refuted': 78, 'unknown': 25}  prove {'unknown': 103}  lean {'warned': 26, 'unknown': 20, 'plain': 57}
+  several                        T     71  check {'unknown': 56, 'plain': 15}  prove {'plain': 50, 'unknown': 21}  lean {'plain': 66, 'unknown': 5}
+  several                        T+    42  check {'warned': 25, 'unknown': 17}  prove {'warned': 25, 'unknown': 17}  lean {'warned': 42}
+  several                        V     94  check {'unknown': 94}  prove {'unknown': 94}  lean {'unknown': 94}
+  several, near miss             F     25  check {'refuted': 22, 'unknown': 3}  prove {'unknown': 25}  lean {'warned': 16, 'plain': 7, 'unknown': 2}
+  telescope                      F    156  check {'refuted': 153, 'unknown': 3}  prove {'unknown': 156}  lean {'warned': 152, 'plain': 4}
+  telescope                      T     24  check {'unknown': 24}  prove {'plain': 15, 'unknown': 9}  lean {'plain': 24}
+  telescope                      T+    78  check {'unknown': 78}  prove {'unknown': 68, 'warned': 10}  lean {'warned': 78}
+  telescope                      V     84  check {'unknown': 84}  prove {'unknown': 84}  lean {'unknown': 84}
+  telescope, near miss           F     13  check {'refuted': 13}  prove {'unknown': 13}  lean {'warned': 9, 'plain': 4}
+  trigonometric                  F    117  check {'unknown': 92, 'refuted': 25}  prove {'unknown': 117}  lean {'plain': 52, 'warned': 22, 'unknown': 43}
+  trigonometric                  T     93  check {'unknown': 71, 'plain': 18, 'warned': 4}  prove {'unknown': 71, 'plain': 18, 'warned': 4}  lean {'plain': 83, 'warned': 8, 'unknown': 2}
+  trigonometric                  T+    45  check {'unknown': 27, 'warned': 18}  prove {'unknown': 27, 'warned': 18}  lean {'unknown': 20, 'warned': 25}
+  trigonometric                  V     72  check {'unknown': 72}  prove {'unknown': 72}  lean {'unknown': 72}
+  trigonometric, near miss       F     12  check {'unknown': 7, 'refuted': 5}  prove {'unknown': 12}  lean {'unknown': 5, 'plain': 5, 'warned': 2}
+  truncation                     F    241  check {'refuted': 228, 'unknown': 13}  prove {'unknown': 241}  lean {'plain': 224, 'warned': 17}
+  truncation                     T     89  check {'unknown': 11, 'plain': 78}  prove {'unknown': 11, 'plain': 78}  lean {'plain': 89}
+  truncation                     T+    12  check {'warned': 12}  prove {'warned': 12}  lean {'warned': 12}
+  truncation                     V      8  check {'unknown': 8}  prove {'unknown': 8}  lean {'unknown': 8}
+  truncation, near miss          F     21  check {'refuted': 20, 'unknown': 1}  prove {'unknown': 21}  lean {'warned': 5, 'plain': 16}
+  two_limits                     F    154  check {'refuted': 143, 'unknown': 11}  prove {'unknown': 154}  lean {'warned': 154}
+  two_limits                     T     65  check {'unknown': 65}  prove {'unknown': 65}  lean {'plain': 44, 'warned': 21}
+  two_limits                     T+    75  check {'unknown': 75}  prove {'unknown': 75}  lean {'warned': 75}
+  two_limits, near miss          F     37  check {'refuted': 35, 'unknown': 2}  prove {'unknown': 37}  lean {'plain': 11, 'warned': 26}
+  whole_gap                      F    188  check {'refuted': 140, 'unknown': 48}  prove {'unknown': 188}  lean {'plain': 162, 'unknown': 17, 'warned': 9}
+  whole_gap                      T     90  check {'unknown': 74, 'plain': 16}  prove {'plain': 64, 'unknown': 26}  lean {'plain': 81, 'unknown': 9}
+  whole_gap                      T+    16  check {'warned': 16}  prove {'warned': 16}  lean {'warned': 16}
+  whole_gap                      V     58  check {'unknown': 58}  prove {'unknown': 58}  lean {'unknown': 58}
+  whole_gap, near miss           F      7  check {'unknown': 1, 'refuted': 6}  prove {'unknown': 7}  lean {'plain': 6, 'warned': 1}
+  zeta_function                  F     81  check {'refuted': 79, 'unknown': 2}  prove {'unknown': 81}  lean {'warned': 36, 'plain': 45}
+  zeta_function                  T     82  check {'unknown': 52, 'plain': 26, 'timeout': 4}  prove {'unknown': 69, 'plain': 13}  lean {'plain': 82}
+  zeta_function                  T+    55  check {'unknown': 43, 'warned': 12}  prove {'unknown': 43, 'warned': 12}  lean {'warned': 55}
+  zeta_function                  V     64  check {'unknown': 64}  prove {'unknown': 64}  lean {'unknown': 64}
+  zeta_function, near miss       F     18  check {'refuted': 17, 'unknown': 1}  prove {'unknown': 18}  lean {'plain': 13, 'warned': 5}
+
+false claims accepted 0 | true claims refuted 0 | claims that say nothing refuted 0 | plain where a warning is due 0
+T  by --check or --prove, the better answer: {'plain': 749, 'unknown or timeout': 938, 'warned': 13}
+T+ by --check or --prove, the better answer: {'warned': 344, 'unknown or timeout': 1016}
+V  by --check or --prove, the better answer: {'unknown or timeout': 1280}
+GATE PASS 

@@ -4,7 +4,7 @@
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -42,7 +42,9 @@ inside the body. Powers with a variable exponent are written as products: 2^n is
 
 ## 2. Methods
 
-Claims hold where their sides are defined, as everywhere in the exact layer. The methods are
+Claims hold where their sides are defined, as everywhere in the exact layer. A derivation found here is called a proof only after `TypedGP.Exact.Standing` has found a value the claim speaks of; the
+conditions that the assumptions do not give, and sums that may have no terms, are printed with it. Of the 96 claims proved in the fixed set, 57 carry such a warning, all of them because a sum or product
+from 1 to n is empty at n = 0. The methods are
 tried in this order. Each one closes a goal or gives up, and each one is sound on its own.
 
 1. **Normal form.** Both sides have the same exact normal form, or for an inequality their
@@ -120,7 +122,7 @@ certificates, and it gave the same verdict on every claim.
 
 | | Result |
 |---|---|
-| True claims proved | **96 of 100** |
+| True claims proved | **96 of 100**; since 28 December 2026, 57 of them with a warning |
 | False claims proved | **0 of 20** |
 | Time, all 120 | 1.5 s |
 

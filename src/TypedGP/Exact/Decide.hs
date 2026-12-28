@@ -8,15 +8,30 @@ module TypedGP.Exact.Decide
   , judge
   ) where
 
+import Data.Ratio (denominator, numerator)
+
 import TypedGP.Exact.Interval
 import TypedGP.Exact.Normal
 import TypedGP.Exact.Term
 
+-- | Decide a condition without variables; one about the range of a sum says
+-- that it is not empty.
 conditionHolds :: Condition -> Maybe Bool
-conditionHolds cond = decide (case cond of
-  NonZero t -> Relation Unequal t (Num 0)
-  NonNegative t -> Relation AtLeast t (Num 0)
-  Positive t -> Relation Greater t (Num 0))
+conditionHolds cond = case cond of
+  NonZero t -> decide (Relation Unequal t (Num 0))
+  NonNegative t -> decide (Relation AtLeast t (Num 0))
+  Positive t -> decide (Relation Greater t (Num 0))
+  Whole t -> (\r -> denominator r == 1) <$> exactValue [] t
+  -- For every index, one after another; without an answer for long ranges.
+  Within k lo hi c -> do
+    a <- exactValue [] lo
+    b <- exactValue [] hi
+    if denominator a /= 1 || denominator b /= 1 then Nothing
+      else if k `notElem` conditionVariables c then (if a > b then Just True else conditionHolds c)
+      else if b - a >= 1000 then Nothing else
+      let answers = [ conditionHolds (substituteCondition [(k, fromInteger i)] c) | i <- [numerator a .. numerator b] ]
+      in if Just False `elem` answers then Just False else if Nothing `elem` answers then Nothing else Just True
+  MayBeEmpty _ lo hi -> decide (Relation AtLeast hi lo)
 
 -- | Decide a relation without variables, rigorously, if possible.
 decide :: Relation -> Maybe Bool

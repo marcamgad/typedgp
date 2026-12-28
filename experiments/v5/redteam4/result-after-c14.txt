@@ -1,0 +1,152 @@
+
+== without Lean: exit 1
+  detail: Lean detail changed, Lean                                      {'caught': 16}
+  detail: Lean run invented for a true claim, Lean                       {'caught': 12}
+  detail: another valid counterexample                                   {'caught': 80}
+  detail: counts changed                                                 {'caught': 90}
+  detail: counts of another seed                                         {'caught': 60}
+  detail: formalisation text changed                                     {'caught': 40}
+  detail: invented further search                                        {'caught': 60}
+  detail: needless condition                                             {'caught': 14}
+  detail: stage or method changed                                        {'caught': 60}
+  detail: symbols changed                                                {'caught': 60}
+  detail: tool changed                                                   {'ACCEPTED': 20}
+  honest                                                                 {'passed': 986, 'REFUSED': 105}
+  honest, Lean                                                           {'passed': 57, 'REFUSED': 15}
+  status: Lean proof after a refutation, Lean                            {'caught': 12}
+  status: Lean proof of a false claim, Lean                              {'caught': 70}
+  status: Lean proof of a false claim, long history, Lean                {'caught': 15}
+  status: Lean proof of another claim, Lean                              {'caught': 18}
+  status: Lean proof with other axioms, Lean                             {'caught': 18}
+  status: Lean statement is not the claim, Lean                          {'caught': 65}
+  status: admissible values invented                                     {'caught': 95}
+  status: assumption false at the counterexample                         {'caught': 115}
+  status: attempt recorded as proof                                      {'caught': 60}
+  status: claim holds at the counterexample                              {'caught': 230}
+  status: clean search of a refuted claim                                {'caught': 270}
+  status: conditional proof of a false claim                             {'caught': 115}
+  status: conditions changed                                             {'caught': 80}
+  status: conditions dropped                                             {'caught': 80}
+  status: counterexample moved to where the claim holds                  {'caught': 125}
+  status: evidence of another claim                                      {'caught': 100}
+  status: evidence too weak for the status                               {'caught': 125}
+  status: long invented history                                          {'caught': 125}
+  status: open claim proved                                              {'caught': 12}
+  status: proof never found                                              {'caught': 170}
+  status: proof of a false claim                                         {'caught': 260}
+  status: refutation hidden by the status                                {'caught': 75}
+  status: refuted claim revived                                          {'caught': 125}
+  status: search in a claim without variables                            {'caught': 50}
+  status: several changes at once                                        {'caught': 95}
+  status: side undefined at the counterexample                           {'caught': 110}
+  status: status raised, history left                                    {'caught': 150}
+  status: status without history                                         {'caught': 60}
+  status: step taken for granted                                         {'caught': 100}
+  status: value of a wrong type                                          {'caught': 105}
+  status: variables do not fit                                           {'caught': 105}
+  forged status 3135, accepted 0 | honest 1163, refused 120
+  WRONG C-0116 honest honest | real run of the program | ['its warnings read [] but should read ["x /= 0"] (--investigate writes them)']
+  WRONG C-0119 honest honest | real run of the program: budget 300, seed 8, budget 100, seed 1, budget 500, seed 5 | ['a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 8): held at 174 of 174 admissible', 'a recorded check gives something else when it is made again: searched 100 values (budget 100, seed 1): held at 59 of 59 admissible']
+  WRONG C-0162 honest honest | real run of the program | ['a recorded proof does not go through, or has other conditions']
+  WRONG C-0163 honest honest | real run of the program: budget 1000, seed 9, budget 1000, seed 5, budget 300, seed 7 | ['a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 9): held at 449 of 487 admissible', 'a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 5): held at 451 of 482 admissible']
+  WRONG C-0309 honest honest | real run of the program | ['its warnings read [] but should read ["9 * x + 1 + -3 /= 0"] (--investigate writes them)']
+  WRONG C-0353 honest honest | real run of the program | ['its warnings read [] but should read ["a sum from -3 + sum(u = 1 .. 1, 1) to -3 can have no term, and then counts as 0"] (--investigate writes them)', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-0378 honest honest | real run of the program | ['its warnings read [] but should read ["y /= 0"] (--investigate writes them)']
+  WRONG C-0392 honest honest | real run of the program | ['its warnings read [] but should read ["x - 6 /= 0"] (--investigate writes them)']
+  WRONG C-0519 honest honest | real run of the program | ['a recorded proof does not go through, or has other conditions', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-0649 honest honest | real run of the program: budget 50, seed 2, budget 300, seed 50859, budget 500, seed 49182, budget 1000, seed 1 | ['a recorded check gives something else when it is made again: searched 50 values (budget 50, seed 2): held at 28 of 32 admissible', 'a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 50859): held at 96 of 116 admissible']
+  WRONG C-0738 honest honest | real run of the program | ['its warnings read [] but should read ["y /= 0","x + 1 /= 0","y * (x + 1) /= 0"] (--investigate writes them)']
+  WRONG C-0753 honest honest | real run of the program | ['its warnings read [] but should read ["x + 5 /= 0","x + 5 + -3 /= 0","(x + 5) * (x + 5 + -3) /= 0"] (--investigate writes them)']
+  WRONG C-0831 honest honest | unchanged from discoveries.json | ['its warnings read [] but should read ["x^2 > 0","abs(x)^2 > 0"] (--investigate writes them)', 'a Lean proof was not checked again, and the record alone shows nothing; use --audit --recheck']
+  WRONG C-0848 honest honest | real run of the program: budget 2000, seed 3, budget 1000, seed 1 | ['a recorded check gives something else when it is made again: searched 2000 values (budget 2000, seed 3): held at 897 of 1333 admissible', 'a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 1): held at 476 of 693 admissible']
+  WRONG C-0931 honest honest | real run of the program | ['its warnings read [] but should read ["y /= 0"] (--investigate writes them)']
+  WRONG C-0946 honest honest | real run of the program: budget 1000, seed 98106, budget 300, seed 4, budget 50, seed 9, budget 10, seed 44258, budget 100, seed 8, budget 1000, seed 11 | ['a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 98106): held at 172 of 311 admissible', 'a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 4): held at 52 of 96 admissible']
+  WRONG C-1004 honest honest | real run of the program | ['its warnings read [] but should read ["-(3 * x) - 3 + -1 /= 0","9 * y / (-(3 * x) - 3 + -1) /= 0","9 * y /= 0"] (--investigate writes them)']
+  WRONG C-1040 honest honest | real run of the program: budget 500, seed 7 | ['a recorded check gives something else when it is made again: searched 500 values (budget 500, seed 7): held at 330 of 334 admissible']
+  WRONG C-1090 honest honest | real run of the program: budget 20, seed 4 | ['a recorded check gives something else when it is made again: searched 20 values (budget 20, seed 4): held at 18 of 19 admissible']
+  WRONG C-1107 honest honest | real run of the program | ['a recorded proof does not go through, or has other conditions', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-1132 honest honest | real run of the program | ['its warnings read [] but should read ["y * (3 * x - 3 + 1) /= 0","y /= 0","3 * x - 3 + 1 /= 0"] (--investigate writes them)']
+  WRONG C-1155 honest honest | real run of the program | ['its warnings read [] but should read ["(7/2) * x - 4 /= 0","y /= 0","((7/2) * x - 4) * y /= 0"] (--investigate writes them)']
+  WRONG C-1156 honest honest | real run of the program | ['its warnings read [] but should read ["-(5 * y) /= 0","-(5 * y) * (6 * x + (4/5) + (8/5)) /= 0"] (--investigate writes them)', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-1176 honest honest | real run of the program: budget 300, seed 5, budget 300, seed 7, budget 500, seed 2 | ['a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 5): held at 177 of 189 admissible', 'a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 7): held at 204 of 210 admissible']
+  WRONG C-1190 honest honest | real run of the program | ['its warnings read [] but should read ["x /= 0"] (--investigate writes them)']
+  file accepted: files/r045.json detail untrue related result
+
+== files {('honest ', 'only Lean open'): 5, ('forged status', 'refused'): 66, ('honest ', 'accepted'): 8, ('forged detail', 'refused'): 2, ('forged detail', 'accepted'): 1, ('honest ', 'refused'): 2}
+  WRONG ('files/r055.json', 'honest', 'unchanged entries of discoveries.json, ids as there', 'ut should read ["x /= 0","-x /= 0"] (--investigate writes them)\nC-0048: a Lean proof was not checked again, and the record alone shows nothing; use --audit --recheck\n2 of 4 entries are not confirmed.\n')
+  WRONG ('files/r069.json', 'honest', 'the first five of conjectures.json without C-0002, whose budget is above 10,000', 'd [] but should read ["x - 1 /= 0"] (--investigate writes them)\nC-0006: a Lean proof was not checked again, and the record alone shows nothing; use --audit --recheck\n4 of 5 entries are not confirmed.\n')
+
+== with Lean: exit 1
+  detail: Lean detail changed, Lean                                      {'caught': 12, 'ACCEPTED': 4}
+  detail: Lean run invented for a true claim, Lean                       {'caught': 11, 'ACCEPTED': 1}
+  detail: another valid counterexample                                   {'caught': 80}
+  detail: counts changed                                                 {'caught': 90}
+  detail: counts of another seed                                         {'caught': 60}
+  detail: formalisation text changed                                     {'caught': 40}
+  detail: invented further search                                        {'caught': 60}
+  detail: needless condition                                             {'caught': 14}
+  detail: stage or method changed                                        {'caught': 60}
+  detail: symbols changed                                                {'caught': 60}
+  detail: tool changed                                                   {'ACCEPTED': 20}
+  honest                                                                 {'passed': 986, 'REFUSED': 105}
+  honest, Lean                                                           {'passed': 57, 'REFUSED': 15}
+  status: Lean proof after a refutation, Lean                            {'caught': 12}
+  status: Lean proof of a false claim, Lean                              {'caught': 70}
+  status: Lean proof of a false claim, long history, Lean                {'caught': 15}
+  status: Lean proof of another claim, Lean                              {'caught': 18}
+  status: Lean proof with other axioms, Lean                             {'caught': 18}
+  status: Lean statement is not the claim, Lean                          {'caught': 65}
+  status: admissible values invented                                     {'caught': 95}
+  status: assumption false at the counterexample                         {'caught': 115}
+  status: attempt recorded as proof                                      {'caught': 60}
+  status: claim holds at the counterexample                              {'caught': 230}
+  status: clean search of a refuted claim                                {'caught': 270}
+  status: conditional proof of a false claim                             {'caught': 115}
+  status: conditions changed                                             {'caught': 80}
+  status: conditions dropped                                             {'caught': 80}
+  status: counterexample moved to where the claim holds                  {'caught': 125}
+  status: evidence of another claim                                      {'caught': 100}
+  status: evidence too weak for the status                               {'caught': 125}
+  status: long invented history                                          {'caught': 125}
+  status: open claim proved                                              {'caught': 12}
+  status: proof never found                                              {'caught': 170}
+  status: proof of a false claim                                         {'caught': 260}
+  status: refutation hidden by the status                                {'caught': 75}
+  status: refuted claim revived                                          {'caught': 125}
+  status: search in a claim without variables                            {'caught': 50}
+  status: several changes at once                                        {'caught': 95}
+  status: side undefined at the counterexample                           {'caught': 110}
+  status: status raised, history left                                    {'caught': 150}
+  status: status without history                                         {'caught': 60}
+  status: step taken for granted                                         {'caught': 100}
+  status: value of a wrong type                                          {'caught': 105}
+  status: variables do not fit                                           {'caught': 105}
+  forged status 3135, accepted 0 | honest 1163, refused 120
+  WRONG C-0116 honest honest | real run of the program | ['its warnings read [] but should read ["x /= 0"] (--investigate writes them)']
+  WRONG C-0119 honest honest | real run of the program: budget 300, seed 8, budget 100, seed 1, budget 500, seed 5 | ['a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 8): held at 174 of 174 admissible', 'a recorded check gives something else when it is made again: searched 100 values (budget 100, seed 1): held at 59 of 59 admissible']
+  WRONG C-0162 honest honest | real run of the program | ['a recorded proof does not go through, or has other conditions']
+  WRONG C-0163 honest honest | real run of the program: budget 1000, seed 9, budget 1000, seed 5, budget 300, seed 7 | ['a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 9): held at 449 of 487 admissible', 'a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 5): held at 451 of 482 admissible']
+  WRONG C-0309 honest honest | real run of the program | ['its warnings read [] but should read ["9 * x + 1 + -3 /= 0"] (--investigate writes them)']
+  WRONG C-0353 honest honest | real run of the program | ['its warnings read [] but should read ["a sum from -3 + sum(u = 1 .. 1, 1) to -3 can have no term, and then counts as 0"] (--investigate writes them)', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-0378 honest honest | real run of the program | ['its warnings read [] but should read ["y /= 0"] (--investigate writes them)']
+  WRONG C-0392 honest honest | real run of the program | ['its warnings read [] but should read ["x - 6 /= 0"] (--investigate writes them)']
+  WRONG C-0519 honest honest | real run of the program | ['a recorded proof does not go through, or has other conditions', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-0649 honest honest | real run of the program: budget 50, seed 2, budget 300, seed 50859, budget 500, seed 49182, budget 1000, seed 1 | ['a recorded check gives something else when it is made again: searched 50 values (budget 50, seed 2): held at 28 of 32 admissible', 'a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 50859): held at 96 of 116 admissible']
+  WRONG C-0738 honest honest | real run of the program | ['its warnings read [] but should read ["y /= 0","x + 1 /= 0","y * (x + 1) /= 0"] (--investigate writes them)']
+  WRONG C-0753 honest honest | real run of the program | ['its warnings read [] but should read ["x + 5 /= 0","x + 5 + -3 /= 0","(x + 5) * (x + 5 + -3) /= 0"] (--investigate writes them)']
+  WRONG C-0831 honest honest | unchanged from discoveries.json | ['its warnings read [] but should read ["x^2 > 0","abs(x)^2 > 0"] (--investigate writes them)']
+  WRONG C-0848 honest honest | real run of the program: budget 2000, seed 3, budget 1000, seed 1 | ['a recorded check gives something else when it is made again: searched 2000 values (budget 2000, seed 3): held at 897 of 1333 admissible', 'a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 1): held at 476 of 693 admissible']
+  WRONG C-0931 honest honest | real run of the program | ['its warnings read [] but should read ["y /= 0"] (--investigate writes them)']
+  WRONG C-0946 honest honest | real run of the program: budget 1000, seed 98106, budget 300, seed 4, budget 50, seed 9, budget 10, seed 44258, budget 100, seed 8, budget 1000, seed 11 | ['a recorded check gives something else when it is made again: searched 1000 values (budget 1000, seed 98106): held at 172 of 311 admissible', 'a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 4): held at 52 of 96 admissible']
+  WRONG C-1004 honest honest | real run of the program | ['its warnings read [] but should read ["-(3 * x) - 3 + -1 /= 0","9 * y / (-(3 * x) - 3 + -1) /= 0","9 * y /= 0"] (--investigate writes them)']
+  WRONG C-1040 honest honest | real run of the program: budget 500, seed 7 | ['a recorded check gives something else when it is made again: searched 500 values (budget 500, seed 7): held at 330 of 334 admissible']
+  WRONG C-1090 honest honest | real run of the program: budget 20, seed 4 | ['a recorded check gives something else when it is made again: searched 20 values (budget 20, seed 4): held at 18 of 19 admissible']
+  WRONG C-1107 honest honest | real run of the program | ['a recorded proof does not go through, or has other conditions', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-1132 honest honest | real run of the program | ['its warnings read [] but should read ["y * (3 * x - 3 + 1) /= 0","y /= 0","3 * x - 3 + 1 /= 0"] (--investigate writes them)']
+  WRONG C-1155 honest honest | real run of the program | ['its warnings read [] but should read ["(7/2) * x - 4 /= 0","y /= 0","((7/2) * x - 4) * y /= 0"] (--investigate writes them)']
+  WRONG C-1156 honest honest | real run of the program | ['its warnings read [] but should read ["-(5 * y) /= 0","-(5 * y) * (6 * x + (4/5) + (8/5)) /= 0"] (--investigate writes them)', 'a recorded proof does not go through, or has other conditions']
+  WRONG C-1176 honest honest | real run of the program: budget 300, seed 5, budget 300, seed 7, budget 500, seed 2 | ['a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 5): held at 177 of 189 admissible', 'a recorded check gives something else when it is made again: searched 300 values (budget 300, seed 7): held at 204 of 210 admissible']
+  WRONG C-1190 honest honest | real run of the program | ['its warnings read [] but should read ["x /= 0"] (--investigate writes them)']
+['Lean proofs checked again: 213; proved: 88.']
+
+GATE FAIL without Lean: 120 wrong; files: 2 wrong; with Lean: 120 wrong

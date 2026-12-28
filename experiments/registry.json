@@ -769,6 +769,27 @@
       "statistics": "counts; one loss fails the gate",
       "conclusion": "Gate passed.",
       "role": "gate written before the files were seen; files made in a separate session that was not told of the defect"
+    },
+    {
+      "id": "V5-05",
+      "date": "2026-12-28",
+      "question": "Step C1.4, second part: does a claim that says nothing, or rests on undefined places or empty sums, get a plain \"Proved\"?",
+      "binary": "version 0.3.0.0 at c0f1780 plus the repair; SHA-256 of the program starts d9c993840a25",
+      "configuration": "experiments/v5/redteam6/run.py: --check, --prove, and what is made of a proof by Lean; 60 s a claim, 6 workers",
+      "data": "7,890 claims in 23 families; claims.jsonl SHA-256 0a819e49...; second set 238ad96b...",
+      "seeds": "150150; second set 28122026",
+      "runtime": "about 18 minutes a set",
+      "results": {
+        "false_accepted": "0 of 3550; second set 0 of 3550",
+        "true_refuted": "0 of 3060; second set 0 of 3060",
+        "say_nothing_plainly_proved": "0 of 1280 (299 before); second set 0",
+        "rest_on_something_plainly_proved": "0 of 1360 (348 before); second set 0",
+        "true_with_a_warning": "357 of 3060; second set 352",
+        "true_undecided": "1954 of 3060 (1941 before); second set 1979"
+      },
+      "statistics": "counts; one wrong answer fails the gate",
+      "conclusion": "Gate passed on both sets. The gate of V5-03 now prints FAIL: 120 honest entries follow the rules before this step (W49).",
+      "role": "pass rule fixed before the claims were seen; claims by a separate session that was not told of the defect. The program was changed once after the first set, for a wrong sentence; the second set was run once, after that."
     }
   ]
 }

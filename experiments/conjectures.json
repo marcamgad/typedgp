@@ -199,6 +199,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x - 1 /= 0"],
       "history": [
         {
           "from": "observed",

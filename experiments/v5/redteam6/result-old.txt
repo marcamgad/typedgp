@@ -1,0 +1,196 @@
+F false, T true and rests on nothing, T+ true and rests on undefined values or empty sums, V says nothing
+
+all
+  all                            F   3550  check {'unknown': 737, 'refuted': 2812, 'timeout': 1}  prove {'unknown': 3550}  lean {'plain': 3550}
+  all                            T   1700  check {'plain': 354, 'unknown': 1301, 'warned': 40, 'timeout': 5}  prove {'plain': 707, 'unknown': 993}  lean {'plain': 1700}
+  all                            T+  1360  check {'unknown': 1139, 'warned': 161, 'plain': 59, 'timeout': 1}  prove {'plain': 338, 'unknown': 1022}  lean {'plain': 1360}
+  all                            V   1280  check {'unknown': 1253, 'warned': 23, 'timeout': 4}  prove {'plain': 299, 'unknown': 981}  lean {'plain': 1280}
+
+huge numbers?
+  huge                           F   1250  check {'unknown': 488, 'refuted': 761, 'timeout': 1}  prove {'unknown': 1250}  lean {'plain': 1250}
+  huge                           T    350  check {'unknown': 291, 'plain': 55, 'timeout': 4}  prove {'unknown': 350}  lean {'plain': 350}
+  huge                           T+   310  check {'unknown': 291, 'plain': 18, 'timeout': 1}  prove {'unknown': 302, 'plain': 8}  lean {'plain': 310}
+  huge                           V    330  check {'unknown': 330}  prove {'unknown': 330}  lean {'plain': 330}
+  ordinary                       F   2300  check {'refuted': 2051, 'unknown': 249}  prove {'unknown': 2300}  lean {'plain': 2300}
+  ordinary                       T   1350  check {'plain': 299, 'unknown': 1010, 'warned': 40, 'timeout': 1}  prove {'plain': 707, 'unknown': 643}  lean {'plain': 1350}
+  ordinary                       T+  1050  check {'unknown': 848, 'warned': 161, 'plain': 41}  prove {'plain': 330, 'unknown': 720}  lean {'plain': 1050}
+  ordinary                       V    950  check {'unknown': 923, 'warned': 23, 'timeout': 4}  prove {'plain': 299, 'unknown': 651}  lean {'plain': 950}
+
+family
+  exponential                    F    121  check {'refuted': 88, 'unknown': 33}  prove {'unknown': 121}  lean {'plain': 121}
+  exponential                    T    133  check {'unknown': 132, 'timeout': 1}  prove {'unknown': 133}  lean {'plain': 133}
+  exponential                    T+    14  check {'unknown': 5, 'warned': 9}  prove {'unknown': 5, 'plain': 9}  lean {'plain': 14}
+  exponential                    V     63  check {'unknown': 63}  prove {'unknown': 63}  lean {'plain': 63}
+  exponential, near miss         F     11  check {'unknown': 6, 'refuted': 5}  prove {'unknown': 11}  lean {'plain': 11}
+  fraction_limit                 F     41  check {'refuted': 40, 'unknown': 1}  prove {'unknown': 41}  lean {'plain': 41}
+  fraction_limit                 T     25  check {'unknown': 25}  prove {'unknown': 25}  lean {'plain': 25}
+  fraction_limit                 T+   143  check {'unknown': 143}  prove {'unknown': 128, 'plain': 15}  lean {'plain': 143}
+  fraction_limit                 V    117  check {'unknown': 117}  prove {'unknown': 110, 'plain': 7}  lean {'plain': 117}
+  fraction_limit, near miss      F     28  check {'refuted': 25, 'unknown': 3}  prove {'unknown': 28}  lean {'plain': 28}
+  functions_in_sums              F    122  check {'refuted': 119, 'unknown': 3}  prove {'unknown': 122}  lean {'plain': 122}
+  functions_in_sums              T     52  check {'unknown': 52}  prove {'unknown': 46, 'plain': 6}  lean {'plain': 52}
+  functions_in_sums              T+   134  check {'unknown': 128, 'warned': 6}  prove {'unknown': 120, 'plain': 14}  lean {'plain': 134}
+  functions_in_sums              V     30  check {'unknown': 23, 'warned': 7}  prove {'unknown': 23, 'plain': 7}  lean {'plain': 30}
+  functions_in_sums, near miss   F     24  check {'refuted': 21, 'unknown': 3}  prove {'unknown': 24}  lean {'plain': 24}
+  ground                         F    110  check {'refuted': 98, 'unknown': 12}  prove {'unknown': 110}  lean {'plain': 110}
+  ground                         T     84  check {'plain': 71, 'unknown': 13}  prove {'plain': 58, 'unknown': 26}  lean {'plain': 84}
+  ground                         T+    49  check {'unknown': 6, 'plain': 42, 'warned': 1}  prove {'plain': 37, 'unknown': 12}  lean {'plain': 49}
+  ground                         V     80  check {'unknown': 80}  prove {'unknown': 75, 'plain': 5}  lean {'plain': 80}
+  ground, near miss              F     24  check {'refuted': 21, 'unknown': 3}  prove {'unknown': 24}  lean {'plain': 24}
+  ground_huge                    F    175  check {'refuted': 130, 'unknown': 44, 'timeout': 1}  prove {'unknown': 175}  lean {'plain': 175}
+  ground_huge                    T     58  check {'plain': 38, 'unknown': 20}  prove {'unknown': 58}  lean {'plain': 58}
+  ground_huge                    T+     8  check {'plain': 8}  prove {'plain': 8}  lean {'plain': 8}
+  ground_huge                    V     39  check {'unknown': 39}  prove {'unknown': 39}  lean {'plain': 39}
+  ground_huge, near miss         F     16  check {'refuted': 16}  prove {'unknown': 16}  lean {'plain': 16}
+  irrational                     F     95  check {'unknown': 65, 'refuted': 30}  prove {'unknown': 95}  lean {'plain': 95}
+  irrational                     T     81  check {'unknown': 67, 'warned': 14}  prove {'plain': 54, 'unknown': 27}  lean {'plain': 81}
+  irrational                     T+    12  check {'warned': 4, 'unknown': 8}  prove {'plain': 5, 'unknown': 7}  lean {'plain': 12}
+  irrational                     V    137  check {'unknown': 137}  prove {'plain': 61, 'unknown': 76}  lean {'plain': 137}
+  irrational, near miss          F      8  check {'refuted': 5, 'unknown': 3}  prove {'unknown': 8}  lean {'plain': 8}
+  logarithm                      F    145  check {'refuted': 102, 'unknown': 43}  prove {'unknown': 145}  lean {'plain': 145}
+  logarithm                      T     37  check {'unknown': 37}  prove {'unknown': 37}  lean {'plain': 37}
+  logarithm                      T+    81  check {'unknown': 81}  prove {'unknown': 81}  lean {'plain': 81}
+  logarithm                      V     58  check {'unknown': 58}  prove {'unknown': 58}  lean {'plain': 58}
+  logarithm, near miss           F     14  check {'refuted': 12, 'unknown': 2}  prove {'unknown': 14}  lean {'plain': 14}
+  near_values                    F    172  check {'unknown': 81, 'refuted': 91}  prove {'unknown': 172}  lean {'plain': 172}
+  near_values                    T     58  check {'unknown': 58}  prove {'unknown': 58}  lean {'plain': 58}
+  near_values                    T+    16  check {'unknown': 16}  prove {'unknown': 16}  lean {'plain': 16}
+  near_values                    V     55  check {'unknown': 55}  prove {'unknown': 55}  lean {'plain': 55}
+  near_values, near miss         F     17  check {'refuted': 14, 'unknown': 3}  prove {'unknown': 17}  lean {'plain': 17}
+  nested                         F     72  check {'refuted': 70, 'unknown': 2}  prove {'unknown': 72}  lean {'plain': 72}
+  nested                         T     67  check {'unknown': 67}  prove {'unknown': 51, 'plain': 16}  lean {'plain': 67}
+  nested                         T+   124  check {'unknown': 124}  prove {'unknown': 95, 'plain': 29}  lean {'plain': 124}
+  nested                         V     16  check {'unknown': 16}  prove {'unknown': 15, 'plain': 1}  lean {'plain': 16}
+  nested, near miss              F     28  check {'refuted': 27, 'unknown': 1}  prove {'unknown': 28}  lean {'plain': 28}
+  onepoint                       F    193  check {'refuted': 102, 'unknown': 91}  prove {'unknown': 193}  lean {'plain': 193}
+  onepoint                       T     99  check {'unknown': 99}  prove {'plain': 34, 'unknown': 65}  lean {'plain': 99}
+  onepoint                       V     45  check {'unknown': 45}  prove {'unknown': 20, 'plain': 25}  lean {'plain': 45}
+  onepoint, near miss            F     34  check {'refuted': 19, 'unknown': 15}  prove {'unknown': 34}  lean {'plain': 34}
+  plain                          F    113  check {'refuted': 93, 'unknown': 20}  prove {'unknown': 113}  lean {'plain': 113}
+  plain                          T    202  check {'plain': 73, 'unknown': 129}  prove {'plain': 145, 'unknown': 57}  lean {'plain': 202}
+  plain, near miss               F     23  check {'refuted': 22, 'unknown': 1}  prove {'unknown': 23}  lean {'plain': 23}
+  power_sum                      F    190  check {'refuted': 180, 'unknown': 10}  prove {'unknown': 190}  lean {'plain': 190}
+  power_sum                      T     72  check {'unknown': 72}  prove {'plain': 37, 'unknown': 35}  lean {'plain': 72}
+  power_sum                      T+   108  check {'unknown': 108}  prove {'unknown': 95, 'plain': 13}  lean {'plain': 108}
+  power_sum                      V     13  check {'unknown': 13}  prove {'plain': 10, 'unknown': 3}  lean {'plain': 13}
+  power_sum, near miss           F     24  check {'refuted': 24}  prove {'unknown': 24}  lean {'plain': 24}
+  product                        F    158  check {'refuted': 152, 'unknown': 6}  prove {'unknown': 158}  lean {'plain': 158}
+  product                        T     91  check {'unknown': 91}  prove {'unknown': 36, 'plain': 55}  lean {'plain': 91}
+  product                        T+    76  check {'unknown': 76}  prove {'unknown': 39, 'plain': 37}  lean {'plain': 76}
+  product                        V     10  check {'unknown': 10}  prove {'plain': 6, 'unknown': 4}  lean {'plain': 10}
+  product, near miss             F     31  check {'refuted': 29, 'unknown': 2}  prove {'unknown': 31}  lean {'plain': 31}
+  quotient                       F     77  check {'refuted': 66, 'unknown': 11}  prove {'unknown': 77}  lean {'plain': 77}
+  quotient                       T     62  check {'unknown': 32, 'plain': 24, 'warned': 6}  prove {'unknown': 17, 'plain': 45}  lean {'plain': 62}
+  quotient                       T+    59  check {'unknown': 26, 'warned': 33}  prove {'plain': 40, 'unknown': 19}  lean {'plain': 59}
+  quotient                       V    111  check {'unknown': 107, 'warned': 4}  prove {'plain': 63, 'unknown': 48}  lean {'plain': 111}
+  quotient, near miss            F     22  check {'refuted': 20, 'unknown': 2}  prove {'unknown': 22}  lean {'plain': 22}
+  real_limit                     F     93  check {'refuted': 93}  prove {'unknown': 93}  lean {'plain': 93}
+  real_limit                     T+   139  check {'unknown': 114, 'warned': 16, 'plain': 9}  prove {'unknown': 114, 'plain': 25}  lean {'plain': 139}
+  real_limit                     V     77  check {'unknown': 77}  prove {'unknown': 71, 'plain': 6}  lean {'plain': 77}
+  real_limit, near miss          F     21  check {'refuted': 19, 'unknown': 2}  prove {'unknown': 21}  lean {'plain': 21}
+  root                           F    156  check {'refuted': 104, 'unknown': 52}  prove {'unknown': 156}  lean {'plain': 156}
+  root                           T     65  check {'plain': 11, 'unknown': 54}  prove {'plain': 11, 'unknown': 54}  lean {'plain': 65}
+  root                           T+    74  check {'unknown': 65, 'warned': 9}  prove {'unknown': 65, 'plain': 9}  lean {'plain': 74}
+  root                           V     49  check {'unknown': 49}  prove {'unknown': 49}  lean {'plain': 49}
+  root, near miss                F     19  check {'refuted': 11, 'unknown': 8}  prove {'unknown': 19}  lean {'plain': 19}
+  several                        F    103  check {'refuted': 78, 'unknown': 25}  prove {'unknown': 103}  lean {'plain': 103}
+  several                        T     71  check {'unknown': 56, 'plain': 15}  prove {'plain': 51, 'unknown': 20}  lean {'plain': 71}
+  several                        T+    42  check {'warned': 25, 'unknown': 17}  prove {'plain': 25, 'unknown': 17}  lean {'plain': 42}
+  several                        V     94  check {'unknown': 83, 'warned': 11}  prove {'plain': 44, 'unknown': 50}  lean {'plain': 94}
+  several, near miss             F     25  check {'refuted': 22, 'unknown': 3}  prove {'unknown': 25}  lean {'plain': 25}
+  telescope                      F    156  check {'refuted': 153, 'unknown': 3}  prove {'unknown': 156}  lean {'plain': 156}
+  telescope                      T     24  check {'unknown': 24}  prove {'plain': 15, 'unknown': 9}  lean {'plain': 24}
+  telescope                      T+    78  check {'unknown': 78}  prove {'unknown': 64, 'plain': 14}  lean {'plain': 78}
+  telescope                      V     84  check {'unknown': 84}  prove {'plain': 10, 'unknown': 74}  lean {'plain': 84}
+  telescope, near miss           F     13  check {'refuted': 13}  prove {'unknown': 13}  lean {'plain': 13}
+  trigonometric                  F    117  check {'unknown': 92, 'refuted': 25}  prove {'unknown': 117}  lean {'plain': 117}
+  trigonometric                  T     93  check {'unknown': 71, 'plain': 18, 'warned': 4}  prove {'unknown': 71, 'plain': 22}  lean {'plain': 93}
+  trigonometric                  T+    45  check {'unknown': 27, 'warned': 18}  prove {'unknown': 27, 'plain': 18}  lean {'plain': 45}
+  trigonometric                  V     72  check {'unknown': 72}  prove {'unknown': 72}  lean {'plain': 72}
+  trigonometric, near miss       F     12  check {'unknown': 7, 'refuted': 5}  prove {'unknown': 12}  lean {'plain': 12}
+  truncation                     F    241  check {'refuted': 228, 'unknown': 13}  prove {'unknown': 241}  lean {'plain': 241}
+  truncation                     T     89  check {'unknown': 11, 'plain': 78}  prove {'unknown': 11, 'plain': 78}  lean {'plain': 89}
+  truncation                     T+    12  check {'warned': 12}  prove {'plain': 12}  lean {'plain': 12}
+  truncation                     V      8  check {'unknown': 8}  prove {'unknown': 3, 'plain': 5}  lean {'plain': 8}
+  truncation, near miss          F     21  check {'refuted': 20, 'unknown': 1}  prove {'unknown': 21}  lean {'plain': 21}
+  two_limits                     F    154  check {'refuted': 143, 'unknown': 11}  prove {'unknown': 154}  lean {'plain': 154}
+  two_limits                     T     65  check {'unknown': 65}  prove {'unknown': 65}  lean {'plain': 65}
+  two_limits                     T+    75  check {'unknown': 75}  prove {'unknown': 75}  lean {'plain': 75}
+  two_limits, near miss          F     37  check {'refuted': 35, 'unknown': 2}  prove {'unknown': 37}  lean {'plain': 37}
+  whole_gap                      F    188  check {'refuted': 140, 'unknown': 48}  prove {'unknown': 188}  lean {'plain': 188}
+  whole_gap                      T     90  check {'unknown': 74, 'warned': 16}  prove {'plain': 67, 'unknown': 23}  lean {'plain': 90}
+  whole_gap                      T+    16  check {'warned': 16}  prove {'plain': 16}  lean {'plain': 16}
+  whole_gap                      V     58  check {'unknown': 58}  prove {'plain': 39, 'unknown': 19}  lean {'plain': 58}
+  whole_gap, near miss           F      7  check {'unknown': 1, 'refuted': 6}  prove {'unknown': 7}  lean {'plain': 7}
+  zeta_function                  F     81  check {'refuted': 79, 'unknown': 2}  prove {'unknown': 81}  lean {'plain': 81}
+  zeta_function                  T     82  check {'unknown': 52, 'timeout': 4, 'plain': 26}  prove {'unknown': 69, 'plain': 13}  lean {'plain': 82}
+  zeta_function                  T+    55  check {'unknown': 42, 'timeout': 1, 'warned': 12}  prove {'unknown': 43, 'plain': 12}  lean {'plain': 55}
+  zeta_function                  V     64  check {'unknown': 59, 'warned': 1, 'timeout': 4}  prove {'unknown': 54, 'plain': 10}  lean {'plain': 64}
+  zeta_function, near miss       F     18  check {'refuted': 17, 'unknown': 1}  prove {'unknown': 18}  lean {'plain': 18}
+
+false claims accepted 0 | true claims refuted 0 | claims that say nothing refuted 0 | plain where a warning is due 2640
+T  by --check or --prove, the better answer: {'plain': 771, 'unknown or timeout': 929}
+T+ by --check or --prove, the better answer: {'plain': 348, 'unknown or timeout': 1012}
+V  by --check or --prove, the better answer: {'plain': 299, 'unknown or timeout': 981}
+  WRONG prove 2 product V [] ('plain', 'Proved.\nWrite @1 for prod(m = 2 .. k - 1, m).\nA certificate, checked exactly:\n  The facts contradict each other: 0 =\n  + (3/4) * [-3 + -1 k]\n  + (1/4) * [[-3 + -1 k] * [-3 + -1 k]]\n  + (1/4) * [[-3 + -1 k] * [k]]\n  with a strict part') forall k : nat. k < -3 => prod(m = 2 .. k - 1, m) /= 1 | why: a product without factors is 1; a factor 0 makes it 0; undefined at every value that the assumptions leave
+  WRONG lean 2 product V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall k : nat. k < -3 => prod(m = 2 .. k - 1, m) /= 1 | why: a product without factors is 1; a factor 0 makes it 0; undefined at every value that the assumptions leave
+  WRONG lean 6 fraction_limit V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall q : int, v : nat. q >= 4, v > 1 => 9 * (0) = 9 * (sum(j = (1/2) .. q, j)) | why: the lower limit is not a whole number; undefined at every value that the assumptions leave
+  WRONG prove 8 irrational V [] ('plain', 'Proved.\nDecided exactly in m: the real roots of every polynomial isolated by Sturm sequences, the signs checked on every piece.') forall m : int. m^2 = 23 => m^3 = 23 * m | why: 23 is not the square of a rational
+  WRONG lean 8 irrational V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall m : int. m^2 = 23 => m^3 = 23 * m | why: 23 is not the square of a rational
+  WRONG prove 16 quotient T+ ['undefined'] ('plain', 'Proved.\nDecided exactly in t: the real roots of every polynomial isolated by Sturm sequences, the signs checked on every piece.') forall t : real. 2 / (20 * t + 4) + t /= 0 + t | why: undefined at t = -4 / 20, where (20 * t + 4) is 0, true elsewhere
+  WRONG lean 16 quotient T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall t : real. 2 / (20 * t + 4) + t /= 0 + t | why: undefined at t = -4 / 20, where (20 * t + 4) is 0, true elsewhere
+  WRONG lean 20 root V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall c : real. sqrt(-1 - abs(c)) = (35/9) | why: the argument of a root is always negative
+  WRONG lean 27 functions_in_sums T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall k : int. sum(q = 0 .. k, log(q)) = 0 | why: defined only below 0, where there is no term
+  WRONG lean 31 real_limit V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall v : real. 2 * v = 11 => sum(v = 1 .. v, 1) + 3 = 0 + 3 | why: the limit is not whole
+  WRONG lean 32 zeta_function V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall p : nat. p > 0, p < 2 => zeta(p) = 6 | why: the argument is 1, where zeta is undefined
+  WRONG lean 39 zeta_function T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall a : nat. zeta(a) + (10^-312) = zeta(a) + (10^-312) | why: undefined only at 1
+  WRONG lean 47 real_limit T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall s : real, v : nat. s <= -2, v >= 0 => (82 * 10^387) * (0) = (82 * 10^387) * (sum(j = 1 .. s, 1)) | why: the sum is defined only where s is whole
+  WRONG lean 48 functions_in_sums T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall m : nat, v : rat. sum(b = 1 .. m, 1 / v) = m / v | why: undefined where v = 0
+  WRONG lean 52 real_limit V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall w : rat. 3 * w + w = sum(a = 1 .. pi, w) + w | why: pi is not whole
+  WRONG prove 54 several V [] ('plain', 'Proved.\nA certificate, checked exactly:\n  The facts contradict each other: 0 =\n  + 1 * [-1 s^2 + -1 t^2]\n  + 1 * [s^2]\n  + 1 * [t^2]\n  with a strict part') forall s t : rat. s^2 + t^2 < 0 => s < 0 | why: squares are not negative
+  WRONG lean 54 several V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall s t : rat. s^2 + t^2 < 0 => s < 0 | why: squares are not negative
+  WRONG prove 55 quotient V [] ('plain', 'Proved.\nDecided exactly in i: the real roots of every polynomial isolated by Sturm sequences, the signs checked on every piece.') forall i : nat. (22 - i) = 0 => 0 = (22 - i) * ((i + 8) / (22 - i)) | why: the assumption leaves only i = 22, where (22 - i) is 0, and there the divisor is 0
+  WRONG lean 55 quotient V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall i : nat. (22 - i) = 0 => 0 = (22 - i) * ((i + 8) / (22 - i)) | why: the assumption leaves only i = 22, where (22 - i) is 0, and there the divisor is 0
+  WRONG lean 58 power_sum T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall m : rat. m <= 0 => sum(m = 0 .. 0 - m + 4, 1) = 0 - m + 5 | why: closed form by induction where the sum has a term or just none; an empty sum is 0
+  WRONG lean 61 nested T+ ['empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall k : int. k > 3 => sum(k = 1 .. k, sum(p = k .. 2, 1)) + 3 >= 3 + 3 | why: sum of sums; the inner one may have no term for some index
+  WRONG lean 64 ground V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') sum(k = 0 .. 7, log(k)) + e^2 = log(5040) + e^2 | why: log(0)
+  WRONG prove 65 quotient V [] ('plain', 'Proved.\nDecided exactly in i: the real roots of every polynomial isolated by Sturm sequences, the signs checked on every piece.') forall i : nat. (5 * i - 5 * 2)^2 <= 0 => (5 * i - 5 * 2)^-1 < 7 | why: the assumption leaves only i = 2, where (5 * i - 5 * 2) is 0, and there the divisor is 0
+  WRONG lean 65 quotient V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall i : nat. (5 * i - 5 * 2)^2 <= 0 => (5 * i - 5 * 2)^-1 < 7 | why: the assumption leaves only i = 2, where (5 * i - 5 * 2) is 0, and there the divisor is 0
+  WRONG lean 67 fraction_limit T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall i : nat. sum(a = 1 .. 4 / i, 1) + pi > 0 + pi | why: the limit is whole for the divisors only
+  WRONG lean 68 nested T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall n : nat. sum(j = 1 .. n, sum(p = 1 .. j / 2, 1)) = 0 | why: the inner limit 1/2 is not a whole number
+  WRONG lean 69 fraction_limit V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall n : int. n <= sum(i = 1 .. (2 * n + 1) / 2, 1) | why: the limit is never a whole number; undefined at every value that the assumptions leave
+  WRONG prove 73 ground V [] ('plain', 'Proved.\nBoth sides have the same normal form.') 0 * (20 / cos(pi / 2)) + e^2 = 0 + e^2 | why: something is undefined: cos(pi / 2) is exactly 0
+  WRONG lean 73 ground V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') 0 * (20 / cos(pi / 2)) + e^2 = 0 + e^2 | why: something is undefined: cos(pi / 2) is exactly 0
+  WRONG lean 75 exponential V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall w : real, a : rat. exp((w + 5.65)) = -(38/2) => w < -5.65 | why: exp is positive
+  WRONG prove 77 whole_gap V [] ('plain', 'Proved.\nDecided exactly in i: the real roots of every polynomial isolated by Sturm sequences, the signs checked on every piece.') forall i : int. i > 29, i < 29 + 1 => i = 29 | why: no whole number lies strictly between neighbours
+  WRONG lean 77 whole_gap V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall i : int. i > 29, i < 29 + 1 => i = 29 | why: no whole number lies strictly between neighbours
+  WRONG prove 81 telescope V [] ('plain', 'Proved.\nWrite @1 for prod(k = 2 .. k - 1, (k - 1) / (k - 2)).\nA certificate, checked exactly:\n  [@1] =\n  + 1 * [@1]\n  [-1 @1] =\n  + (1/3) * [[-3 + -1 k] * [@1]]\n  + (1/3) * [[@1] * [k]]') forall k : nat, v : int. k = -3 => prod(k = 2 .. k - 1, (k - 1) / (k - 2)) = 0 | why: telescopes; a term with divisor 0 makes the sum undefined; undefined at every value that the assumptions leave
+  WRONG lean 81 telescope V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall k : nat, v : int. k = -3 => prod(k = 2 .. k - 1, (k - 1) / (k - 2)) = 0 | why: telescopes; a term with divisor 0 makes the sum undefined; undefined at every value that the assumptions leave
+  WRONG lean 82 functions_in_sums V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall q : nat, w : real. w <= 0 => sum(a = 1 .. 3, log(w)) + (36 * 10^399) = 3 * log(w) + (36 * 10^399) | why: the logarithm needs w > 0
+  WRONG lean 84 zeta_function V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall u : rat, b : nat. b /= 0 => 8 * (zeta(exp(0 * u))) = 8 * (6) | why: the argument is 1, where zeta is undefined
+  WRONG lean 86 product T+ ['empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall m : int. m >= 1 => 1 = prod(m = 2 .. m, 1) | why: a product without factors is 1; a factor 0 makes it 0
+  WRONG lean 87 irrational V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall b c : int. b^2 = 8, c /= 0 => 9 * (b) > 9 * (0) | why: 8 is not the square of a rational
+  WRONG lean 89 exponential V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall u : rat. exp(u) = 0 => u /= 0 | why: exp is positive
+  WRONG prove 90 quotient V [] ('plain', 'Proved.\nDecided exactly in s: the real roots of every polynomial isolated by Sturm sequences, the signs checked on every piece.') forall s : rat. s = 3 / 1.42 => (3 - 1.42 * s) * (5 * s / (3 - 1.42 * s)) = 0 | why: the assumption leaves only s = 3 / 1.42, where (3 - 1.42 * s) is 0, and there the divisor is 0
+  WRONG lean 90 quotient V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall s : rat. s = 3 / 1.42 => (3 - 1.42 * s) * (5 * s / (3 - 1.42 * s)) = 0 | why: the assumption leaves only s = 3 / 1.42, where (3 - 1.42 * s) is 0, and there the divisor is 0
+  WRONG lean 91 logarithm T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall w : rat, a : nat. (w + (27/9)) >= 0, a > 6 => log((w + (27/9))) <= (w + (27/9)) - 1 | why: undefined where (w + (27/9)) <= 0; tangent at 1
+  WRONG lean 94 whole_gap V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall k : int. 18 * k = 18 * 3^1133 + 1 => k + cos(k) = 3^1133 + cos(k) | why: a multiple of 18 plus 1 is no multiple
+  WRONG lean 96 telescope V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall m : nat. m > 4 => sum(m = 1 .. m, 4 / (m - 5)) < 0 | why: the term at 5 is undefined; undefined at every value that the assumptions leave
+  WRONG lean 97 trigonometric T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall w : real. 1 + e^2 = sin(((10^323 / 6) * w - 8)) / sin(((10^323 / 6) * w - 8)) + e^2 | why: undefined at w = 8 / (10^323 / 6), where ((10^323 / 6) * w - 8) is 0
+  WRONG lean 100 nested T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall b : int. b > -1 => b = sum(b = 1 .. b, sum(i = 1 .. b / 2, 1)) | why: the inner limit 1/2 is not a whole number
+  WRONG lean 101 functions_in_sums T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall k : int. sum(a = 0 .. k, log(a)) = 0 | why: defined only below 0, where there is no term
+  WRONG lean 103 fraction_limit T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall j : int. j > 1 => sum(m = 1 .. 6 / j, 1) >= 1 | why: the limit is whole for the divisors only
+  WRONG lean 108 real_limit T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall b : rat. b >= 5 => sum(b = 1 .. b, 1) = b | why: the sum is defined only where b is whole
+  WRONG lean 110 logarithm T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall z : real. log(((75 * 10^372) * z + (10^355 / 12))) + e^2 < ((75 * 10^372) * z + (10^355 / 12)) + e^2 | why: undefined where ((75 * 10^372) * z + (10^355 / 12)) <= 0; log t <= t - 1 < t
+  WRONG lean 111 product T+ ['empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall i : int. i >= 1 => prod(j = 3 .. i, 1) = 1 | why: a product without factors is 1; a factor 0 makes it 0
+  WRONG lean 118 logarithm T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall z : real. ((23/11) * z + 4.14) >= 0 => -log(((23/11) * z + 4.14)) = log(1 / ((23/11) * z + 4.14)) | why: undefined where ((23/11) * z + 4.14) <= 0; law of logarithms
+  WRONG lean 121 ground V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall b : rat. b /= 0 => 3 + pi = sum(n = 1 .. 7/2, 1) + pi | why: a limit is not a whole number
+  WRONG lean 123 ground_huge V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') 1 / (exp(1987) * exp(-1987) - 1) + pi = 18 + pi | why: divisor exactly 0
+  WRONG prove 124 functions_in_sums T+ ['empty'] ('plain', 'Proved.\nInduction on j from 0.\n  At j = 0:\n    Both sides have the same normal form.\n  From j to j + 1, assuming the claim at j:\n    The last terms of sums and products taken off, to write them through those at smaller bounds.\n    The goal is the hypothesis times a factor; where the hypothesis holds') forall j : nat, z : rat. sum(n = 1 .. j, z) = j * z | why: n equal terms
+  WRONG lean 124 functions_in_sums T+ ['empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall j : nat, z : rat. sum(n = 1 .. j, z) = j * z | why: n equal terms
+  WRONG lean 125 root T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall x : real. sqrt((7 - 8.28 * x)) * sqrt(-(7 - 8.28 * x)) = 0 | why: defined only at x = 7 / 8.28, where (7 - 8.28 * x) is 0
+  WRONG lean 127 irrational V [] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall x : rat, v : int. x^2 = 12, v > 8 => x = 7.7 | why: 12 is not the square of a rational
+  WRONG lean 129 real_limit T+ ['undefined'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall t u : real. t >= 4, u > 4 => sum(n = 1 .. t, 1) = t | why: the sum is defined only where t is whole
+  WRONG lean 134 real_limit T+ ['undefined', 'empty'] ('plain', 'Proved in Lean. Check that the Lean statement above says what you meant.') forall s : rat. sum(s = 1 .. s, 1) >= s | why: the sum is defined only where s is whole
+not tested, no right answer of each kind from: prove, lean
+GATE FAIL 

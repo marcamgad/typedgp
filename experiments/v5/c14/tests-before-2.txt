@@ -1,0 +1,7 @@
+Tests written before the repair of conditions that use no index, 28 December 2026: 5 of the 6 new ones failed (1385 of 1390).
+  [FAIL ] 1/0 inside a sum without terms
+  [FAIL ] a claim that is false only where such a sum has no terms
+  [FAIL ] a condition that does not use the index of a long range
+  [FAIL ] a divisor that is 0, inside a sum with terms only for n > 0
+  [FAIL ] the same without variables
+5 FAILED

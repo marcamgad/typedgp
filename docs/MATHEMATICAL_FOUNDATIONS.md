@@ -4,7 +4,7 @@
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -55,11 +55,18 @@ Definedness is part of the statement, so a proof must say where the sides are de
 That list is printed, without the conditions that the assumptions already give. Above,
 adding the assumption `x /= 1` makes it disappear.
 
+A claim can say nothing: its assumptions can never hold together (`x > 1, x < 0`), or a side is never
+defined (`sum(k = 0 .. n, 1/k)`). Such a claim is **not decided**, with that reason. Before anything is
+called proved, TypedGP looks for a value the claim speaks of: exactly, for one variable and the four
+operations, otherwise among 3000 values. If none is found the answer is also *not decided*, so a true
+claim about `exp(x) = 2` stays open. A sum without terms counts as 0 and a product as 1; a proof that
+may rest on this says so.
+
 ## 3. The three answers
 
 | Answer | Means | Established by |
 |---|---|---|
-| **Proved** | true for every allowed value, under the printed conditions | exact rational arithmetic; the normal form (section 4); for claims without variables, interval arithmetic (section 5) |
+| **Proved** | true for every allowed value, under the printed conditions, and there is such a value | exact rational arithmetic; the normal form (section 4); for claims without variables, interval arithmetic (section 5) |
 | **False** | here are values where the assumptions hold, both sides are defined, and the relation fails | a search of 3000 values (`--budget`), judged in exact arithmetic, or with intervals when π, e or functions are involved; see [CONJECTURE_PROTOCOL.md](CONJECTURE_PROTOCOL.md) |
 | **Not decided** | neither, with the reason | |
 

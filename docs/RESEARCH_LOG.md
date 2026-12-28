@@ -4,7 +4,7 @@
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
 > 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Not fixed.** Claims about undefined sums, or with assumptions that can never hold, can be "Proved" without a warning.
+> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
 > 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
 > 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
@@ -248,3 +248,13 @@ published version 3 numbers stay true.
 - **Rule now:** the old files are removed first; if one stays, Lean is not run and nothing is proved. An answer without any message is no answer.
 - **Tests first:** 5 new ones, 4 failed before the repair. All pass after it.
 - **Rated too low:** the register had it as Low and "never seen". Both ways to make it happen took a test of a few lines.
+
+## 2026-12-28 · Version 5, step C1.4, second part: claims that say nothing
+
+- **Cause:** every way to a proof showed that the relation holds *at* the values a claim speaks of. None asked whether there are any, or said which are left out. Conditions on the index of a sum were dropped without a word.
+- **Rule now:** one check for all three ways, Lean included. No proof without a known value the claim speaks of; undefined places and sums that may be empty are named with the proof, and kept in the registry.
+- **Tests first:** 44 of the first 54 new ones failed before the repair. One old test had to go: it demanded that a claim with false assumptions is "true", which is what this step rules out.
+- **Result:** the gate is met on two sets of 7,890 claims, with a rule fixed before they were seen ([RED_TEAM_REPORT.md](RED_TEAM_REPORT.md), 1f). 299 claims that say nothing had been "Proved" before.
+- **A fault of my own repair,** found by reading the results, not by the gate: a condition that does not use the index was demanded inside an empty sum too. It is the mistake of the first part again. 6 tests, 5 failed before.
+- **Moved:** the proof set is still 96 of 100 and 0 of 20, but 57 of the 96 now carry a warning. 37 of the 155 published Lean proofs do too. No status changed, and Lean proved all 155 again.
+- **The forged-registry gate now prints FAIL:** 120 honest entries made by the old program are refused, since they follow the old rules (W49).

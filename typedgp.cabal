@@ -76,6 +76,7 @@ library
     TypedGP.Exact.Discover
     TypedGP.Exact.ProofSet
     TypedGP.Exact.Prove
+    TypedGP.Exact.Standing
     TypedGP.Exact.Univariate
     TypedGP.Exact.Ball
     TypedGP.Exact.Complex
@@ -184,6 +185,7 @@ test-suite typedgp-test
     ExactSpec
     HugeSpec
     LeanSpec
+    MeaningSpec
     AuditSpec
     FilesSpec
     DynamicsSpec

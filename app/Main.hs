@@ -79,7 +79,7 @@ import TypedGP.Exact.RegistryFile
 import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, runLean, tactics, zetaTactics)
 import TypedGP.Exact.Search (defaultBudget)
 import qualified TypedGP.Exact.Recurrence as Rec
-import qualified TypedGP.Exact.Prove as P
+import TypedGP.Exact.Standing (prove, renderAnswer, renderLean)
 import qualified TypedGP.Exact.Ball as B
 import TypedGP.Exact.Complex (CBall (..), exactC)
 import qualified TypedGP.Exact.Zeta as Z
@@ -355,9 +355,7 @@ runProve text = case parseClaim text of
   Left problem -> failWith problem
   Right claim -> do
     putStrLn ("Claim: " ++ renderClaim claim)
-    case P.prove claim of
-      Just p -> putStrLn "Proved." >> putStr (P.renderProof p)
-      Nothing -> putStrLn ("No proof found within depth " ++ show P.defaultFuel ++ ". This says nothing about whether the claim is true; --check looks for a counterexample.")
+    mapM_ putStrLn (renderAnswer (prove claim))
 
 
 -- | ζ at a point typed by the user, with its proven enclosure.
@@ -506,9 +504,7 @@ runLeanClaim opts text = case parseClaim text of
         mapM_ (\o -> putStrLn ("  " ++ attemptTactic (outcomeAttempt o) ++ ": "
                 ++ (if outcomeProved o then "proved; axioms: " ++ maybe "?" (\ax -> if null ax then "none" else intercalate ", " ax) (outcomeAxioms o)
                     else "failed" ++ maybe "" (\err -> ": " ++ take 160 err) (outcomeError o)))) outcomes
-        putStrLn (if any outcomeProved outcomes
-          then "Proved in Lean. Check that the Lean statement above says what you meant."
-          else "Not proved in Lean.")
+        mapM_ putStrLn (renderLean (any outcomeProved outcomes) claim)
 
 -- | Try to prove every open entry of the registry in Lean.
 runFormalise :: Options -> IO ()
@@ -548,7 +544,8 @@ runDiscover opts = withRegistry opts openForUpdate (\file -> do
       save opts file es'
       putStrLn (show (length es' - length es) ++ " new entries saved in " ++ optRegistry opts ++ "."))
 
--- | Investigate again every entry that is neither proved nor refuted.
+-- | Investigate again every entry that is neither proved nor refuted, and
+-- write the warnings of every proved one.
 runInvestigate :: Options -> IO ()
 runInvestigate opts = withExisting opts openForUpdate (\file -> do
       let es = fileEntries file
@@ -556,7 +553,7 @@ runInvestigate opts = withExisting opts openForUpdate (\file -> do
           again e = case parseClaim (entryStatement e) of
             Right c | open e -> investigate (optBudget opts) (optSeed opts) c e
             _ -> e
-          es' = map again es
+          es' = map (refreshWarnings . again) es
       save opts file es'
       mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b))) [ (a, b) | (a, b) <- zip es es', open a ]
       putStrLn ("Saved in " ++ optRegistry opts ++ "."))

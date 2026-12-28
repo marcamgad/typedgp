@@ -96,12 +96,12 @@ acceptable for explaining the engine and not for claiming an improvement.
 | Part | Specification | Evidence for it | Coverage¹ | Verdict |
 |---|---|---|---:|---|
 | `Term` | reads and prints claims | 2,000 random terms read back in the tests; not fuzzed | 90% | sound where tested; no limit on number size |
-| `Poly`, `Normal` | equal normal forms mean equal wherever both are defined | 9,952 identities, 0 near-identities; 1,400 near-misses here, 0 accepted | 75%, 84% | sound; conditions inside sums are dropped (F4) |
+| `Poly`, `Normal` | equal normal forms mean equal wherever both are defined | 9,952 identities, 0 near-identities; 1,400 near-misses here, 0 accepted | 75%, 84% | sound; conditions inside sums were dropped (F4), since repaired |
 | `Interval` | the interval holds the true value | 220,009 random terms over **wide** inputs here, 0 misses; 32,997 function values against mpmath, 0 misses | 85% | was unsound above 2¹⁰²⁴ (F1), repaired |
 | `Ball`, `Complex`, `Zeta` | the same with whole numbers only, and proven tails | bounds read line by line, no error found; mpmath agrees | 81–89% | no error found |
 | `ZetaZeros`, `Riemann` | zeros enclosed and counted | 100 of 100 zeros agree with mpmath, count complete; 18 of 18 known results repeated | 17%, 64% | no error found, limited to height 237 |
 | `Univariate` | decides one-variable rational inequalities by Sturm sequences | read; 700 false inequalities, 0 proved | 88% | no error found |
-| `Prove` | certificates, cases, induction | read; 4,686 false claims, 0 proved | 74% | no false proof found; see F5 |
+| `Prove` | certificates, cases, induction | read; 4,686 false claims, 0 proved | 74% | no false proof found; see F5, since repaired |
 | `Search`, `Decide` | a counterexample is checked exactly | 4 true claims refuted, all through F1 | 97%, 96% | unsound only through F1 |
 | `Check` | turns the above into Proved, False, Undecided | 5 false claims accepted, all through F1 | 56% | unsound only through F1 |
 | `Lean` | translates and judges | read; one mismatch of meaning (F3) | 41% | statements can differ from the claim |
@@ -152,9 +152,14 @@ refused. The same mistake, forgetting that a range can be empty, was found in a 
 - `forall x : real. x > 1, x < 0 => x^2 < 0` is "Proved" by `--prove`. That is logically right, since no x qualifies, and useless.
   Nothing warns the reader. (`--check` leaves it undecided and says that no value satisfied the assumptions.)
 
+**Repaired in the source on 28 December 2026** (step C1.4, second part). The cause was one: every way to a proof showed that the relation holds *at* the values a claim speaks of, and none asked whether
+there are any, or told the reader which are left out. Now all of them, Lean included, pass one check ([Standing.hs](../src/TypedGP/Exact/Standing.hs)). Evidence: [RED_TEAM_REPORT.md](RED_TEAM_REPORT.md), 1f.
+
 ### F5. Medium: a step that is not justified in the code. UNVERIFIED as exploitable
 Induction checks that a claim is defined outside its sums and not inside them, and `lowerGoal` may split off a term that does not exist. No false
 proof could be built from it here.
+
+**Repaired in the source on 28 December 2026**, since it had the same cause: induction now needs every condition inside a sum to be shown, and so does a term split off below a sum's lower limit.
 
 ### F6. High: a damaged registry is erased. VERIFIED
 `loadRegistry` in [app/Main.hs](../app/Main.hs) treats every reading error as "no file yet". A registry with one byte that is not valid

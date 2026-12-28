@@ -51,6 +51,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["abs(exp(x)) > 0"],
       "history": [
         {
           "from": "observed",
@@ -198,6 +199,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x >= 0"],
       "history": [
         {
           "from": "observed",
@@ -304,6 +306,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["exp(x)^-1 > 0"],
       "history": [
         {
           "from": "observed",
@@ -372,6 +375,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x > 0", "x /= 0", "x^-1 > 0"],
       "history": [
         {
           "from": "observed",
@@ -441,6 +445,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x > 0", "x /= 0", "x^-1 > 0"],
       "history": [
         {
           "from": "observed",
@@ -509,6 +514,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x >= 0", "sqrt(x) /= 0", "x /= 0", "x^-1 >= 0"],
       "history": [
         {
           "from": "observed",
@@ -545,6 +551,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["abs(x) /= 0", "x /= 0"],
       "history": [
         {
           "from": "observed",
@@ -750,6 +757,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x /= 0", "-x /= 0"],
       "history": [
         {
           "from": "observed",
@@ -995,6 +1003,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x^2 > 0", "abs(x)^2 > 0"],
       "history": [
         {
           "from": "observed",
@@ -1132,6 +1141,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["sin(x) > 0"],
       "history": [
         {
           "from": "observed",
@@ -1170,6 +1180,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(x) > 0"],
       "history": [
         {
           "from": "observed",
@@ -1578,6 +1589,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(x) >= 0", "cos(x) > 0"],
       "history": [
         {
           "from": "observed",
@@ -1648,6 +1660,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x /= 0", "-x /= 0"],
       "history": [
         {
           "from": "observed",
@@ -2459,6 +2472,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["abs(cos(x)) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -2844,6 +2858,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x >= 0"],
       "history": [
         {
           "from": "observed",
@@ -3317,6 +3332,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(x)^2 > 0"],
       "history": [
         {
           "from": "observed",
@@ -3355,6 +3371,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(sin(x)) > 0"],
       "history": [
         {
           "from": "observed",
@@ -3393,6 +3410,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["abs(cos(x)) > 0"],
       "history": [
         {
           "from": "observed",
@@ -3431,6 +3449,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(sin(x)) >= 0"],
       "history": [
         {
           "from": "observed",
@@ -4026,6 +4045,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(x) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -4796,6 +4816,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(sin(x)) >= 0", "sqrt(cos(sin(x))) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -4834,6 +4855,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["sqrt(abs(cos(x))) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -5265,6 +5287,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["2 - cos(x) >= 0"],
       "history": [
         {
           "from": "observed",
@@ -5302,6 +5325,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["exp(x) - x >= 0"],
       "history": [
         {
           "from": "observed",
@@ -6164,6 +6188,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(x) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -6658,6 +6683,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x >= 0", "x + x >= 0"],
       "history": [
         {
           "from": "observed",
@@ -6904,6 +6930,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x >= 0"],
       "history": [
         {
           "from": "observed",
@@ -7681,6 +7708,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x >= 0"],
       "history": [
         {
           "from": "observed",
@@ -7887,6 +7915,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["x /= 0"],
       "history": [
         {
           "from": "observed",
@@ -9198,6 +9227,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["sqrt(exp(x^2)) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -9236,6 +9266,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["sqrt(exp(abs(x))) /= 0"],
       "history": [
         {
           "from": "observed",
@@ -9373,6 +9404,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["(cos(x)^2)^2 > 0"],
       "history": [
         {
           "from": "observed",
@@ -9411,6 +9443,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(sin(x)^2) > 0"],
       "history": [
         {
           "from": "observed",
@@ -9450,6 +9483,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(sin(x)) >= 0", "sqrt(cos(sin(x))) > 0"],
       "history": [
         {
           "from": "observed",
@@ -9489,6 +9523,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["sqrt(abs(cos(x))) > 0"],
       "history": [
         {
           "from": "observed",
@@ -9527,6 +9562,7 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+      "warnings": ["cos(sin(x)^2) >= 0"],
       "history": [
         {
           "from": "observed",

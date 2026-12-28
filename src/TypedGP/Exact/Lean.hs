@@ -169,7 +169,7 @@ hypotheses c = nub (conditions (concatMap sides (claimAssumptions c)) ++ map (le
     sides (Relation _ a b) = conditionsWithin a ++ conditionsWithin b
     -- A condition from inside a sum is assumed only where the sum has terms.
     -- One that cannot be stated so is left out: the theorem then says more.
-    conditions cs = [ foldr given (condition k) unsettled | (Just ranges, k) <- cs, Just unsettled <- [open ranges] ]
+    conditions cs = [ foldr given text unsettled | (Just ranges, k) <- cs, Just text <- [condition k], Just unsettled <- [open ranges] ]
     given (lo, hi) text = let (_, a, b) = leanRange vars lo hi in "(" ++ a ++ " ≤ " ++ b ++ " → " ++ text ++ ")"
     -- The ranges that may be empty; Nothing if one is.
     open ranges = concat <$> mapM settle ranges
@@ -178,9 +178,11 @@ hypotheses c = nub (conditions (concatMap sides (claimAssumptions c)) ++ map (le
                   | otherwise -> Nothing
       Nothing -> Just [(lo, hi)]
     condition k = case k of
-      NonZero t -> leanTerm vars t ++ " ≠ 0"
-      NonNegative t -> "0 ≤ " ++ leanTerm vars t
-      Positive t -> "0 < " ++ leanTerm vars t
+      NonZero t -> Just (leanTerm vars t ++ " ≠ 0")
+      NonNegative t -> Just ("0 ≤ " ++ leanTerm vars t)
+      Positive t -> Just ("0 < " ++ leanTerm vars t)
+      -- Not among those of 'conditionsWithin'; left out like the others.
+      _ -> Nothing
 
 -- | The statement of the theorem, after the colon.
 leanStatement :: Claim -> String

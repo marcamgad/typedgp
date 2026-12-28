@@ -35,6 +35,7 @@ import qualified DiscoverySpec
 import qualified ExactSpec
 import qualified HugeSpec
 import qualified LeanSpec
+import qualified MeaningSpec
 import qualified AuditSpec
 import qualified FilesSpec
 import qualified DynamicsSpec
@@ -76,6 +77,7 @@ suites files =
   , ("Exact",                ExactSpec.tests)
   , ("Exact, huge numbers",  HugeSpec.tests)
   , ("Lean, meaning",        LeanSpec.tests)
+  , ("Proofs that show nothing", MeaningSpec.tests)
   , ("Registry, forgeries",  AuditSpec.tests)
   , ("Files",                files)
   , ("Links",                LinksSpec.tests)

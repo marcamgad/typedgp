@@ -25,6 +25,10 @@ module TypedGP.Exact.Normal
   , renderCondition
   , conditionsOf
   , conditionsWithin
+  , conditionVariables
+  , substituteCondition
+  , replaceInCondition
+  , emptyRanges
   , Outcome (..)
   , compareTerms
   , normalForms
@@ -37,11 +41,20 @@ import Data.Ratio (denominator, numerator, (%))
 import TypedGP.Exact.Poly
 import TypedGP.Exact.Term
 
--- | What a term needs in order to be defined.
+-- | What a term needs in order to be defined; and, last, what its value takes
+-- for granted.
 data Condition
   = NonZero Term
   | NonNegative Term
   | Positive Term
+  | Whole Term
+    -- ^ A limit of a sum or product is a whole number.
+  | Within String Term Term Condition
+    -- ^ The condition holds for every whole number from the first term to the
+    -- second, put for the name.
+  | MayBeEmpty BigOp Term Term
+    -- ^ Not a need: a sum or product with these limits may have no terms, and
+    -- then counts as 0 or 1.
   deriving (Eq, Ord, Show)
 
 renderCondition :: Condition -> String
@@ -49,43 +62,107 @@ renderCondition c = case c of
   NonZero t -> renderTerm t ++ " /= 0"
   NonNegative t -> renderTerm t ++ " >= 0"
   Positive t -> renderTerm t ++ " > 0"
+  Whole t -> renderTerm t ++ " is a whole number"
+  Within k lo hi c' -> renderCondition c' ++ " for every " ++ k ++ " from " ++ renderTerm lo ++ " to " ++ renderTerm hi
+  MayBeEmpty op lo hi -> (case op of { SumOf -> "a sum"; ProductOf -> "a product" }) ++ " from " ++ renderTerm lo ++ " to " ++ renderTerm hi
+    ++ " can have no term, and then counts as " ++ (case op of { SumOf -> "0"; ProductOf -> "1" })
 
--- | Where a term is defined, read off its divisions, roots and logarithms.
+-- | The variables of a condition, without bound indices.
+conditionVariables :: Condition -> [String]
+conditionVariables c = nub (case c of
+  NonZero t -> termVariables t
+  NonNegative t -> termVariables t
+  Positive t -> termVariables t
+  Whole t -> termVariables t
+  Within k lo hi c' -> termVariables lo ++ termVariables hi ++ filter (/= k) (conditionVariables c')
+  MayBeEmpty _ lo hi -> termVariables lo ++ termVariables hi)
+
+substituteCondition :: [(String, Rational)] -> Condition -> Condition
+substituteCondition env c = foldr (\(v, r) -> replaceInCondition v (Num r)) c env
+
+-- | Put a term for a variable, keeping bound indices apart.
+replaceInCondition :: String -> Term -> Condition -> Condition
+replaceInCondition v t c = case c of
+  NonZero u -> NonZero (put u)
+  NonNegative u -> NonNegative (put u)
+  Positive u -> Positive (put u)
+  Whole u -> Whole (put u)
+  MayBeEmpty op lo hi -> MayBeEmpty op (put lo) (put hi)
+  Within k lo hi c'
+    | k == v -> Within k (put lo) (put hi) c'
+    | k `elem` termVariables t ->
+        let k' = k ++ replicate (1 + maximum (0 : map length (v : termVariables t ++ conditionVariables c'))) '\''
+        in Within k' (put lo) (put hi) (replaceInCondition v t (replaceInCondition k (Var k') c'))
+    | otherwise -> Within k (put lo) (put hi) (replaceInCondition v t c')
+  where put = replaceVar v t
+
+-- | Everything a term needs in order to be defined, read off its divisions,
+-- roots, logarithms and limits, also inside sums and products. What is needed
+-- inside is needed only if there is a term, also where it does not depend on
+-- the index: @sum(k = 1 .. n, 1/x)@ is 0 at n = 0, whatever x is.
 conditionsOf :: Term -> [Condition]
-conditionsOf = nub . map snd . conditionsWithin
+conditionsOf = nub . go
+  where
+    go u = case u of
+      Big _ k lo hi body -> go lo ++ go hi ++ limits [lo, hi] ++ (case (lo, hi) of
+        (Num a, Num b) | a > b -> []
+                       | otherwise -> [ if k `elem` conditionVariables c then Within k lo hi c else c | c <- go body ]
+        _ -> map (Within k lo hi) (go body))
+      _ -> concatMap go (parts u) ++ ownConditions u
+    limits ts = [ Whole t | t <- ts, not (wholeNumber t) ]
+    wholeNumber t = case t of
+      Num r -> denominator r == 1
+      _ -> False
 
--- | The same conditions, each with the limits of the sums and products it comes
+-- | The sums and products in a term that may have no terms, as conditions
+-- ('MayBeEmpty'); those inside another for every index of that one.
+emptyRanges :: Term -> [Condition]
+emptyRanges = nub . go
+  where
+    go u = case u of
+      Big op k lo hi body -> go lo ++ go hi ++ [MayBeEmpty op lo hi] ++ [ if k `elem` conditionVariables c then Within k lo hi c else c | c <- go body ]
+      _ -> concatMap go (parts u)
+
+-- | The terms a term is made of; for a sum, its limits only.
+parts :: Term -> [Term]
+parts t = case t of
+  Neg a -> [a]
+  Add a b -> [a, b]
+  Sub a b -> [a, b]
+  Mul a b -> [a, b]
+  Div a b -> [a, b]
+  Pow a _ -> [a]
+  Fn _ a -> [a]
+  Big _ _ lo hi _ -> [lo, hi]
+  _ -> []
+
+-- | What the outermost operation needs.
+ownConditions :: Term -> [Condition]
+ownConditions t = case t of
+  Div _ b -> [NonZero (base b)]
+  Pow a n | n < 0 -> [NonZero (base a)]
+  Fn Sqrt a -> [NonNegative a]
+  Fn Log a -> [Positive a]
+  Fn Zeta a -> [NonZero (Sub a (Num 1))]
+  _ -> []
+  where
+    -- A power is nonzero exactly when its base is.
+    base u = case u of
+      Pow a n | n /= 0 -> base a
+      _ -> u
+
+-- | For the translation to Lean, where a condition on an index is left out (the
+-- theorem then says more): the conditions that use no index, each with the limits of the sums and products it comes
 -- from inside of: with an empty range nothing inside is evaluated, and the
 -- condition is not needed. 'Nothing' if one of those limits uses an index, so
 -- that the ranges cannot be named from outside.
 conditionsWithin :: Term -> [(Maybe [(Term, Term)], Condition)]
 conditionsWithin = go
   where
-    plain c = (Just [], c)
     go u = case u of
-      Neg a -> go a
-      Add a b -> go a ++ go b
-      Sub a b -> go a ++ go b
-      Mul a b -> go a ++ go b
-      Div a b -> go a ++ go b ++ [plain (NonZero (base b))]
-      Pow a n -> go a ++ [ plain (NonZero (base a)) | n < 0 ]
-      Fn Sqrt a -> go a ++ [plain (NonNegative a)]
-      Fn Log a -> go a ++ [plain (Positive a)]
-      Fn Zeta a -> go a ++ [plain (NonZero (Sub a (Num 1)))]
-      Fn _ a -> go a
-      -- Conditions of the body that do not involve the index; those that do
-      -- must hold for every index in the range, and are left to the proof.
       Big _ k lo hi body -> go lo ++ go hi ++ [ (((lo, hi) :) <$> (ranges >>= without k), c) | (ranges, c) <- go body, k `notElem` conditionVariables c ]
-      _ -> []
+      _ -> concatMap go (parts u) ++ [ (Just [], c) | c <- ownConditions u ]
     without k ranges = if any (\(a, b) -> k `elem` termVariables a ++ termVariables b) ranges then Nothing else Just ranges
-    conditionVariables c = case c of
-      NonZero u -> termVariables u
-      NonNegative u -> termVariables u
-      Positive u -> termVariables u
-    -- A power is nonzero exactly when its base is.
-    base u = case u of
-      Pow a n | n /= 0 -> base a
-      _ -> u
 
 data Outcome
   = Same
@@ -208,9 +285,9 @@ normal t = case t of
     case (wholeOf l, wholeOf h) of
       -- Bounds that are numbers: written out, if short.
       (Just a, Just b) | b - a < 64 ->
-        let parts = [ substitute [(k, fromInteger i)] body | i <- [a .. b] ]
+        let written = [ substitute [(k, fromInteger i)] body | i <- [a .. b] ]
         in foldl (\acc u -> do { x <- acc; y <- normal u; (case op of { SumOf -> plus; ProductOf -> multiply }) x y })
-                 (pure (constant (case op of { SumOf -> 0; ProductOf -> 1 }))) parts
+                 (pure (constant (case op of { SumOf -> 0; ProductOf -> 1 }))) written
       -- Otherwise an atom, the index renamed so that the letter does not matter.
       _ -> atom (KeyBig op l h (substitute' k body)) Nothing
   where bin op a b = do { x <- normal a; y <- normal b; op x y }
