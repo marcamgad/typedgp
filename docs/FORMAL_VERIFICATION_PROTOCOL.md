@@ -1,5 +1,8 @@
 # Formal verification protocol
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 Version 4, phase 3. How a TypedGP claim becomes a Lean 4 theorem, how Lean is asked to prove
 it, and what a Lean proof does and does not establish. The claims and their meaning are in
 [MATHEMATICAL_FOUNDATIONS.md](MATHEMATICAL_FOUNDATIONS.md); the registry is in

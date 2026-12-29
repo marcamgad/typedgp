@@ -1,5 +1,8 @@
 # Research log
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 Decisions and what came of them, newest last. Measurements are in
 [experiments/registry.json](../experiments/registry.json).
 

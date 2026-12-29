@@ -1,5 +1,8 @@
 # Riemann research plan
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 Version 4, phase 7. The Riemann Hypothesis is the long-term challenge the directive names. It is
 not a release requirement, and nothing here pretends to approach a proof. This document
 fixes what the Riemann module checks, how, and what each check can and cannot show. It was

@@ -1,5 +1,8 @@
 # Version 4, phase 0: audit
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 An assessment of TypedGP 0.3.0.0 against the version 4 directive: discovery, conjectures,
 proofs and formal verification. **No source code was changed for this document.** Facts
 come from the source, the 1095 tests and the measurements in

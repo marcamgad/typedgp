@@ -1,5 +1,8 @@
 # Discovery methodology
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 How TypedGP proposes new statements, and how each proposal is kept or thrown away. Two
 sources exist so far: recurrences guessed from the terms of a sequence, and identities and
 inequalities found among small expressions. Both end in the same place: a statement that has

@@ -1,5 +1,8 @@
 # TypedGP version 4: what was built, what happened, and the results
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 *Phases 0 to 8, 25 to 28 December 2026.* This is the whole story in one place. Each section
 links to the document with the full detail, and every number comes from a run recorded in
 [experiments/registry.json](../experiments/registry.json).

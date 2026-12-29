@@ -1,5 +1,8 @@
 # ζ(s) with proven error bounds, and the first 100 zeros
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 Version 4, phase 6. TypedGP can now evaluate the Riemann zeta function at any complex point and
 return a range that is proven to contain the true value. It can also find the zeros of ζ on the
 critical line and prove, by counting, that it has found all of them up to a given height. It uses

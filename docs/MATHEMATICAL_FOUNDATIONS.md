@@ -1,5 +1,8 @@
 # Mathematical foundations
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 Version 4, phase 1. How TypedGP states a claim, and what it means when it says a claim
 is proved, false, or undecided. The plan is in [V4_AUDIT.md](V4_AUDIT.md) and
 [V4_ROADMAP.md](V4_ROADMAP.md).

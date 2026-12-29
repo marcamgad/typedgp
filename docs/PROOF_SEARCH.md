@@ -1,5 +1,8 @@
 # Proof search
 
+> **Defect notice, 29 December 2026.** Version 0.3.0 can call a **false claim proved**, translate a claim wrongly for Lean, and accept a
+> forged proof in an audit. Every result about proofs in this document was made with it. [What is wrong, with examples](../README.md#check-a-claim-exactly).
+
 Version 4, phase 5. TypedGP proves claims about finite sums and products, polynomial and
 rational inequalities, and absolute values, and writes the proof out step by step. Each step is
 either an exact decision or a certificate checked again in exact arithmetic. Code:

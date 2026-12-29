@@ -110,6 +110,24 @@ the time had the right form **21 times out of 23**; those below 50%, 12 out of 3
 
 ## Check a claim exactly
 
+> **Defect notice, 29 December 2026.** This version (0.3.0) can call a **false claim proved**. It is the only published version
+> that checks claims. **Do not rely on a "Proved" from version 0.3.0.** Check a "False" or an audit from it by other means, too.
+> 1. **Numbers past about 10³⁰⁸.** `--check "log(1e400) > 1000"` answers "Proved", and it is false. `--conjecture`, `--audit` and
+>    the search for counterexamples use the same code.
+> 2. **Enormous exponents.** Nested powers whose exponent reaches 2⁶⁴ wrap round. So x^(2^66) = x^(2^67), written with nested
+>    powers, is "Proved" by `--check` and `--prove`. It fails at x = 2.
+> 3. **Lean.** `--lean` mistranslates some limits of sums and products, such as `sum(k = 0 .. n - 1, 1) >= 1`. That claim is false
+>    at n = 0, but Lean proves the different statement it is given.
+> 4. **Claims that say nothing.** If a sum is never defined, or the assumptions can never hold, the claim can be "Proved" without
+>    a warning: `x > 1, x < 0 => x = 5`.
+> 5. **The audit** accepts a forged Lean proof, invented search results, and other evidence it has not checked.
+> 6. **Lost work.** A registry file that is damaged, that was being written when the program stopped, or that two programs write
+>    at once, can lose its entries.
+>
+> Some short claims also run without end, such as `2^10000000000 > 1`. "No false claim was proved", here and in the documents, is
+> true only of the test sets it is said about. Repairs are written and being tested. They are **not in this copy**.
+> Formulas found from data do not use this code.
+
 ```bash
 cabal run typedgp -- --check "forall x : real. (x^2 - 1)/(x - 1) = x + 1"
 ```
