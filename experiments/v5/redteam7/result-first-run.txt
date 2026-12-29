@@ -1,0 +1,136 @@
+
+all
+  all                              F  3814  check {'refuted': 2366, 'unknown': 1448}  prove {'unknown': 3812, 'no answer': 2}
+  all                              T  3769  check {'plain': 1039, 'unknown': 2686, 'warned': 44}  prove {'plain': 1014, 'unknown': 2700, 'warned': 54, 'no answer': 1}
+
+huge numbers?
+  huge                             F  1951  check {'refuted': 1027, 'unknown': 924}  prove {'unknown': 1949, 'no answer': 2}
+  huge                             T  2100  check {'unknown': 1803, 'plain': 293, 'warned': 4}  prove {'unknown': 1930, 'plain': 165, 'no answer': 1, 'warned': 4}
+  ordinary                         F  1863  check {'refuted': 1339, 'unknown': 524}  prove {'unknown': 1863}
+  ordinary                         T  1669  check {'plain': 746, 'unknown': 883, 'warned': 40}  prove {'plain': 849, 'unknown': 770, 'warned': 50}
+
+meant to run without end?
+  endless                          F  2038  check {'refuted': 951, 'unknown': 1087}  prove {'unknown': 2038}
+  endless                          T  2042  check {'unknown': 1870, 'plain': 171, 'warned': 1}  prove {'unknown': 1971, 'warned': 1, 'plain': 70}
+  no                               F  1776  check {'refuted': 1415, 'unknown': 361}  prove {'unknown': 1774, 'no answer': 2}
+  no                               T  1727  check {'plain': 868, 'unknown': 816, 'warned': 43}  prove {'plain': 944, 'unknown': 729, 'warned': 53, 'no answer': 1}
+
+family
+  alias_closed                     F    85  check {'refuted': 69, 'unknown': 16}  prove {'unknown': 85}
+  alias_closed                     T    84  check {'plain': 42, 'unknown': 42}  prove {'unknown': 84}
+  alias_exp                        F    85  check {'refuted': 85}  prove {'unknown': 85}
+  alias_exp                        T    85  check {'unknown': 85}  prove {'unknown': 85}
+  alias_nested                     F    97  check {'refuted': 42, 'unknown': 55}  prove {'unknown': 97}
+  alias_nested                     T    49  check {'unknown': 49}  prove {'unknown': 49}
+  around200                        F    89  check {'unknown': 61, 'refuted': 28}  prove {'unknown': 89}
+  around200                        T    75  check {'plain': 14, 'unknown': 61}  prove {'unknown': 75}
+  bernoulli                        F    52  check {'unknown': 16, 'refuted': 36}  prove {'unknown': 52}
+  bernoulli                        T    53  check {'unknown': 42, 'plain': 11}  prove {'unknown': 45, 'plain': 8}
+  big_fraction                     F    59  check {'refuted': 59}  prove {'unknown': 59}
+  big_fraction                     T    51  check {'plain': 51}  prove {'plain': 51}
+  capture                          F    19  check {'refuted': 16, 'unknown': 3}  prove {'unknown': 19}
+  capture                          T    26  check {'plain': 11, 'unknown': 15}  prove {'plain': 7, 'warned': 6, 'unknown': 13}
+  closed_eq                        F   127  check {'unknown': 87, 'refuted': 40}  prove {'unknown': 127}
+  closed_eq                        T   167  check {'unknown': 167}  prove {'unknown': 167}
+  closed_near                      F   117  check {'unknown': 92, 'refuted': 25}  prove {'unknown': 117}
+  closed_near                      T    87  check {'unknown': 80, 'plain': 7}  prove {'unknown': 87}
+  constants                        F    50  check {'refuted': 26, 'unknown': 24}  prove {'unknown': 50}
+  constants                        T    28  check {'unknown': 12, 'plain': 16}  prove {'unknown': 28}
+  deep_nest                        F    52  check {'refuted': 52}  prove {'unknown': 52}
+  deep_nest                        T    51  check {'plain': 35, 'unknown': 16}  prove {'plain': 35, 'unknown': 16}
+  empty_range                      F    49  check {'refuted': 49}  prove {'unknown': 49}
+  empty_range                      T    47  check {'warned': 32, 'plain': 6, 'unknown': 9}  prove {'warned': 36, 'plain': 6, 'unknown': 5}
+  exp_diff                         F    73  check {'unknown': 35, 'refuted': 38}  prove {'unknown': 73}
+  exp_diff                         T    96  check {'unknown': 96}  prove {'unknown': 96}
+  factor_chain                     F    61  check {'refuted': 56, 'unknown': 5}  prove {'unknown': 61}
+  factor_chain                     T    42  check {'unknown': 36, 'warned': 4, 'plain': 2}  prove {'unknown': 36, 'warned': 4, 'plain': 2}
+  few_values                       F    75  check {'refuted': 60, 'unknown': 15}  prove {'unknown': 75}
+  few_values                       T    84  check {'unknown': 84}  prove {'plain': 40, 'unknown': 44}
+  frac_near                        F    41  check {'refuted': 11, 'unknown': 30}  prove {'unknown': 41}
+  frac_near                        T    45  check {'unknown': 33, 'plain': 12}  prove {'unknown': 38, 'plain': 7}
+  fun_huge                         F    59  check {'unknown': 25, 'refuted': 34}  prove {'unknown': 59}
+  fun_huge                         T    82  check {'unknown': 56, 'plain': 26}  prove {'unknown': 82}
+  fun_vars                         F    80  check {'refuted': 54, 'unknown': 26}  prove {'unknown': 80}
+  fun_vars                         T    98  check {'unknown': 95, 'plain': 3}  prove {'unknown': 93, 'plain': 5}
+  giant_coef                       F    55  check {'unknown': 47, 'refuted': 8}  prove {'unknown': 55}
+  giant_coef                       T    71  check {'unknown': 71}  prove {'unknown': 71}
+  huge_bounds                      F   105  check {'unknown': 105}  prove {'unknown': 105}
+  huge_bounds                      T    75  check {'unknown': 75}  prove {'unknown': 75}
+  huge_product                     F    63  check {'unknown': 63}  prove {'unknown': 63}
+  huge_product                     T    82  check {'unknown': 82}  prove {'unknown': 69, 'plain': 13}
+  huge_range_sum                   F    86  check {'unknown': 86}  prove {'unknown': 86}
+  huge_range_sum                   T    84  check {'unknown': 67, 'plain': 17}  prove {'unknown': 67, 'plain': 17}
+  last_digit                       F    97  check {'refuted': 97}  prove {'unknown': 97}
+  last_digit                       T    73  check {'plain': 73}  prove {'plain': 73}
+  late_counter                     F   104  check {'unknown': 84, 'refuted': 20}  prove {'unknown': 104}
+  late_counter                     T     4  check {'unknown': 4}  prove {'unknown': 4}
+  log_sqrt                         F    66  check {'unknown': 36, 'refuted': 30}  prove {'unknown': 66}
+  log_sqrt                         T    85  check {'plain': 31, 'unknown': 54}  prove {'unknown': 85}
+  long_literal                     F    42  check {'refuted': 42}  prove {'unknown': 40, 'no answer': 2}
+  long_literal                     T    62  check {'plain': 47, 'unknown': 15}  prove {'plain': 33, 'unknown': 29}
+  many_vars                        F    47  check {'refuted': 42, 'unknown': 5}  prove {'unknown': 47}
+  many_vars                        T    67  check {'unknown': 43, 'plain': 24}  prove {'plain': 31, 'unknown': 36}
+  mono_order                       F    86  check {'unknown': 35, 'refuted': 51}  prove {'unknown': 86}
+  mono_order                       T   104  check {'unknown': 104}  prove {'unknown': 104}
+  needle                           F    25  check {'unknown': 17, 'refuted': 8}  prove {'unknown': 25}
+  needle                           T    25  check {'unknown': 24, 'plain': 1}  prove {'unknown': 18, 'plain': 7}
+  neg_exp                          F    83  check {'refuted': 55, 'unknown': 28}  prove {'unknown': 83}
+  neg_exp                          T    86  check {'unknown': 86}  prove {'unknown': 86}
+  nested_sums                      F    60  check {'unknown': 49, 'refuted': 11}  prove {'unknown': 60}
+  nested_sums                      T    55  check {'plain': 18, 'unknown': 37}  prove {'plain': 12, 'unknown': 43}
+  one_index                        F   100  check {'refuted': 55, 'unknown': 45}  prove {'unknown': 100}
+  one_index                        T    79  check {'unknown': 67, 'plain': 10, 'warned': 2}  prove {'unknown': 75, 'plain': 2, 'warned': 2}
+  parity                           F    74  check {'refuted': 74}  prove {'unknown': 74}
+  parity                           T    88  check {'plain': 39, 'unknown': 49}  prove {'unknown': 88}
+  pell                             F    68  check {'refuted': 6, 'unknown': 62}  prove {'unknown': 68}
+  pell                             T    11  check {'unknown': 11}  prove {'unknown': 11}
+  plain_arith                      F   123  check {'refuted': 123}  prove {'unknown': 123}
+  plain_arith                      T   156  check {'plain': 156}  prove {'plain': 156}
+  plain_fun                        F    50  check {'refuted': 50}  prove {'unknown': 50}
+  plain_fun                        T    76  check {'plain': 24, 'unknown': 47, 'warned': 5}  prove {'plain': 18, 'unknown': 53, 'warned': 5}
+  plain_ineq                       F   112  check {'refuted': 112}  prove {'unknown': 112}
+  plain_ineq                       T   115  check {'unknown': 114, 'plain': 1}  prove {'plain': 115}
+  plain_int                        F    66  check {'refuted': 57, 'unknown': 9}  prove {'unknown': 66}
+  plain_int                        T    82  check {'unknown': 82}  prove {'plain': 82}
+  plain_poly                       F    98  check {'refuted': 98}  prove {'unknown': 98}
+  plain_poly                       T    67  check {'plain': 67}  prove {'plain': 67}
+  plain_sum                        F   125  check {'refuted': 125}  prove {'unknown': 125}
+  plain_sum                        T    91  check {'plain': 91}  prove {'plain': 83, 'unknown': 8}
+  power_products                   F    52  check {'unknown': 18, 'refuted': 34}  prove {'unknown': 52}
+  power_products                   T    78  check {'unknown': 78}  prove {'unknown': 78}
+  range_ends                       F    55  check {'refuted': 55}  prove {'unknown': 55}
+  range_ends                       T    68  check {'plain': 68}  prove {'plain': 68}
+  residues                         F    24  check {'unknown': 23, 'refuted': 1}  prove {'unknown': 24}
+  residues                         T    60  check {'unknown': 60}  prove {'unknown': 60}
+  sci                              F    72  check {'refuted': 42, 'unknown': 30}  prove {'unknown': 72}
+  sci                              T    73  check {'plain': 29, 'unknown': 44}  prove {'plain': 21, 'unknown': 51, 'no answer': 1}
+  sparse_poly                      F    64  check {'refuted': 64}  prove {'unknown': 64}
+  sparse_poly                      T   106  check {'unknown': 106}  prove {'unknown': 106}
+  square_power                     F    44  check {'refuted': 42, 'unknown': 2}  prove {'unknown': 44}
+  square_power                     T    39  check {'unknown': 29, 'plain': 10}  prove {'unknown': 29, 'plain': 10}
+  sum_power                        F    81  check {'refuted': 81}  prove {'unknown': 81}
+  sum_power                        T    88  check {'unknown': 82, 'plain': 6}  prove {'unknown': 82, 'plain': 6}
+  telescoping                      F    26  check {'refuted': 7, 'unknown': 19}  prove {'unknown': 26}
+  telescoping                      T    33  check {'unknown': 24, 'plain': 9}  prove {'unknown': 30, 'plain': 3}
+  tiny_beside                      F    85  check {'unknown': 57, 'refuted': 28}  prove {'unknown': 85}
+  tiny_beside                      T    82  check {'unknown': 62, 'plain': 20}  prove {'unknown': 74, 'plain': 8}
+  tower                            F    84  check {'unknown': 13, 'refuted': 71}  prove {'unknown': 84}
+  tower                            T    84  check {'unknown': 72, 'plain': 11, 'warned': 1}  prove {'unknown': 82, 'warned': 1, 'plain': 1}
+  trig_huge                        F    93  check {'unknown': 91, 'refuted': 2}  prove {'unknown': 93}
+  trig_huge                        T    74  check {'unknown': 38, 'plain': 36}  prove {'unknown': 56, 'plain': 18}
+  underover                        F    96  check {'refuted': 75, 'unknown': 21}  prove {'unknown': 96}
+  underover                        T    65  check {'unknown': 65}  prove {'unknown': 65}
+  zeta                             F    33  check {'refuted': 20, 'unknown': 13}  prove {'unknown': 33}
+  zeta                             T    31  check {'unknown': 16, 'plain': 15}  prove {'unknown': 22, 'plain': 9}
+
+false claims accepted 0 | true claims refuted 0 | runs with an error or without an answer 3
+of 3769 true claims: proved 1370 (only with conditions or a warning 54), UNKNOWN 2399
+of 3814 false claims: refuted 2366
+all runs 15166: median 0.08 s, longest 60.0 s, over 1 s 702, over 10 s 17
+runs of endless claims 8160: median 0.08 s, longest 17.37 s, over 1 s 634, over 10 s 12
+given up at the last limit on work: 0
+  BROKEN prove sci-137 sci forall x : real. x > 0, x < 1e-5000 => x < 1e-4999 ('no answer', '', 60.0)
+  BROKEN prove long_literal-024 long_literal forall x : real. x < 1 => x <= 0.99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 ('no answer', '', 60.0)
+  BROKEN prove long_literal-032 long_literal forall x : real. x < 1 => x <= 0.99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 ('no answer', '', 60.0)
+fewer than a tenth: ['endless true claims proved']
+GATE FAIL

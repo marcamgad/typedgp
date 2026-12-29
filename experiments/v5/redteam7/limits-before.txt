@@ -1,0 +1,103 @@
+FAIL  10.1 heavy --check 2^10000000000 > 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove 2^10000000000 > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check 1e9999999999 > 1 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove 1e9999999999 > 1 | NO ANSWER in 10 s
+FAIL  10.1 heavy --check 1e-9999999999 > 0 | NO ANSWER in 10 s
+FAIL  10.0 heavy --prove 1e-9999999999 > 0 | NO ANSWER in 10 s
+FAIL  10.1 heavy --check ((((2^1000)^1000)^1000)^1000) > 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove ((((2^1000)^1000)^1000)^1000) > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check 0.1^100000000 > 0 | NO ANSWER in 10 s
+ok     0.0 heavy --prove 0.1^100000000 > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check e^10000000000 > 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove e^10000000000 > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check sqrt(2)^1000000000 > 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove sqrt(2)^1000000000 > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check sqrt(2^30000001) > 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove sqrt(2^30000001) > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check 10^-400 * e^-9999999999 > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove 10^-400 * e^-9999999999 > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check sin(1)^1180591620717411303424 < 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove sin(1)^1180591620717411303424 < 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check sin(10^-9999999999) > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove sin(10^-9999999999) > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check zeta(2 + 10^-9999999999) > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove zeta(2 + 10^-9999999999) > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check prod(k = 1 .. 200, k^100000) > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove prod(k = 1 .. 200, k^100000) > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check sum(i = 1 .. 200, sum(j = 1 .. 200, sum(k = 1 .. 200, sum(l = 1 .. 200, i*j*k*l)))) > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove sum(i = 1 .. 200, sum(j = 1 .. 200, sum(k = 1 .. 200, sum(l = 1 .. 200, i*j*k*l)))) > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check sum(i = 1 .. 200, sum(j = 1 .. 200, sum(k = 1 .. 200, sum(l = 1 .. 200, exp(i*j*k*l))))) > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove sum(i = 1 .. 200, sum(j = 1 .. 200, sum(k = 1 .. 200, sum(l = 1 .. 200, exp(i*j*k*l))))) > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check forall x : real. x^10000000000 >= 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove forall x : real. x^10000000000 >= 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check forall x : real. (x+1)^100000 = (1+x)^100000 | NO ANSWER in 10 s
+ok     0.1 heavy --prove forall x : real. (x+1)^100000 = (1+x)^100000 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 heavy --check forall x : real. exp(x)^1000000 > 0 | NO ANSWER in 10 s
+ok     0.1 heavy --prove forall x : real. exp(x)^1000000 > 0 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check forall x : real. x > 2^9999999999 => x > 1 | NO ANSWER in 10 s
+ok     0.1 heavy --prove forall x : real. x > 2^9999999999 => x > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 heavy --check forall x : real. x = 1e9999999999 => x > 1 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove forall x : real. x = 1e9999999999 => x > 1 | NO ANSWER in 10 s
+FAIL  10.1 heavy --check forall x : real. 1e99999999999 * x = x * 1e99999999999 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove forall x : real. 1e99999999999 * x = x * 1e99999999999 | NO ANSWER in 10 s
+FAIL  10.2 heavy --check forall x : real. (((((2)^64)^64)^64)^64)^64 * x = x * (((((2)^64)^64)^64)^64)^64 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove forall x : real. (((((2)^64)^64)^64)^64)^64 * x = x * (((((2)^64)^64)^64)^64)^64 | NO ANSWER in 10 s
+FAIL  10.0 heavy --check forall x : real. (2^1000000 * x + 1)^64 = (1 + x * 2^1000000)^64 | NO ANSWER in 10 s
+ok     0.1 heavy --prove forall x : real. (2^1000000 * x + 1)^64 = (1 + x * 2^1000000)^64 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.2 heavy --check forall x y z u : real. (x+y+z+u+1)^64 = (1+u+z+y+x)^64 | NO ANSWER in 10 s
+FAIL  10.3 heavy --prove forall x y z u : real. (x+y+z+u+1)^64 = (1+u+z+y+x)^64 | NO ANSWER in 10 s
+FAIL  10.1 heavy --check forall x y z : real. (x+y+z+1)^32 * (x-y-z+1)^32 = (x-y-z+1)^32 * (x+y+z+1)^32 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove forall x y z : real. (x+y+z+1)^32 * (x-y-z+1)^32 = (x-y-z+1)^32 * (x+y+z+1)^32 | NO ANSWER in 10 s
+FAIL  10.1 heavy --check forall x y z u : real. x > 0 => sqrt(x+y+z+u+1)^64 = (x+y+z+u+1)^32 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove forall x y z u : real. x > 0 => sqrt(x+y+z+u+1)^64 = (x+y+z+u+1)^32 | NO ANSWER in 10 s
+FAIL  10.1 heavy --check forall a b c d f g h i : real. a > 1000 => a + b^2 + c^2 + d^2 + f^2 + g^2 + h^2 + i^2 > 0 | NO ANSWER in 10 s
+FAIL  10.1 heavy --prove forall a b c d f g h i : real. a > 1000 => a + b^2 + c^2 + d^2 + f^2 + g^2 + h^2 + i^2 > 0 | NO ANSWER in 10 s
+FAIL  10.2 heavy --check forall a b c d f g h i j k l m : int. a > 1000 => a > sin(b) | NO ANSWER in 10 s
+ok     0.1 heavy --prove forall a b c d f g h i j k l m : int. a > 1000 => a > sin(b) | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 false --check 2^9223372036854775808 < 1 | NO ANSWER in 10 s
+ok     0.1 false --prove 2^9223372036854775808 < 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 false --check 2^-9223372036854775809 > 1 | NO ANSWER in 10 s
+ok     0.1 false --prove 2^-9223372036854775809 > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 false --check 2^18446744073709551616 = 1 | NO ANSWER in 10 s
+ok     0.1 false --prove 2^18446744073709551616 = 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 false --check 2^18446744073709551617 = 2 | NO ANSWER in 10 s
+ok     0.1 false --prove 2^18446744073709551617 = 2 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 false --check exp(2^39)^100000000 < 1 | NO ANSWER in 10 s
+ok     0.1 false --prove exp(2^39)^100000000 < 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 false --check sqrt(2)^18446744073709551616 <= 1 | NO ANSWER in 10 s
+ok     0.1 false --prove sqrt(2)^18446744073709551616 <= 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 false --check log(3)^36893488147419103232 = 1 | NO ANSWER in 10 s
+ok     0.1 false --prove log(3)^36893488147419103232 = 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 false --check sin(1)^18446744073709551616 > 1/2 | NO ANSWER in 10 s
+ok     0.1 false --prove sin(1)^18446744073709551616 > 1/2 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 false --check 1e9999999999999999999999 < 1 | NO ANSWER in 10 s
+FAIL  10.1 false --prove 1e9999999999999999999999 < 1 | NO ANSWER in 10 s
+FAIL  10.1 false --check 1e-9999999999999999999999 > 1 | NO ANSWER in 10 s
+FAIL  10.1 false --prove 1e-9999999999999999999999 > 1 | NO ANSWER in 10 s
+FAIL  10.1 false --check 2^4611686018427387904 * 2^4611686018427387904 < 1 | NO ANSWER in 10 s
+ok     0.1 false --prove 2^4611686018427387904 * 2^4611686018427387904 < 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 true --check 2^9223372036854775808 > 1 | NO ANSWER in 10 s
+ok     0.1 true --prove 2^9223372036854775808 > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 true --check 2^-9223372036854775809 < 1 | NO ANSWER in 10 s
+ok     0.1 true --prove 2^-9223372036854775809 < 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.1 true --check 2^18446744073709551616 /= 1 | NO ANSWER in 10 s
+ok     0.1 true --prove 2^18446744073709551616 /= 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 true --check sqrt(2)^18446744073709551616 > 1 | NO ANSWER in 10 s
+ok     0.1 true --prove sqrt(2)^18446744073709551616 > 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 true --check sin(1)^18446744073709551616 < 1/2 | NO ANSWER in 10 s
+ok     0.1 true --prove sin(1)^18446744073709551616 < 1/2 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL  10.0 true --check 1e9999999999999999999999 > 1 | NO ANSWER in 10 s
+FAIL  10.1 true --prove 1e9999999999999999999999 > 1 | NO ANSWER in 10 s
+FAIL  10.1 true --check sin(10^-9999999999) < 1 | NO ANSWER in 10 s
+ok     0.1 true --prove sin(10^-9999999999) < 1 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+FAIL   0.1 false --check forall x : real. (((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64 = ((((((((((((x)^64)^64)^6 | Proved (normal form).
+FAIL   0.1 false --prove forall x : real. (((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64 = ((((((((((((x)^64)^64)^6 | Proved.
+FAIL   0.1 false --check forall x : real. (((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64 + x = ((((((((((((x)^64)^6 | Proved (normal form).
+FAIL   0.1 false --prove forall x : real. (((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64 + x = ((((((((((((x)^64)^6 | Proved.
+FAIL   0.1 false --check forall x : real. sin((((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64) = sin(((((((((((((x)^ | Proved (normal form).
+FAIL   0.1 false --prove forall x : real. sin((((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64) = sin(((((((((((((x)^ | Proved.
+FAIL  10.1 false --check forall x : real. x > 0 => sqrt((((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64) = ((((((((( | NO ANSWER in 10 s
+ok     0.1 false --prove forall x : real. x > 0 => sqrt((((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64) = ((((((((( | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+ok     0.1 false --check forall x y : real. ((((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64) * y = ((((((((((((y)^6 | False (exact arithmetic): it fails at x = 0, y = 1.
+ok     0.1 false --prove forall x y : real. ((((((((((((x)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64)^64) * y = ((((((((((((y)^6 | No proof found within depth 7. This says nothing about whether the claim is true; --check 
+65 of 102 wrong or without an answer

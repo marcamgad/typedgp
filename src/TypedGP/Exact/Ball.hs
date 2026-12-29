@@ -35,6 +35,7 @@ module TypedGP.Exact.Ball
   , isPositive
   , isNegative
   , hasZero
+  , ends
   , containsQ
   , overlaps
     -- * Arithmetic
@@ -51,8 +52,11 @@ module TypedGP.Exact.Ball
   , divB
   , sqrtB
   , sqrtNonneg
+  , isqrt
   , addErrorQ
   , roundTo
+  , bounded
+  , nearZero
     -- * Constants and functions
   , piB
   , ln2B
@@ -69,6 +73,8 @@ module TypedGP.Exact.Ball
 
 import Data.Bits (bit, shiftL, shiftR, (.&.))
 import Data.Ratio (denominator, numerator, (%))
+
+import TypedGP.Exact.Limits (ballExponent)
 
 -- | Working precision in bits.
 type Prec = Int
@@ -158,6 +164,26 @@ isPositive, isNegative, hasZero :: Ball -> Bool
 isPositive (Ball m r _) = m > r
 isNegative (Ball m r _) = m < negate r
 hasZero b = not (isPositive b || isNegative b)
+
+-- | The two ends compared with 0. Written out as rationals the ends of a ball
+-- with a large exponent would fill the memory.
+ends :: Ball -> (Ordering, Ordering)
+ends (Ball m r _) = (compare (m - r) 0, compare (m + r) 0)
+
+-- | The same ball, if its exponent is within 'ballExponent'. A zero, which can
+-- have any exponent, gets 0.
+bounded :: Ball -> Maybe Ball
+bounded b@(Ball m r e)
+  | m == 0 && r == 0 = Just zero
+  | abs e > ballExponent = Nothing
+  | otherwise = Just b
+
+-- | A ball far closer to 0 than the precision, widened to a small one around 0:
+-- a series would otherwise meet it as a fraction with billions of digits.
+nearZero :: Prec -> Ball -> Ball
+nearZero p b
+  | magLog2 b < negate (4 * p + 256) = Ball 0 1 (negate (2 * p))
+  | otherwise = b
 
 containsQ :: Ball -> Rational -> Bool
 containsQ b q = lowerQ b <= q && q <= upperQ b
@@ -372,7 +398,7 @@ cosSinB p x
   | otherwise = Just (norm p (addB wp c tailB), norm p (addB wp s tailB))
   where
     approxTwoPi = 2 * (884279719003555 % 281474976710656) :: Rational
-    k = round (midQ x / approxTwoPi) :: Integer
+    k = if magLog2 x <= 0 then 0 else round (midQ x / approxTwoPi) :: Integer
     wp = p + 12 + bitLen k
     y = subB wp x (mulIntB wp k (scale2 1 (piB wp)))
     terms = scanl (\t n -> divInt wp (mulB wp t y) n) (exactInteger 1) [1 ..]

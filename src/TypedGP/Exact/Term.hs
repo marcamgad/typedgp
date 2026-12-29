@@ -32,6 +32,8 @@ module TypedGP.Exact.Term
   , tidy
     -- * Values
   , exactValue
+  , rationalRoot
+  , workOf
   , substitute
   , replaceVar
   , termVariables
@@ -46,6 +48,8 @@ import Data.List (nub)
 import Data.Ratio (denominator, numerator, (%))
 
 import qualified TypedGP.Expr as E
+import TypedGP.Exact.Ball (isqrt)
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Zeta (bernoulli)
 
 data Fun = Sin | Cos | Exp | Log | Sqrt | Abs | Zeta
@@ -72,11 +76,6 @@ data Term
 
 data BigOp = SumOf | ProductOf
   deriving (Eq, Ord, Show, Enum, Bounded)
-
--- | The most terms a sum or product is expanded to when computing a value;
--- beyond it the value is not computed.
-bigLimit :: Integer
-bigLimit = 200
 
 -- | The naturals include 0.
 data Domain = Naturals | Integers | Rationals | Reals
@@ -128,19 +127,27 @@ reserved = ["pi", "e", "forall", "nat", "int", "rat", "real", "sum", "prod"] ++ 
 -- | The exact value, where rational arithmetic gives one: no π, no e, no
 -- function except @abs@, @sqrt@ of a square, and @zeta@ at 0 and the negative
 -- whole numbers. 'Nothing' also where a side is
--- undefined.
+-- undefined, and where the value or the way to it is beyond the limits of
+-- "TypedGP.Exact.Limits".
 exactValue :: [(String, Rational)] -> Term -> Maybe Rational
-exactValue env = go
+exactValue env t
+  | hasSum t && workOf env t > valueWork = Nothing
+  | otherwise = plainValue env t
+
+-- | As 'exactValue', for a term whose work is known to be within the limit.
+plainValue :: [(String, Rational)] -> Term -> Maybe Rational
+plainValue env = go
   where
+    small q = if fitsValue q then Just q else Nothing
     go t = case t of
       Num r -> Just r
       Var v -> lookup v env
       Neg a -> negate <$> go a
-      Add a b -> (+) <$> go a <*> go b
-      Sub a b -> (-) <$> go a <*> go b
-      Mul a b -> (*) <$> go a <*> go b
-      Div a b -> do { x <- go a; y <- go b; if y == 0 then Nothing else Just (x / y) }
-      Pow a n -> do { x <- go a; if n < 0 && x == 0 then Nothing else Just (x ^^ n) }
+      Add a b -> do { x <- go a; y <- go b; small (x + y) }
+      Sub a b -> do { x <- go a; y <- go b; small (x - y) }
+      Mul a b -> do { x <- go a; y <- go b; small (x * y) }
+      Div a b -> do { x <- go a; y <- go b; if y == 0 then Nothing else small (x / y) }
+      Pow a n -> do { x <- go a; if n < 0 && x == 0 || not (powerFits x n) then Nothing else small (raised x n) }
       Fn Abs a -> abs <$> go a
       Fn Sqrt a -> go a >>= rationalRoot
       Fn Exp a -> go a >>= \x -> if x == 0 then Just 1 else Nothing
@@ -153,12 +160,62 @@ exactValue env = go
       Big op k lo hi body -> do
         (from, to) <- bigRange env lo hi
         let step acc i = do
-              v <- exactValue ((k, fromInteger i) : env) body
+              v <- plainValue ((k, fromInteger i) : env) body
               let acc' = case op of { SumOf -> acc + v; ProductOf -> acc * v }
               if tooBig acc' then Nothing else Just acc'
         foldl (\acc i -> acc >>= \a -> step a i) (Just (case op of { SumOf -> 0; ProductOf -> 1 })) [from .. to]
       Pi -> Nothing
       Euler -> Nothing
+
+-- | A power whose size is known to be small; the exponent of 0, 1 and -1 may
+-- still be of any size.
+raised :: Rational -> Integer -> Rational
+raised x n
+  | x == -1 = if even n then 1 else -1
+  | x == 0 || x == 1 = if n == 0 then 1 else x
+  | otherwise = x ^^ n
+
+hasSum :: Term -> Bool
+hasSum t = case t of
+  Neg a -> hasSum a
+  Add a b -> hasSum a || hasSum b
+  Sub a b -> hasSum a || hasSum b
+  Mul a b -> hasSum a || hasSum b
+  Div a b -> hasSum a || hasSum b
+  Pow a _ -> hasSum a
+  Fn _ a -> hasSum a
+  Big {} -> True
+  _ -> False
+
+-- | About how many operations a value of this term takes, every term of a sum
+-- counted: at most one more than 'searchWork', and found with less work than
+-- the value itself.
+workOf :: [(String, Rational)] -> Term -> Int
+workOf env t = case t of
+  Neg a -> 1 <+> go a
+  Add a b -> two a b
+  Sub a b -> two a b
+  Mul a b -> two a b
+  Div a b -> two a b
+  Pow a n -> 1 + fromInteger (min 500 (abs n `div` 4)) <+> go a
+  Fn Zeta a -> 2000 <+> go a
+  Fn _ a -> 1 <+> go a
+  Big _ k lo hi body -> two lo hi <+> (if two lo hi > valueWork then most else case bigRange env lo hi of
+    Just (a, b)
+      | hasSum body -> total 0 [ workOf ((k, fromInteger i) : env) body | i <- [a .. b] ]
+      | otherwise -> fromInteger (min (toInteger most) (max 0 (b - a + 1) * toInteger (go body)))
+    -- No whole limits, or too many terms: it has no value, and none is counted.
+    Nothing -> 1)
+  _ -> 1
+  where
+    go = workOf env
+    two a b = 1 <+> go a <+> go b
+    most = searchWork + 1
+    x <+> y = min most (x + y)
+    -- Not a term more than needed to see that it is too much.
+    total acc ws = case ws of
+      (w : rest) | acc < most -> total (acc <+> w) rest
+      _ -> acc
 
 -- | zeta(-n) for a whole n >= 1.
 zetaAtNegative :: Integer -> Rational
@@ -180,8 +237,8 @@ bigBound = 2 ^ bigBits
 -- are whole numbers and it has at most 'bigLimit' terms.
 bigRange :: [(String, Rational)] -> Term -> Term -> Maybe (Integer, Integer)
 bigRange env lo hi = do
-  a <- exactValue env lo
-  b <- exactValue env hi
+  a <- plainValue env lo
+  b <- plainValue env hi
   if denominator a /= 1 || denominator b /= 1 || numerator b - numerator a + 1 > bigLimit then Nothing else Just (numerator a, numerator b)
 
 -- | The square root of a rational, if it is rational.
@@ -191,10 +248,6 @@ rationalRoot r
   | otherwise = (%) <$> whole (numerator r) <*> whole (denominator r)
   where
     whole n = let s = isqrt n in if s * s == n then Just s else Nothing
-    isqrt :: Integer -> Integer
-    isqrt 0 = 0
-    isqrt n = go n
-      where go x = let y = (x + n `div` x) `div` 2 in if y >= x then x else go y
 
 substitute :: [(String, Rational)] -> Term -> Term
 substitute env = go
@@ -314,7 +367,7 @@ renderClaim c = binders ++ assumptions ++ renderRelation (claimConclusion c)
 
 -- Reading -------------------------------------------------------------------------
 
-data Token = TNum Rational | TName String | TSym String
+data Token = TNum Rational | TScaled Rational Integer | TName String | TSym String
   deriving (Eq, Show)
 
 tokens :: String -> Either String [Token]
@@ -322,7 +375,7 @@ tokens s = case s of
   [] -> Right []
   c : rest
     | isSpace c -> tokens rest
-    | isDigit c -> let (v, more) = number s in (TNum v :) <$> tokens more
+    | isDigit c -> let (v, more) = number s in (v :) <$> tokens more
     | isAlpha c -> let (w, more) = span (\x -> isAlphaNum x || x == '_' || x == '\'') s in (TName w :) <$> tokens more
     | Just sym <- symbolAt s -> (TSym sym :) <$> tokens (drop (length sym) s)
     | otherwise -> Left ("unexpected character " ++ show c)
@@ -331,8 +384,9 @@ tokens s = case s of
       (x : _) -> Just (if x == "!=" then "/=" else x)
       [] -> Nothing
 
--- | A decimal number, read exactly: @0.1@ is one tenth.
-number :: String -> (Rational, String)
+-- | A decimal number, read exactly: @0.1@ is one tenth. With a power of ten
+-- beyond 'scaleLimit' the two parts are kept apart.
+number :: String -> (Token, String)
 number s =
   let (digits, r1) = span isDigit s
       (fraction, r2) = case r1 of
@@ -345,7 +399,7 @@ number s =
       signed ('+' : m) = (id, m)
       signed m = (id, m)
       mantissa = read (digits ++ fraction) % (10 ^ length fraction) :: Rational
-  in (mantissa * 10 ^^ scale, r3)
+  in (if mantissa == 0 then TNum 0 else if abs scale > scaleLimit then TScaled mantissa scale else TNum (mantissa * 10 ^^ scale), r3)
 
 newtype Parser a = Parser { runParser :: [Token] -> Either String (a, [Token]) }
 
@@ -369,7 +423,7 @@ advance = Parser (\ts -> Right ((), drop 1 ts))
 
 failure :: String -> Parser a
 failure e = Parser (\ts -> Left (e ++ case ts of { (t : _) -> " near " ++ describe t; [] -> " at the end" }))
-  where describe t = case t of { TNum r -> show (fromRational r :: Double); TName n -> n; TSym x -> x }
+  where describe t = case t of { TNum r -> show (fromRational r :: Double); TScaled _ _ -> "a number with a large power of ten"; TName n -> n; TSym x -> x }
 
 symbol :: String -> Parser ()
 symbol x = peek >>= \t -> if t == Just (TSym x) then advance else failure ("expected " ++ show x)
@@ -404,6 +458,7 @@ term = unary >>= more
       Just (TSym "/") -> advance >> unary >>= more . divide acc
       Just (TSym "(") -> unary >>= more . Mul acc
       Just (TNum _) -> unary >>= more . Mul acc
+      Just (TScaled _ _) -> unary >>= more . Mul acc
       Just (TName n) | n `notElem` ["forall"] -> unary >>= more . Mul acc
       _ -> pure acc
     divide (Num x) (Num y) | y /= 0 = Num (x / y)
@@ -432,6 +487,7 @@ power = atom >>= \a -> peek >>= \t -> case t of
 atom :: Parser Term
 atom = peek >>= \t -> case t of
   Just (TNum r) -> advance >> pure (Num r)
+  Just (TScaled r k) -> advance >> pure (Mul (Num r) (Pow (Num 10) k))
   Just (TSym "(") -> advance >> expr >>= \e -> symbol ")" >> pure e
   Just (TName "pi") -> advance >> pure Pi
   Just (TName "e") -> advance >> pure Euler

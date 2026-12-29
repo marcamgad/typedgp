@@ -11,27 +11,44 @@ module TypedGP.Exact.Decide
 import Data.Ratio (denominator, numerator)
 
 import TypedGP.Exact.Interval
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Normal
 import TypedGP.Exact.Term
 
 -- | Decide a condition without variables; one about the range of a sum says
 -- that it is not empty.
 conditionHolds :: Condition -> Maybe Bool
-conditionHolds cond = case cond of
-  NonZero t -> decide (Relation Unequal t (Num 0))
-  NonNegative t -> decide (Relation AtLeast t (Num 0))
-  Positive t -> decide (Relation Greater t (Num 0))
-  Whole t -> (\r -> denominator r == 1) <$> exactValue [] t
+conditionHolds = fst . conditionWithin (valueWork `div` 5)
+
+-- | The answer, and what is left of the work allowed; 'Nothing' if that runs
+-- out.
+conditionWithin :: Int -> Condition -> (Maybe Bool, Int)
+conditionWithin allowed cond = case cond of
+  NonZero t -> one [t] (decide (Relation Unequal t (Num 0)))
+  NonNegative t -> one [t] (decide (Relation AtLeast t (Num 0)))
+  Positive t -> one [t] (decide (Relation Greater t (Num 0)))
+  Whole t -> one [t] ((\r -> denominator r == 1) <$> exactValue [] t)
   -- For every index, one after another; without an answer for long ranges.
-  Within k lo hi c -> do
-    a <- exactValue [] lo
-    b <- exactValue [] hi
-    if denominator a /= 1 || denominator b /= 1 then Nothing
-      else if k `notElem` conditionVariables c then (if a > b then Just True else conditionHolds c)
-      else if b - a >= 1000 then Nothing else
-      let answers = [ conditionHolds (substituteCondition [(k, fromInteger i)] c) | i <- [numerator a .. numerator b] ]
-      in if Just False `elem` answers then Just False else if Nothing `elem` answers then Nothing else Just True
-  MayBeEmpty _ lo hi -> decide (Relation AtLeast hi lo)
+  Within k lo hi c -> case (exactValue [] lo, exactValue [] hi) of
+    (Just a, Just b)
+      | denominator a /= 1 || denominator b /= 1 -> (Nothing, left)
+      | k `notElem` conditionVariables c -> if a > b then (Just True, left) else conditionWithin left c
+      | b - a >= fromInteger indexLimit -> (Nothing, left)
+      | otherwise -> each (Just True) left [ substituteCondition [(k, fromInteger i)] c | i <- [numerator a .. numerator b] ]
+      where left = allowed - workOf [] lo - workOf [] hi
+    _ -> (Nothing, allowed - 1)
+  MayBeEmpty _ lo hi -> one [lo, hi] (decide (Relation AtLeast hi lo))
+  where
+    one ts answer = let left = allowed - sum (map (workOf []) ts) in (if left < 0 then Nothing else answer, left)
+    -- One that does not hold settles it, also after one without an answer.
+    each found left cs = case cs of
+      [] -> (found, left)
+      (c : rest)
+        | left <= 0 -> (Nothing, 0)
+        | otherwise -> case conditionWithin left c of
+            (Just False, left') -> (Just False, left')
+            (Nothing, left') -> each Nothing left' rest
+            (Just True, left') -> each found left' rest
 
 -- | Decide a relation without variables, rigorously, if possible.
 decide :: Relation -> Maybe Bool

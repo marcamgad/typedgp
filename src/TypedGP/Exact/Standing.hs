@@ -32,7 +32,7 @@ import Data.Ratio (denominator)
 import TypedGP.Exact.Decide (conditionHolds, decide)
 import TypedGP.Exact.Normal hiding (NotShown)
 import qualified TypedGP.Exact.Prove as P
-import TypedGP.Exact.Search (candidates, defaultBudget)
+import TypedGP.Exact.Search (affordable, candidates, defaultBudget)
 import TypedGP.Exact.Term
 import TypedGP.Exact.Univariate (Decision (..), decideUnivariate)
 
@@ -99,7 +99,8 @@ speaksOf c open
       NonNegative t -> Just (Relation AtLeast t (Num 0))
       Positive t -> Just (Relation Greater t (Num 0))
       _ -> Nothing
-    found = any admits (take defaultBudget points)
+    found = any admits (affordable defaultBudget (concatMap sides (claimConclusion c : relations) ++ map snd whole) id points)
+    sides (Relation _ a b) = [a, b]
     (variables, relations, conditions, whole) = eliminate (claimVariables c, facts, needs, [])
     points
       | null variables = [[]]

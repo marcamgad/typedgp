@@ -44,6 +44,7 @@ import Data.List (nub)
 import Data.Maybe (isJust, mapMaybe)
 import Data.Ratio (denominator, numerator)
 
+import TypedGP.Exact.Limits (certificateWork)
 import TypedGP.Exact.Normal (Condition (..), Outcome (..), compareTerms, conditionVariables, conditionsOf, normalForms, replaceInCondition)
 import TypedGP.Exact.Poly
 import TypedGP.Exact.Term
@@ -252,6 +253,9 @@ byCertificate g = do
       plain = concat [ signsOf o (scaleP (1 / c) n) | (o, (n, d)) <- factFracs, Just c <- [constantOf d], c /= 0 ]
       natural = [ sign (varP i) False | (i, v) <- zip [0 ..] names, lookup v (goalVars g) == Just Naturals ]
       squares = [ Sign (mulP (varP i) (varP i)) False (nameOf i ++ "^2") | i <- indices ]
+             -- Even powers too large for a square of something in the list.
+             ++ [ Sign (fromTermsP [(m, 1)]) False (render (fromTermsP [(m, 1)]))
+                | m <- take 8 (nub [ m | (_, (n, _)) <- tagged, (m, _) <- termsP n ]), all (even . snd) m, any ((> 64) . snd) m ]
              ++ (if length names <= 3
                    then [ Sign (powP (op (varP i) (varP j)) 2) False ("(" ++ nameOf i ++ sym ++ nameOf j ++ ")^2")
                         | i <- indices, j <- indices, i < j, (op, sym) <- [(addP, " + "), (subP, " - ")] ]
@@ -312,8 +316,12 @@ nub' = go []
 -- found is checked again in exact arithmetic before it is believed, and
 -- returned written out.
 certify :: (Poly -> String) -> [Sign] -> [Poly] -> Sign -> Maybe [String]
-certify render base multipliers (Sign goal strict _) = firstJust (map attempt multipliers)
+certify render base multipliers (Sign goal strict _)
+  | cells > toInteger certificateWork = Nothing
+  | otherwise = firstJust (map attempt multipliers)
   where
+    -- The monomials in all products of pairs, before they are worked out.
+    cells = toInteger (sum (map (termCount . signPoly) base)) ^ (2 :: Int) :: Integer
     products = base ++ [ Sign (mulP p q) (s && t) ("[" ++ a ++ "] * [" ++ b ++ "]")
                        | (i, Sign p s a) <- zip [0 :: Int ..] base, (j, Sign q t b) <- zip [0 ..] base, i <= j ]
     attempt m = do
@@ -351,7 +359,8 @@ certify render base multipliers (Sign goal strict _) = firstJust (map attempt mu
       [] -> ([], 0)
 
 -- | Has @A x = b@ a solution with @x >= 0@? The first phase of the simplex
--- method, exactly, with Bland's rule so that it ends.
+-- method, exactly, with Bland's rule so that it ends, and at the latest after
+-- 'certificateWork' cells.
 feasible :: [[Rational]] -> [Rational] -> Bool
 feasible a b = isJust (solve a b)
 
@@ -368,7 +377,7 @@ solve a b = go (0 :: Int) basis0 rows0 cost0
     basis0 = [ n + i | i <- [0 .. m - 1] ]
     cost0 = [ negate (sum [ atIx j r | r <- rows0 ]) | j <- [0 .. n - 1] ] ++ replicate m 0 ++ [negate (sum (map lastOr rows0))]
     go iter basis rows cost
-      | iter > 20000 = Nothing
+      | iter > certificateWork = Nothing
       | otherwise = case [ j | (j, d) <- zip [0 .. n + m - 1] cost, d < 0 ] of
           [] | lastOr cost == 0 -> Just [ maybe 0 lastOr (lookup j (zip basis rows)) | j <- [0 .. n - 1] ]
              | otherwise -> Nothing
@@ -384,7 +393,7 @@ solve a b = go (0 :: Int) basis0 rows0 cost0
                   eliminate row = let f = atIx j row in if f == 0 then row else zipWith (\x y -> x - f * y) row prow'
                   rows' = [ if i == r then prow' else eliminate row | (i, row) <- zip [0 ..] rows ]
                   basis' = [ if i == r then j else bi | (i, bi) <- zip [0 ..] basis ]
-              in go (iter + 1) basis' rows' (eliminate cost)
+              in go (iter + m * (n + m + 1)) basis' rows' (eliminate cost)
     atIx j r = case drop j r of
       (x : _) -> x
       [] -> 0
@@ -599,15 +608,15 @@ byHypothesis fuel (Atomized g table) = case goalConclusion g of
         Nothing -> closeGoal (fuel - 1) (Goal (goalVars g) (goalFacts g) (Relation Unequal (polyTerm names e1) (Num 0)))
       Just (step "The goal is the hypothesis times a factor; where the hypothesis holds, so does the goal." ++ nested nonzero)
 
-degreeIn :: Int -> Poly -> Int
+degreeIn :: Int -> Poly -> Integer
 degreeIn i p = maximum (0 : [ e | (mono, _) <- termsP p, (j, e) <- mono, j == i ])
 
-coefficientIn :: Int -> Int -> Poly -> Poly
+coefficientIn :: Int -> Integer -> Poly -> Poly
 coefficientIn i k p = fromTermsP [ ([ q | q@(j, _) <- mono, j /= i ], c) | (mono, c) <- termsP p, maybe 0 id (lookup i mono) == k ]
 
 polyTerm :: [String] -> Poly -> Term
 polyTerm names p = cleanSum
-  [ (c, [ (Var (nameOf i), toInteger e) | (i, e) <- mono ]) | (mono, c) <- reverse (termsP p) ]
+  [ (c, [ (Var (nameOf i), e) | (i, e) <- mono ]) | (mono, c) <- reverse (termsP p) ]
   where
     nameOf i = case drop i names of
       (v : _) -> v

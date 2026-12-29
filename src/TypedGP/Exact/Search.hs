@@ -23,6 +23,7 @@ module TypedGP.Exact.Search
   , search
   , defaultBudget
   , describeSearch
+  , affordable
   , candidates
   , trialPoints
   , simplify
@@ -33,6 +34,7 @@ import Data.Ratio (denominator, numerator, (%))
 import Data.Word (Word64)
 
 import TypedGP.Exact.Decide
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Term
 import TypedGP.Random (Seed, mkSeed, nextInt)
 
@@ -49,31 +51,47 @@ data SearchReport = SearchReport
     -- ^ The counterexample, simplified, and how it was decided.
   , reportFoundBy :: !(Maybe String)
     -- ^ The stage that found it.
+  , reportStopped :: !Bool
+    -- ^ It ended before the budget did, at the limit on work.
   } deriving (Eq, Show)
 
 defaultBudget :: Int
 defaultBudget = 3000
 
--- | Judge at most @budget@ points.
-search :: Int -> Word64 -> Claim -> SearchReport
-search budget seed c = go 0 0 0 (take budget (candidates seed c))
+-- | The first @budget@ of these points, or fewer: no more than take
+-- 'searchWork' operations to evaluate these terms at, or in proportion more for
+-- a budget larger than the default. Counted, not timed, so that the same search
+-- ends at the same point everywhere.
+affordable :: Int -> [Term] -> (a -> [(String, Rational)]) -> [a] -> [a]
+affordable budget terms values = go (max 1 (budget `div` defaultBudget) * searchWork) . take budget
   where
+    go left points = case points of
+      (p : rest) | cost <- sum (map (workOf (values p)) terms), cost <= left -> p : go (left - cost) rest
+      _ -> []
+
+-- | Judge at most @budget@ points, and no more than are 'affordable'.
+search :: Int -> Word64 -> Claim -> SearchReport
+search budget seed c = go 0 0 0 (affordable budget sides snd (candidates seed c))
+  where
+    sides = concat [ [a, b] | Relation _ a b <- claimConclusion c : claimAssumptions c ]
+    stopped tried = tried < budget && not (null (drop tried (candidates seed c)))
     go tried admissible held points = case points of
-      [] -> SearchReport budget seed tried admissible held Nothing Nothing
+      [] -> SearchReport budget seed tried admissible held Nothing Nothing (stopped tried)
       ((stage, env) : rest) -> case judge c env of
         Inadmissible -> go (tried + 1) admissible held rest
         Unclear -> go (tried + 1) (admissible + 1) held rest
         Holds -> go (tried + 1) (admissible + 1) (held + 1) rest
         Fails how ->
           let (env', how') = simplify c (env, how)
-          in SearchReport budget seed (tried + 1) (admissible + 1) held (Just (env', how')) (Just stage)
+          in SearchReport budget seed (tried + 1) (admissible + 1) held (Just (env', how')) (Just stage) False
 
 describeSearch :: SearchReport -> String
 describeSearch r
-  | reportAdmissible r == 0 = "none of the " ++ show (reportTried r) ++ " values tried satisfied the assumptions with both sides defined"
+  | reportAdmissible r == 0 = "none of the " ++ show (reportTried r) ++ " values tried satisfied the assumptions with both sides defined" ++ stopped
   | otherwise = "it held at " ++ show (reportHeld r) ++ " of the " ++ show (reportAdmissible r) ++ " values tried where the assumptions hold"
       ++ (if reportHeld r < reportAdmissible r then " (the rest could not be decided)" else "")
-      ++ ", out of " ++ show (reportTried r) ++ " tried"
+      ++ ", out of " ++ show (reportTried r) ++ " tried" ++ stopped
+  where stopped = if reportStopped r then "; the search ended early, at the limit on work" else ""
 
 -- | Every point the search would try, labelled with its stage, in order.
 candidates :: Word64 -> Claim -> [(String, [(String, Rational)])]
@@ -84,8 +102,8 @@ candidates seed c
     vars = claimVariables c
     -- Points outside the bounds the assumptions state are certain to be
     -- inadmissible, and are skipped without being counted.
-    simple = [ ("simple", p) | p <- trialPoints vars, within (bounds c) p ]
-    boundary = [ ("boundary", p) | p <- boundaryPoints c, within (bounds c) p ]
+    simple = [ ("simple", p) | p <- take pointLimit (trialPoints vars), within (bounds c) p ]
+    boundary = [ ("boundary", p) | p <- take pointLimit (boundaryPoints c), within (bounds c) p ]
     -- Random values are moved inside the bounds the assumptions state, so that
     -- fewer are wasted; the other stages are kept as they are.
     random = [ ("random", inside (bounds c) p) | p <- randomPoints vars (mkSeed seed) ]

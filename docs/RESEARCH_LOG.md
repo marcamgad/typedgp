@@ -3,10 +3,11 @@
 <!-- defect-notice -->
 > **Defect notice, 28 December 2026.** Version 0.3.0, the only version that checks claims, can call a **false claim proved**:
 > 1. **Repaired in the source on 28 December 2026.** `--check` could give a wrong *Proved* or *False* when a number passed about 10³⁰⁸ (`log(1e400) > 1000` was "Proved"). `--conjecture`, `--audit` and the counterexample search use the same code. Every copy up to and including commit `98d93c8` has this defect, and the version number has not changed yet.
-> 2. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
-> 3. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
-> 4. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
-> 5. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
+> 2. **Repaired in the source on 28 December 2026.** Nested powers whose exponent reached 2⁶⁴ wrapped round, so x^(2^66) = x^(2^67), written with nested powers, was "Proved" by `--check` and `--prove`. Every copy up to and including commit `98d93c8` has this defect too.
+> 3. **Repaired in the source on 28 December 2026.** `--lean` mistranslated the limits of sums and products, such as `sum(k = 0 .. n - 1, ...)`, so Lean could prove a different statement. Every copy up to and including commit `98d93c8` has this defect too.
+> 4. **Repaired in the source on 28 December 2026.** Claims that say nothing, because a sum in them is never defined or their assumptions can never hold, could be "Proved" without a warning. Now they never are, and a proof names the undefined places and empty sums it rests on. Every copy up to and including commit `98d93c8` has this defect too.
+> 5. **Repaired in the source on 28 December 2026.** `--audit` accepted a forged Lean proof, invented searches and other text it had not checked. It now makes every check again, and a Lean proof counts only with `--audit --recheck`. Every copy up to and including commit `98d93c8` has this defect too.
+> 6. **Repaired in the source on 28 December 2026.** Not a wrong proof, but lost work: a registry file that was damaged, or being written when the program was stopped, or written by two programs at once, could lose its entries. Every copy up to and including commit `98d93c8` has this defect too.
 >
 > "No false claim was proved" is true only of the test sets it is said about. [Details](V5_AUDIT.md).
 <!-- /defect-notice -->
@@ -258,3 +259,15 @@ published version 3 numbers stay true.
 - **A fault of my own repair,** found by reading the results, not by the gate: a condition that does not use the index was demanded inside an empty sum too. It is the mistake of the first part again. 6 tests, 5 failed before.
 - **Moved:** the proof set is still 96 of 100 and 0 of 20, but 57 of the 96 now carry a warning. 37 of the 155 published Lean proofs do too. No status changed, and Lean proved all 155 again.
 - **The forged-registry gate now prints FAIL:** 120 honest entries made by the old program are refused, since they follow the old rules (W49).
+
+## 2026-12-28 · Version 5, step C1.5: enormous numbers
+
+- **Cause:** nothing asked how large a number, power, sum or polynomial would become before working it out. So a claim of twelve characters could run for ever.
+- **Rule now:** sizes are estimated first, and work is counted. Beyond a limit there is no value and no verdict. A last limit, on memory asked for and on time, ends what the others miss.
+- **A false proof found on the way (W52):** exponents wrapped round at 2^64, so x^(2^66) = x^(2^67) was "Proved". Every earlier copy has it.
+- **Tests first:** 65 of 102 runs of the first new tests were wrong or without an answer before the repair, and 19 of the 30 tests of the second round failed before it.
+- **The first round failed:** three claims with roots very close together ran on, because the search for roots halves its interval once for each binary digit; and 9.4% of the endless true claims were proved, where the rule asks for 10%.
+- **Second round, approved by Marc with the rule unchanged:** roots of very different sizes are now separated by their number of digits, the work is counted, and equations between powers too large to work out are proved from their factors.
+- **Result:** gate passed on 8,142 new claims, run once ([RED_TEAM_REPORT.md](RED_TEAM_REPORT.md), 1g).
+- **Then a fault of the repair itself (W54),** found by an older gate that never ended: the work of a sum with limits that are not whole numbers was estimated by a count that can be endless. My tests and both sets had no such limits. Repaired on 29 December, after 10 of 14 new tests had failed. A third set covers every place where a term can stand, and passed.
+- **Checked separately:** 136 pairs of terms that the new rules call equal agree modulo the prime 2^127 - 1, worked out by other code.

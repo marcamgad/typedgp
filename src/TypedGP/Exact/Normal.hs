@@ -14,6 +14,10 @@
 -- * @sin(-u) = -sin(u)@, @cos(-u) = cos(u)@, @abs(-u) = abs(u)@;
 -- * the functions at 0, @log(1) = 0@, and the root of a rational square.
 --
+-- Powers too large to work out are kept as powers, of any exponent: of a
+-- variable or atom; of a number, split into its small prime factors, each an
+-- atom whose value is that factor; and of a sum, which is an atom itself.
+--
 -- Unequal polynomials prove nothing when atoms are involved: @log(x y)@ and
 -- @log(x) + log(y)@ come out different here although they agree for positive x
 -- and y. Then the answer is "not shown".
@@ -35,9 +39,10 @@ module TypedGP.Exact.Normal
   , sizeLimit
   ) where
 
-import Data.List (nub)
+import Data.List (nub, sort)
 import Data.Ratio (denominator, numerator, (%))
 
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Poly
 import TypedGP.Exact.Term
 
@@ -182,7 +187,7 @@ sizeLimit = 4000
 
 type Fraction = (Poly, Poly)
 
-data Key = KeyPi | KeyFun Fun Fraction | KeyBig BigOp Fraction Fraction Term
+data Key = KeyPi | KeyNumber Integer | KeyPower Fraction | KeyFun Fun Fraction | KeyBig BigOp Fraction Fraction Term
   deriving (Eq, Show)
 
 data Atom = Atom
@@ -196,7 +201,12 @@ data Env = Env
   { envVariables :: [(String, Int)]
   , envAtoms :: [Atom]
   , envNext :: Int
+  , envWork :: Int
+    -- ^ What is left of 'polynomialWork'.
   }
+
+start :: Env
+start = Env [] [] 0 polynomialWork
 
 newtype N a = N { runN :: Env -> Either String (a, Env) }
 
@@ -218,6 +228,18 @@ state f = N (Right . f)
 giveUp :: String -> N a
 giveUp s = N (const (Left s))
 
+-- | Pay for some work, or give up.
+charge :: Int -> N ()
+charge k = N (\e -> if k > envWork e then Left "too large" else Right ((), e { envWork = envWork e - k }))
+
+-- | A product, if there is work enough left for it and its coefficients stay
+-- short: decided before it is worked out.
+times :: Poly -> Poly -> N Poly
+times p q
+  | bits > valueBits = giveUp "too large"
+  | otherwise = charge (termCount p * termCount q * (1 + bits `div` 256)) >> pure (mulP p q)
+  where bits = bitsP p + bitsP q
+
 checked :: Fraction -> N Fraction
 checked f@(n, d)
   | termCount n > sizeLimit || termCount d > sizeLimit = giveUp "too large"
@@ -238,9 +260,9 @@ constant c = (constP c, constP 1)
 plus, minus, multiply :: Fraction -> Fraction -> N Fraction
 plus (a, b) (c, d)
   | b == d = checked (addP a c, b)
-  | otherwise = checked (addP (mulP a d) (mulP c b), mulP b d)
+  | otherwise = do { x <- times a d; y <- times c b; z <- times b d; checked (addP x y, z) }
 minus x (c, d) = plus x (negP c, d)
-multiply (a, b) (c, d) = checked (mulP a c, mulP b d)
+multiply (a, b) (c, d) = do { x <- times a c; y <- times b d; checked (x, y) }
 
 invert :: Fraction -> N Fraction
 invert (n, d)
@@ -248,10 +270,75 @@ invert (n, d)
   | otherwise = checked (d, n)
 
 raise :: Fraction -> Integer -> N Fraction
-raise f k
-  | abs k > 64 = giveUp "too large"
-  | k >= 0 = let (n, d) = f in checked (powP n (fromIntegral k), powP d (fromIntegral k))
-  | otherwise = raise f (negate k) >>= invert
+raise f@(n, d) k
+  | k < 0 = raise f (negate k) >>= invert
+  | k <= 64 = (,) <$> powWith times n k <*> powWith times d k >>= checked
+  | isZeroP n = pure f
+  | otherwise = case (termsP n, termsP d) of
+      ([(m, c)], [(m', c')]) -> do
+        (p, q) <- raiseNumber (c / c') k
+        multiply (single m k, single m' k) (p, q)
+      -- A power of a sum, not written out.
+      _ -> atom (KeyPower f) Nothing >>= \(b, _) -> pure (powP b k, constP 1)
+  where single m j = fromTermsP [([ (i, e * j) | (i, e) <- m ], 1)]
+
+-- | A large power of a number other than 0: worked out if that is short, and
+-- otherwise a product of powers of factors.
+raiseNumber :: Rational -> Integer -> N Fraction
+raiseNumber c k
+  | abs c == 1 = pure (constant (if c < 0 && odd k then -1 else 1))
+  | powerFits c k = pure (constant (c ^ k))
+  | otherwise = do
+      charge 1000
+      p <- powers (abs (numerator c))
+      q <- powers (denominator c)
+      pure (if c < 0 && odd k then negP p else p, q)
+  where
+    powers m = foldl (\acc (q, e) -> acc >>= \r -> atom (KeyNumber q) Nothing >>= \(b, _) -> times r (powP b (e * k))) (pure (constP 1)) (factors m)
+
+-- | Factors with their exponents: the primes below 1000, and what is left, which
+-- need not be prime. The product is always the number.
+factors :: Integer -> [(Integer, Integer)]
+factors n0 = go n0 small
+  where
+    small = [ p | p <- [2 .. 997], all (\d -> p `mod` d /= 0) (takeWhile (\d -> d * d <= p) [2 ..]) ]
+    go n ps = case ps of
+      _ | n <= 1 -> []
+      [] -> [(n, 1)]
+      (p : rest) -> let (e, n') = valuation p n in [ (p, e) | e > 0 ] ++ go n' rest
+
+-- | How often a number above 1 divides another, not 0, and what is left.
+valuation :: Integer -> Integer -> (Integer, Integer)
+valuation p = go 0
+  where go e n = case n `quotRem` p of { (q, 0) -> go (e + 1 :: Integer) q; _ -> (e, n) }
+
+-- | Is a polynomial 0 for the values of the atoms that stand for numbers? Each
+-- such factor is taken out of the coefficients, and small differences between
+-- its exponents are put back into them, so that @2 a^9@ and @a^10@ with @a = 2@
+-- become alike. All terms are divided by the same powers along the way, which are
+-- not 0. 'False' says nothing.
+vanishes :: [(Int, Integer)] -> Poly -> Bool
+vanishes numbers p = isZeroP (foldl unify p numbers)
+  where
+    unify q (i, m)
+      | all (null . filter ((== i) . fst) . fst) (termsP q) = q
+      | otherwise =
+          let taken = [ (e + a - b, [ x | x <- mono, fst x /= i ], (n % d))
+                      | (mono, c) <- termsP q, let e = maybe 0 id (lookup i mono)
+                      , let (a, n) = valuation m (numerator c), let (b, d) = valuation m (denominator c) ]
+              starts = clusters (sort [ t | (t, _, _) <- taken ])
+              begin t = maximum (minimum' starts : filter (<= t) starts)
+          in fromTermsP [ (insert (i, begin t - minimum' starts) mono, c * fromInteger (m ^ (t - begin t))) | (t, mono, c) <- taken ]
+    insert (i, e) mono = if e == 0 then mono else let (a, b) = span ((< i) . fst) mono in a ++ (i, e) : b
+    minimum' xs = case xs of { (x : _) -> x; [] -> 0 }
+    -- The first of each run of exponents less than 65 apart, runs not longer than 4096.
+    clusters ts = case ts of
+      [] -> []
+      (t : rest) -> t : go t t rest
+    go _ _ [] = []
+    go first before (t : rest)
+      | t - before > 64 || t - first > 4096 = t : go t t rest
+      | otherwise = go first t rest
 
 variable :: String -> N Fraction
 variable v = state (\e -> case lookup v (envVariables e) of
@@ -267,7 +354,7 @@ atom key rule = state (\e -> case [ a | a <- envAtoms e, atomKey a == key ] of
   [] -> (asFraction (envNext e), e { envAtoms = Atom key (envNext e) rule : envAtoms e, envNext = envNext e + 1 }))
 
 normal :: Term -> N Fraction
-normal t = case t of
+normal t = charge 1 >> case t of
   Num r -> pure (constant r)
   Pi -> atom KeyPi Nothing
   Euler -> normal (Fn Exp (Num 1))
@@ -277,6 +364,8 @@ normal t = case t of
   Sub a b -> bin minus a b
   Mul a b -> bin multiply a b
   Div a b -> do { x <- normal a; y <- normal b >>= invert; multiply x y }
+  -- (a^j)^k is a^(j k) wherever it is defined.
+  Pow (Pow a j) k -> normal (Pow a (j * k))
   Pow a k -> normal a >>= \x -> raise x k
   Fn f a -> normal a >>= function f
   Big op k lo hi body -> do
@@ -342,19 +431,13 @@ function f u@(n, d) = case (f, value) of
     value = case (constantOf n, constantOf d) of
       (Just c, Just k) | k /= 0 -> Just (c / k)
       _ -> Nothing
-    root c
-      | c < 0 = Nothing
-      | otherwise = (%) <$> whole (numerator c) <*> whole (denominator c)
-    whole k = let s = isqrt k in if s * s == k then Just s else Nothing
-    isqrt :: Integer -> Integer
-    isqrt 0 = 0
-    isqrt k = go k where go x = let y = (x + k `div` x) `div` 2 in if y >= x then x else go y
+    root = rationalRoot
 
 -- | Each term as a quotient of polynomials in the variables, which are
 -- numbered in the list that comes with them; 'Nothing' if any other atom, a
 -- function or π, arises, or the terms are too large.
 normalForms :: [Term] -> Maybe ([(Poly, Poly)], [String])
-normalForms ts = case runN (mapM normal ts) (Env [] [] 0) of
+normalForms ts = case runN (mapM normal ts) start of
   Right (fs, env) | null (envAtoms env) ->
     Just (fs, [ v | i <- [0 .. envNext env - 1], (v, j) <- envVariables env, j == i ])
   _ -> Nothing
@@ -362,15 +445,16 @@ normalForms ts = case runN (mapM normal ts) (Env [] [] 0) of
 -- | Normalise both, subtract, and apply the rules for squares of atoms, the
 -- latest atoms first: a rule only brings in atoms made before it.
 compareTerms :: Term -> Term -> Outcome
-compareTerms a b = case runN difference (Env [] [] 0) of
+compareTerms a b = case runN (difference >>= reduce) start of
   Left "too large" -> TooLarge
   Left _ -> NotShown
-  Right ((n, d), env)
-    | isZeroP reduced -> Same
+  Right ((n, d, reduced), env)
+    | isZeroP reduced || vanishes [ (atomIndex x, m) | x <- envAtoms env, KeyNumber m <- [atomKey x] ] reduced -> Same
     | null (envAtoms env), Just c <- constantOf n, Just k <- constantOf d, k /= 0 -> Differ (c / k)
     | otherwise -> NotShown
-    where
-      reduced = foldl apply n [ (atomIndex x, r) | x <- envAtoms env, Just r <- [atomRule x] ]
-      apply p (i, r) = fst (substituteSquare i r p)
   where
+    reduce (n, d) = do
+      atoms <- state (\e -> (envAtoms e, e))
+      p <- foldl (\acc (i, r) -> acc >>= substituteSquare times i r) (pure n) [ (atomIndex x, r) | x <- atoms, Just r <- [atomRule x] ]
+      pure (n, d, p)
     difference = do { x <- normal a; y <- normal b; minus x y }

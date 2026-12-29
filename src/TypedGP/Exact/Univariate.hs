@@ -21,7 +21,9 @@ module TypedGP.Exact.Univariate
   ) where
 
 import Data.List (nub)
+import Data.Ratio (denominator, numerator)
 
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Term
 
 -- | Coefficients from the constant up, with no trailing zeros.
@@ -81,9 +83,19 @@ pDivMod a b
 pGcd :: Poly -> Poly -> Poly
 pGcd a b
   | null (trim b) = monic (trim a)
-  | otherwise = pGcd b (snd (pDivMod a b))
+  | otherwise = pGcd b (primitive (snd (pDivMod a b)))
   where
     monic p = if null p then p else map (/ lead p) p
+
+-- | Times a positive number, so that the coefficients are whole and have no
+-- common factor: the same roots and signs, and much shorter numbers in a
+-- sequence of remainders.
+primitive :: Poly -> Poly
+primitive p
+  | null p = p
+  | otherwise = map (/ content) p
+  where
+    content = fromInteger (foldr (gcd . numerator) 0 p) / fromInteger (foldr (lcm . denominator) 1 p)
 
 derivative :: Poly -> Poly
 derivative p = trim (zipWith (*) (map fromIntegral [1 :: Int ..]) (drop 1 p))
@@ -95,7 +107,8 @@ squarefree p
 
 -- Term to rational function ---------------------------------------------------------
 
--- | Only numbers, the variable, the four operations and whole powers.
+-- | Only numbers, the variable, the four operations and whole powers; and only
+-- polynomials within 'degreeLimit' and 'valueBits'.
 toRatFun :: String -> Term -> Maybe RatFun
 toRatFun v t = case t of
   Num r -> Just ([r], [1])
@@ -103,18 +116,24 @@ toRatFun v t = case t of
   Neg a -> (\(p, q) -> (map negate p, q)) <$> go a
   Add a b -> combine pAdd a b
   Sub a b -> combine pSub a b
-  Mul a b -> do { (p, q) <- go a; (r, s) <- go b; Just (pMul p r, pMul q s) }
-  Div a b -> do { (p, q) <- go a; (r, s) <- go b; if null (trim r) then Nothing else Just (pMul p s, pMul q r) }
+  Mul a b -> do { (p, q) <- go a; (r, s) <- go b; (,) <$> within p r <*> within q s }
+  Div a b -> do { (p, q) <- go a; (r, s) <- go b; if null (trim r) then Nothing else (,) <$> within p s <*> within q r }
   Pow a k -> do
     (p, q) <- go a
     if abs k > 64 then Nothing
-      else if k >= 0 then Just (iterate (pMul p) [1] !! fromInteger k, iterate (pMul q) [1] !! fromInteger k)
+      else if k >= 0 then (,) <$> raised p k <*> raised q k
       else if null (trim p) then Nothing
-      else Just (iterate (pMul q) [1] !! fromInteger (negate k), iterate (pMul p) [1] !! fromInteger (negate k))
+      else (,) <$> raised q (negate k) <*> raised p (negate k)
   _ -> Nothing
   where
     go = toRatFun v
-    combine op a b = do { (p, q) <- go a; (r, s) <- go b; Just (op (pMul p s) (pMul r q), pMul q s) }
+    raised p k = foldr (\_ acc -> acc >>= within p) (Just [1]) [1 .. k]
+    -- The size of the product, before it is worked out.
+    within p q
+      | degree p + degree q > degreeLimit || longest p + longest q > valueBits = Nothing
+      | otherwise = Just (pMul p q)
+    longest p = maximum (0 : map bitsOf p)
+    combine op a b = do { (p, q) <- go a; (r, s) <- go b; (,) <$> (op <$> within p s <*> within r q) <*> within q s }
 
 -- Roots -----------------------------------------------------------------------------
 
@@ -125,48 +144,99 @@ data Root
   deriving (Eq, Show)
 
 -- | The Sturm sequence of a polynomial.
-sturm :: Poly -> [Poly]
-sturm p = go (trim p) (derivative p)
+sturm :: Poly -> [Whole]
+sturm p = map wholeCoefficients (go (trim p) (derivative p))
   where
     go a b
       | null (trim b) = [a]
-      | otherwise = a : go b (map negate (snd (pDivMod a b)))
+      | otherwise = a : go b (primitive (map negate (snd (pDivMod a b))))
 
-variations :: [Poly] -> Rational -> Int
-variations ps x = changes (filter (/= 0) [ signum (evalPoly p x) | p <- ps ])
+-- | A polynomial times a positive number, with whole coefficients, from the
+-- constant up.
+type Whole = [Integer]
+
+wholeCoefficients :: Poly -> Whole
+wholeCoefficients = map numerator . primitive
+
+-- | The sign at a fraction, by whole numbers only: the value times a power of
+-- the denominator, which is positive.
+signAt :: Whole -> Rational -> Int
+signAt cs x = fromInteger (signum (fst (foldr next (0, 1) cs)))
+  where
+    n = numerator x
+    d = denominator x
+    next c (acc, scale) = (acc * n + c * scale, scale * d)
+
+signOf :: Poly -> Rational -> Int
+signOf = signAt . wholeCoefficients
+
+variations :: [Whole] -> Rational -> Int
+variations ps x = changes (filter (/= 0) [ signAt p x | p <- ps ])
   where
     changes (a : b : rest) = (if a /= b then 1 else 0) + changes (b : rest)
     changes _ = 0
 
 -- | Distinct real roots in (lo, hi], for a square-free polynomial.
-countIn :: [Poly] -> Rational -> Rational -> Int
+countIn :: [Whole] -> Rational -> Rational -> Int
 countIn seqs lo hi = variations seqs lo - variations seqs hi
 
--- | Every distinct real root, isolated, in increasing order.
-realRoots :: Poly -> [Root]
+-- | Every distinct real root, isolated, in increasing order; 'Nothing' if that
+-- would take more than 'isolationWork'. An interval is cut until it holds one
+-- root: in the middle, or, where its ends are of very different sizes, in the
+-- middle by the number of digits. So only roots very close together for their
+-- size take a step for each binary digit. Where it is cut matters for the time
+-- alone; what each piece holds is counted.
+realRoots :: Poly -> Maybe [Root]
 realRoots p0
-  | degree p <= 0 = []
-  | otherwise = isolate (negate bound) bound
+  | degree p <= 0 = Just []
+  | otherwise = fst <$> isolate isolationWork (negate bound) bound
   where
     p = squarefree (trim p0)
     seqs = sturm p
-    -- Cauchy's bound: every root is smaller in size.
-    bound = 1 + maximum [ abs (c / lead p) | c <- p ]
-    isolate lo hi
-      | n == 0 = []
-      | evalPoly p mid == 0 = isolate lo mid' ++ [ExactRoot mid] ++ isolate mid'' hi
-      | n == 1 && evalPoly p hi /= 0 && evalPoly p lo /= 0 = [Between lo hi]
-      | otherwise = isolate lo mid ++ isolate mid hi
+    sign = signOf p
+    -- Cauchy's bound: every root is smaller in size. A power of two, to keep
+    -- the numbers short.
+    bound = 2 ^ bitsOf (fromInteger (ceiling (1 + maximum (0 : [ abs (c / lead p) | c <- p ])))) :: Rational
+    -- Every root but 0 is larger in size than this: Cauchy's bound for 1/x.
+    least = case dropWhile (== 0) p of
+      cs@(c0 : _) -> 1 / 2 ^ bitsOf (fromInteger (ceiling (1 + maximum [ abs (c / c0) | c <- cs ]))) :: Rational
+      [] -> 1
+    cut lo hi
+      | lo < 0 && hi > 0 = 0
+      | hi <= 0 = negate (cut (negate hi) (negate lo))
+      | lo < least && hi > 2 * least = least
+      | lo > 0 && hi > 8 * lo = 2 ^^ ((logOf lo + logOf hi) `div` 2)
+      | otherwise = (lo + hi) / 2
+    logOf x = bitsOf (fromInteger (numerator x)) - bitsOf (fromInteger (denominator x))
+    size = sum (map length seqs)
+    longest = maximum (0 : [ bitsOf (fromInteger c) | cs <- seqs, c <- cs ])
+    -- For the signs at x of the whole sequence.
+    cost x =
+      let short = 1 + bitsOf x `div` 64
+          long = 1 + (length p * bitsOf x + longest) `div` 64
+      in size * (8 + short * long)
+    isolate allowed lo hi
+      | allowed <= 0 = Nothing
+      | n == 0 = Just ([], left)
+      | sign mid == 0 = do
+          (gap, left1) <- gapAround left (minimum ([(hi - mid) / 2, (mid - lo) / 2] ++ [ least | mid == 0 ]))
+          (below, left2) <- isolate left1 lo (mid - gap)
+          (above, left3) <- isolate left2 (mid + gap) hi
+          Just (below ++ [ExactRoot mid] ++ above, left3)
+      | n == 1 && sign hi /= 0 && sign lo /= 0 = Just ([Between lo hi], left)
+      | otherwise = do
+          (below, left1) <- isolate left lo mid
+          (above, left2) <- isolate left1 mid hi
+          Just (below ++ above, left2)
       where
         n = countIn seqs lo hi
-        mid = (lo + hi) / 2
+        mid = let m = cut lo hi in if lo < m && m < hi then m else (lo + hi) / 2
+        left = allowed - cost mid
         -- Around an exact root at mid, a small gap without other roots.
-        gap = head' [ g | g <- iterate (/ 2) ((hi - lo) / 4), countIn seqs (mid - g) (mid + g) == 1
-                        , evalPoly p (mid - g) /= 0, evalPoly p (mid + g) /= 0 ]
-        mid' = mid - gap
-        mid'' = mid + gap
-        head' (x : _) = x
-        head' [] = 0
+        gapAround spare g
+          | spare <= 0 = Nothing
+          | countIn seqs (mid - g) (mid + g) == 1, sign (mid - g) /= 0, sign (mid + g) /= 0 = Just (g, spare)
+          | otherwise = gapAround (spare - cost (mid - g)) (g / 2)
     -- No end of an interval is ever a root: the first ends are beyond
     -- Cauchy's bound, and the ends made around an exact root are chosen so.
 
@@ -175,7 +245,7 @@ realRoots p0
 -- exactly when its common factor with @whole@ has a root in it.
 vanishesAt :: Poly -> Poly -> Root -> Bool
 vanishesAt whole h r = case r of
-  ExactRoot q -> evalPoly h q == 0
+  ExactRoot q -> signOf h q == 0
   Between a b -> let g = squarefree (pGcd h whole) in degree g >= 1 && countIn (sturm g) a b >= 1
 
 -- Deciding ---------------------------------------------------------------------------
@@ -188,12 +258,18 @@ decideUnivariate v dom assumptions conclusion = case mapM rel (assumptions ++ [c
   Just rels ->
     let polys = nub (filter ((>= 1) . degree) (concat [ [p, q] | (_, p, q) <- rels ]))
         product' = foldr pMul [1] polys
-    in if dom `elem` [Naturals, Integers] then wholeNumbers rels polys else onTheLine rels product'
+        -- Degrees add up, and so do the lengths of coefficients, about.
+        total = sum (map degree polys)
+        long = sum [ maximum (0 : map bitsOf (primitive p)) | p <- polys ]
+    in if dom `elem` [Naturals, Integers] then wholeNumbers rels polys
+       else if toInteger total ^ (3 :: Int) * toInteger long > toInteger rootWork then Unknown "the polynomials are too large"
+       else maybe (Unknown "the roots are too close together") (onTheLine rels product') (realRoots product')
   where
     -- a op b as (op, numerator, denominator) of a - b.
     rel (Relation o a b) = do
       (p, q) <- toRatFun v (Sub a b)
-      Just (o, trim p, trim q)
+      -- Times a positive number: only signs matter.
+      Just (o, primitive (trim p), primitive (trim q))
     holdsSign o s = case o of
       Equal -> s == 0
       Unequal -> s /= 0
@@ -212,13 +288,12 @@ decideUnivariate v dom assumptions conclusion = case mapM rel (assumptions ++ [c
            (c : as) | defined && all ok as -> Just (ok c)
            _ -> Nothing
     -- Reals: one test point in each open piece, and every root.
-    onTheLine rels product' =
-      let roots = realRoots product'
-          ends = concatMap endsOf roots
+    onTheLine rels product' roots =
+      let ends = concatMap endsOf roots
           bound = 1 + maximum (0 : map abs ends)
           gaps = gapPoints roots bound
-          atPoint x = judgeWith (\p -> signum (evalPoly p x)) rels
-          atRoot r = judgeWith (\p -> if vanishesAt product' p r then 0 else signum (evalPoly p (nearby r))) rels
+          atPoint x = judgeWith (\p -> toRational (signOf p x)) rels
+          atRoot r = judgeWith (\p -> if vanishesAt product' p r then 0 else toRational (signOf p (nearby r))) rels
           nearby r = case r of { ExactRoot q -> q; Between a _ -> a }
           badGap = [ x | x <- gaps, atPoint x == Just False ]
           badRoot = [ r | r <- roots, atRoot r == Just False ]
@@ -251,8 +326,11 @@ decideUnivariate v dom assumptions conclusion = case mapM rel (assumptions ++ [c
           from = if dom == Naturals then 0 else negate bound - 1
           to = bound + 1
           points = [from .. to]
-          bad = [ k | k <- points, judgeWith (\p -> signum (evalPoly p (fromInteger k))) rels == Just False ]
+          bad = [ k | k <- points, judgeWith (\p -> toRational (signOf p (fromInteger k))) rels == Just False ]
       in if to - from > 100000 then Unknown "the range of whole numbers to check is too large"
+         -- Every polynomial at every number, by as many products as its degree,
+         -- of numbers that grow as long.
+         else if (to - from) * sum [ toInteger (degree p + 1) ^ (2 :: Int) | p <- polys ] > toInteger rootWork `div` 4 then Unknown "the polynomials are too large"
          else case bad of
            (k : _) -> Fails (v ++ " = " ++ show k)
            [] -> Holds

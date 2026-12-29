@@ -64,6 +64,7 @@ library
     TypedGP.Exact.Interval
     TypedGP.Exact.Json
     TypedGP.Exact.Lean
+    TypedGP.Exact.Limits
     TypedGP.Exact.Normal
     TypedGP.Exact.Poly
     TypedGP.Exact.Registry
@@ -185,6 +186,7 @@ test-suite typedgp-test
     ExactSpec
     HugeSpec
     LeanSpec
+    LimitSpec
     MeaningSpec
     AuditSpec
     FilesSpec

@@ -172,6 +172,9 @@ with the same identifier, destroyed the file if stopped while writing, and lost 
 ### F7. Medium: numbers without a limit. VERIFIED
 `2^10000000000 > 1` and `1e9999999999 > 1` were still running after 20 seconds.
 
+**Repaired in the source on 28 December 2026** (step C1.5). The cause: nothing asked how large a result would be before working it out. Now sizes are estimated first, and beyond a limit there is no verdict.
+The same step found and repaired a false proof: exponents wrapped round at 2⁶⁴ (W52). Evidence: [RED_TEAM_REPORT.md](RED_TEAM_REPORT.md), 1g.
+
 ### F8. An assumption, already stated by the project
 Interval `exp`, `log`, `sin` and `cos` trust the system library to err by less than three units in the last place. 0 misses in 24,000 values support it on this
 machine only.

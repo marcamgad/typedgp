@@ -27,6 +27,7 @@ module TypedGP.Exact.Interval
 
 import GHC.Float (castDoubleToWord64, castWord64ToDouble)
 
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Term
 import qualified TypedGP.Exact.Ball as B
 import TypedGP.Exact.Complex (CBall (..))
@@ -109,7 +110,11 @@ power x n
       | otherwise = Interval 0 (max (negate p) q)
     -- For a nonnegative base, or an odd power, x^n is increasing.
     ups (Interval p q) k = let Interval lo _ = go p k; Interval _ hi = go q k in Interval lo hi
-    go v k = foldl (\acc _ -> mul acc (point v)) (point v) [2 .. k]
+    go v k
+      | k <= 64 = foldl (\acc _ -> mul acc (point v)) (point v) [2 .. k]
+      -- By squares, so that the number of steps is that of the digits of k.
+      | even k = let h = go v (k `div` 2) in mul h h
+      | otherwise = mul (go v (k - 1)) (point v)
 
 monotone :: (Double -> Double) -> Interval -> Interval
 monotone f (Interval a b) = outward 4 (f a) (f b)
@@ -132,7 +137,12 @@ wave f top bottom (Interval a b)
 -- | 'Nothing' if any variable is missing or the term may be undefined somewhere
 -- in the intervals.
 evalInterval :: [(String, Interval)] -> Term -> Maybe Interval
-evalInterval env = go
+evalInterval env whole
+  | workOf [ (v, toRational a) | (v, Interval a b) <- env, a == b ] whole > valueWork = Nothing
+  | otherwise = unlimited env whole
+
+unlimited :: [(String, Interval)] -> Term -> Maybe Interval
+unlimited env = go
   where
     go t = case t of
       Num r -> Just (exact r)
@@ -154,7 +164,7 @@ evalInterval env = go
         if p /= p' || q /= q' || isInfinite p || isInfinite q || p /= fromInteger (round p) || q /= fromInteger (round q) || q - p + 1 > fromInteger bigLimit
           then Nothing
           else do
-            parts <- mapM (\i -> evalInterval ((k, exact (fromInteger i)) : env) body) [round p .. round q :: Integer]
+            parts <- mapM (\i -> unlimited ((k, exact (fromInteger i)) : env) body) [round p .. round q :: Integer]
             Just (case op of
               SumOf -> foldl add (exact 0) parts
               ProductOf -> foldl mul (exact 1) parts)

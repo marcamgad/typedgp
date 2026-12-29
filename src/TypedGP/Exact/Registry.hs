@@ -43,6 +43,7 @@ module TypedGP.Exact.Registry
   , auditRegistry
   , auditRegistryWith
   , auditFile
+  , auditFileGiven
   , LeanRun (..)
   , findEntry
   , nextId
@@ -67,6 +68,7 @@ import qualified TypedGP.Exact.Check as C
 import TypedGP.Exact.Decide (Point (..), judge)
 import TypedGP.Exact.Json
 import qualified TypedGP.Exact.Lean as L
+import TypedGP.Exact.Limits (budgetLimit)
 import TypedGP.Exact.Normal (renderCondition)
 import TypedGP.Exact.Search
 import TypedGP.Exact.Standing (Standing (..), standing)
@@ -384,9 +386,15 @@ auditWith run e = case parseClaim (entryStatement e) of
         | otherwise -> madeAgain c ev
       Searched {} -> madeAgain c ev
     -- The same check today must give the same evidence, to the letter.
-    madeAgain c ev = [ "a recorded check gives something else when it is made again: " ++ describeEvidence again | again /= recorded ]
+    madeAgain c ev
+      | budgetOf recorded > budgetLimit = [ "a recorded search tried up to " ++ show (budgetOf recorded) ++ " values, more than the " ++ show budgetLimit ++ " that are tried again" ]
+      | otherwise = [ "a recorded check gives something else when it is made again: " ++ describeEvidence again | again /= recorded ]
       where
         recorded = eventEvidence ev
+        budgetOf x = case x of
+          Searched { evBudget = b } -> b
+          Counterexample { evBudget = b } -> b
+          _ -> 0
         again = case recorded of
           Searched { evBudget = b, evSeed = s } -> evidenceFrom b s c
           Counterexample { evBudget = b, evSeed = s } -> evidenceFrom b s c
@@ -409,8 +417,12 @@ auditRegistry :: [Entry] -> [(String, String)]
 auditRegistry = auditRegistryWith NotRun
 
 auditRegistryWith :: LeanRun -> [Entry] -> [(String, String)]
-auditRegistryWith run es =
-  [ (entryId e, p) | e <- es, p <- auditWith run e ]
+auditRegistryWith run es = auditGiven (map (auditWith run) es) es
+
+-- | With the problems of each entry already found.
+auditGiven :: [[String]] -> [Entry] -> [(String, String)]
+auditGiven found es =
+  [ (entryId e, p) | (e, ps) <- zip es found, p <- ps ]
     ++ [ (i, "this identifier is used more than once") | i <- nub ids, length (filter (== i) ids) > 1 ]
   where ids = map entryId es
 
@@ -418,10 +430,15 @@ auditRegistryWith run es =
 -- these entries, no more and no less, in any order of fields: a field it does
 -- not know, or one given twice, would be read by a person and not by the audit.
 auditFile :: LeanRun -> Json -> [Entry] -> [(String, String)]
-auditFile run file es =
+auditFile run file es = auditFileGiven (map (auditWith run) es) file es
+
+-- | With the problems of each entry already found by 'auditWith', so that each
+-- entry can have its own limit on work.
+auditFileGiven :: [[String]] -> Json -> [Entry] -> [(String, String)]
+auditFileGiven found file es =
   [ ("registry", "the file has fields TypedGP does not write") | fieldNames file /= fieldNames (registryToJson es) ]
     ++ [ (entryId e, "the entry in the file has fields or values TypedGP would not write for it") | (e, j) <- zip es written, not (sameJson j (entryJson e)) ]
-    ++ auditRegistryWith run es
+    ++ auditGiven found es
   where
     written = case field "entries" file of
       Just (JArr xs) -> xs

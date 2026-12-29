@@ -17,6 +17,7 @@ import Data.Ratio (denominator, numerator)
 
 import TypedGP.Exact.Ball
 import TypedGP.Exact.Complex (CBall (..))
+import TypedGP.Exact.Limits
 import TypedGP.Exact.Term
 import qualified TypedGP.Exact.Zeta as Z
 
@@ -25,18 +26,26 @@ ballPrecision :: Prec
 ballPrecision = 256
 
 -- | 'Nothing' for a term with variables, and where a part is undefined or
--- cannot be shown to be defined.
+-- cannot be shown to be defined, or is beyond the limits.
 evalBall :: Prec -> Term -> Maybe Ball
-evalBall p = go
+evalBall p whole
+  | workOf [] whole > valueWork = Nothing
+  | otherwise = go whole
   where
-    go t = case t of
+    go t = step t >>= bounded
+    zero = exactInteger 0
+    plus x y
+      | x == zero = y
+      | y == zero = x
+      | otherwise = addB p x y
+    step t = case t of
       Num r -> Just (approxRational p r)
       Pi -> Just (piB p)
       Euler -> expB p (exactInteger 1)
       Var _ -> Nothing
       Neg a -> negB <$> go a
-      Add a b -> addB p <$> go a <*> go b
-      Sub a b -> subB p <$> go a <*> go b
+      Add a b -> plus <$> go a <*> go b
+      Sub a b -> (\x y -> plus x (negB y)) <$> go a <*> go b
       Mul a b -> mulB p <$> go a <*> go b
       Div a b -> do { x <- go a; y <- go b; divB p x y }
       Pow a n -> go a >>= \x -> power x n
@@ -48,21 +57,22 @@ evalBall p = go
           then Nothing
           else do
             parts <- mapM (\i -> go (substitute [(k, fromInteger i)] body)) [numerator from .. numerator to]
-            Just (case op of
-              SumOf -> foldl (addB p) (exactInteger 0) parts
-              ProductOf -> foldl (mulB p) (exactInteger 1) parts)
+            foldl (\acc b -> acc >>= \a -> bounded (case op of { SumOf -> addB p a b; ProductOf -> mulB p a b }))
+                  (Just (exactInteger (case op of { SumOf -> 0; ProductOf -> 1 }))) parts
     power x n
       | n == 0 = Just (exactInteger 1)
       | n < 0 = power x (negate n) >>= recipB p
-      | even n = sqrB p <$> power x (n `div` 2)
-      | otherwise = mulB p x <$> power x (n - 1)
-    function f x = case f of
+      | even n = sqrB p <$> power x (n `div` 2) >>= bounded
+      | otherwise = mulB p x <$> power x (n - 1) >>= bounded
+    function f x0 = let x = nearZero p x0 in case f of
       Sin -> snd <$> cosSinB p x
       Cos -> fst <$> cosSinB p x
       Exp -> expB p x
-      Log -> logB p x
-      Sqrt -> sqrtB p x
-      Abs -> Just (absB x)
+      Log -> logB p x0
+      Sqrt -> sqrtB p x0
+      Abs -> Just (absB x0)
+      -- The number of terms grows with the argument.
+      Zeta | magLog2 x > 13 -> Nothing
       Zeta -> do
         CBall re _ <- Z.zeta p (CBall x (exactInteger 0))
         Just re
@@ -73,20 +83,18 @@ ballDecision :: Relation -> Maybe Bool
 ballDecision (Relation o a b) = do
   x <- evalBall ballPrecision a
   y <- evalBall ballPrecision b
-  let d = subB ballPrecision x y
-      lo = lowerQ d
-      hi = upperQ d
+  let (lo, hi) = ends (if y == exactInteger 0 then x else subB ballPrecision x y)
   case o of
-    Less | hi < 0 -> Just True
-         | lo >= 0 -> Just False
-    AtMost | hi <= 0 -> Just True
-           | lo > 0 -> Just False
-    Greater | lo > 0 -> Just True
-            | hi <= 0 -> Just False
-    AtLeast | lo >= 0 -> Just True
-            | hi < 0 -> Just False
-    Equal | lo > 0 || hi < 0 -> Just False
-    Unequal | lo > 0 || hi < 0 -> Just True
+    Less | hi == LT -> Just True
+         | lo /= LT -> Just False
+    AtMost | hi /= GT -> Just True
+           | lo == GT -> Just False
+    Greater | lo == GT -> Just True
+            | hi /= GT -> Just False
+    AtLeast | lo /= LT -> Just True
+            | hi == LT -> Just False
+    Equal | lo == GT || hi == LT -> Just False
+    Unequal | lo == GT || hi == LT -> Just True
     Equal -> Nothing
     Unequal -> Nothing
     _ -> Nothing

@@ -790,6 +790,26 @@
       "statistics": "counts; one wrong answer fails the gate",
       "conclusion": "Gate passed on both sets. The gate of V5-03 now prints FAIL: 120 honest entries follow the rules before this step (W49).",
       "role": "pass rule fixed before the claims were seen; claims by a separate session that was not told of the defect. The program was changed once after the first set, for a wrong sentence; the second set was run once, after that."
+    },
+    {
+      "id": "V5-06",
+      "date": "2026-12-28",
+      "question": "Step C1.5: does every claim with enormous numbers or work get an answer, and never a wrong one?",
+      "binary": "version 0.3.0.0 at de80040 plus the repair; SHA-256 of the program starts 611d2bc7e107; second round d46d0c07e6b1, first round 0e896cd68085",
+      "configuration": "experiments/v5/redteam7/run.py: --check and --prove; 60 s and 3 GB a run, 5 workers",
+      "data": "first set 7,583 claims, SHA-256 4faa1a1d...; second set 8,142 claims, cf0b5f79...; third set 11,169 claims, 8176a796...",
+      "seeds": "in gen.py, gen-b.py and gen-c.py",
+      "runtime": "8 to 11 minutes a set",
+      "results": {
+        "false_accepted": "0 of 3814; second set 0 of 4043; third set 0 of 5630",
+        "true_refuted": "0 of 3769; second set 0 of 4099; third set 0 of 5539",
+        "no_answer_in_60_s": "3 of 15166; second set 0 of 16284; third set 0 of 22338",
+        "endless_true_proved": "192 of 2042; second set 666 of 1906; third set 639 of 1923",
+        "true_undecided": "2399 of 3769; second set 1985 of 4099; third set 2992 of 5539"
+      },
+      "statistics": "counts; one wrong or missing answer fails the gate",
+      "conclusion": "First round failed. Second round passed, but an older gate then showed a fault of the repair (W54). Third round, with the repaired program and new claims, passed.",
+      "role": "pass rule fixed before any claim existed and not changed; claims by a separate session that was not told of the repair. The first set was used to develop the second repair; the second and third were run once each."
     }
   ]
 }

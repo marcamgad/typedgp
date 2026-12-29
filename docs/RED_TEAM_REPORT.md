@@ -130,6 +130,32 @@ Cause: a condition that does not use the index was demanded even where the sum h
 **The older gate of 1d now prints FAIL.** The audit refuses 120 of its 1,163 honest entries and 2 of its 15 honest files. The old program wrote them under the old rules: without warnings, or with other search counts or conditions.
 The same 120 claims recorded by the repaired program are all accepted, and still no serious forgery is (W49).
 
+### 1g. Enormous numbers and enormous work, 28 December 2026
+
+Three sets by a separate session that was not told of the repairs ([sets, rule and results](../experiments/v5/redteam7/README.md)). The pass rule was fixed before any claim existed and never changed. "Endless" claims are
+meant to run without end. Each set was new, and each program was run on its set once.
+
+| By `--check` or `--prove` | First round | Second round | Third round, final program |
+|---|---:|---:|---:|
+| False claims accepted | 0 of 3,814 | 0 of 4,043 | **0 of 5,630** |
+| True claims refuted | 0 of 3,769 | 0 of 4,099 | **0 of 5,539** |
+| Runs without an answer in 60 s | **3** of 15,166 | 0 of 16,284 | **0** of 22,338 |
+| Endless true claims proved (rule: a tenth) | **192 of 2,042 (9.4%)** | 666 of 1,906 (35%) | 639 of 1,923 (33%) |
+| True claims proved | 1,370 | 2,114 | 2,547, of which 476 with conditions or a warning |
+| True claims undecided | 2,399 (64%) | 1,985 (48%) | 2,992 (54%) |
+| False claims refuted | 2,366 | 2,246 | 3,588 |
+| Runs over 1 s, over 10 s | 702, 17 | 358, 10 | 446, 8 |
+| **Gate** | **FAIL** | PASS, then a fault found | **PASS** |
+
+The sets differ, so the columns do not measure progress. **Why a third round:** after the second, the second set of 1f never ended. The new estimate of the work in a sum counted from numerator to numerator when a limit
+was not whole, and searches on such claims ended after about 45 of 3,000 values. It was a fault of the repair itself, and no claim of the first two sets has such a limit (W54, repaired). Seven runs of the third round were
+ended by the clock after 30 seconds (W53): on a slower computer more can end undecided, never with another verdict.
+
+**The older gates on the final program:** those of 1 (C1.1), 1e and 1f (both sets) print PASS. The forged-registry gate of 1d still prints FAIL, for the same honest entries as before this step (W49). Lean proved all 155 published proofs again.
+
+**A false proof found on the way.** Every earlier copy kept the exponents of polynomials in 64 bits, where they wrap round. So eleven nested 64th powers of x, that is x^(2^66), equal to its own square was "Proved" by
+`--check` and by `--prove`. It fails at x = 2. The first two sets of red-team claims had missed it.
+
 | Other attempts, before the repair | Outcome |
 |---|---|
 | R01 `--check "log(1e400) > 1000"` | **broken, since repaired**: "Proved", and false. With `--conjecture` it is stored, and the audit accepts it |

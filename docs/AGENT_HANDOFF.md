@@ -1,6 +1,6 @@
 # Handoff
 
-*End of step C1.4, 28 December 2026.* Check these statements before relying on them.
+*End of step C1.5, 29 December 2026.* Check these statements before relying on them.
 
 **Decided by Marc on 28 December 2026:** the V5 plan; step C1 before step B; the flagship claim as worded; PyOperon and data downloads for step B, but only after every licence (NIST's included) is
 listed and Marc confirms; published numbers may change. Rules: a failing test first, nothing outside the current sub-step, the frozen search untouched, stop and report after each sub-step.
@@ -32,4 +32,8 @@ NIST's terms of use.
 
 **Waiting for Marc:** permission to go on after this report.
 
-**Single next step:** C1.5 in [V5_ROADMAP.md](V5_ROADMAP.md): claims that run without end or use up the memory (W30, W45). Only when Marc says so.
+**Done in C1.5.** `src/TypedGP/Exact/Limits.hs` (new) holds every limit; `Term.hs`, `Poly.hs`, `Normal.hs`, `Interval.hs`, `Ball.hs`, `BallEval.hs`, `Decide.hs`, `Search.hs`, `Standing.hs`, `Univariate.hs`, `Prove.hs`,
+`Registry.hs`, `app/Main.hs`. `test/LimitSpec.hs`: 106 tests. `experiments/v5/redteam7/`: three sets of claims, gate, results. The first round failed, the third passed on the final program.
+Also repaired: false proofs through exponents of 2^64 and more (W52, in the defect notices), and a fault of the repair itself (W54). Open: W53, the clock as last limit.
+
+**Single next step:** C1.6 in [V5_ROADMAP.md](V5_ROADMAP.md): tests for the planted bugs that survive (W28). Only when Marc says so.

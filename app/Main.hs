@@ -77,6 +77,7 @@ import TypedGP.Exact.Check (checkWith, renderVerdict)
 import TypedGP.Exact.Registry
 import TypedGP.Exact.RegistryFile
 import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, runLean, tactics, zetaTactics)
+import TypedGP.Exact.Limits (budgetLimit, claimAllocation, claimSeconds, tooMuch, withinWork)
 import TypedGP.Exact.Search (defaultBudget)
 import qualified TypedGP.Exact.Recurrence as Rec
 import TypedGP.Exact.Standing (prove, renderAnswer, renderLean)
@@ -347,7 +348,7 @@ runCheck opts text = case parseClaim text of
   Left problem -> failWith problem
   Right claim -> do
     putStrLn ("Claim: " ++ renderClaim claim)
-    mapM_ putStrLn (renderVerdict (fst (checkWith (optBudget opts) (optSeed opts) claim)))
+    limited (renderVerdict (fst (checkWith (optBudget opts) (optSeed opts) claim)))
 
 -- | Search for a proof of a claim typed by the user.
 runProve :: String -> IO ()
@@ -355,21 +356,40 @@ runProve text = case parseClaim text of
   Left problem -> failWith problem
   Right claim -> do
     putStrLn ("Claim: " ++ renderClaim claim)
-    mapM_ putStrLn (renderAnswer (prove claim))
+    limited (renderAnswer (prove claim))
 
+-- | Print the answer about a claim, or that it was given up.
+limited :: [String] -> IO ()
+limited answer = settled answer >>= maybe (putStrLn ("Not decided: " ++ tooMuch ++ ".")) (mapM_ putStrLn)
+
+-- | Lines worked out to the end, unless that takes too much work.
+settled :: [String] -> IO (Maybe [String])
+settled = settledIn 1
+
+-- | The same with so many times the limits.
+settledIn :: Int -> [String] -> IO (Maybe [String])
+settledIn times ls = withinWork (fromIntegral times * claimAllocation) (times * claimSeconds) (length (concat ls) `seq` ls)
+
+-- | An entry worked out to the end, the same way.
+settledEntry :: Entry -> IO (Maybe Entry)
+settledEntry e = fmap (const e) <$> settled [show e]
 
 -- | ζ at a point typed by the user, with its proven enclosure.
 runZeta :: String -> IO ()
 runZeta text = case mapM value (splitComma text) of
-  Just [s, t] -> case Z.zeta Z.defaultPrec (exactC (Z.defaultPrec + 64) s t) of
-    Just (CBall re im) -> do
-      putStrLn ("zeta(" ++ showQ s ++ " + " ++ showQ t ++ "i)")
-      putStrLn ("  real part      " ++ B.showBall 25 re)
-      putStrLn ("  imaginary part " ++ B.showBall 25 im)
-      putStrLn "Both parts are proven to lie in these ranges (Euler-Maclaurin with a remainder bound, exact arithmetic)."
-    Nothing -> failWith "zeta could not be enclosed there (too close to the pole at 1, or too far left)."
+  Just [s, t] -> settled (enclosure s t) >>= \answer -> case answer of
+    Just ls@(_ : _) -> mapM_ putStrLn ls
+    Nothing -> failWith ("no answer: " ++ tooMuch)
+    Just [] -> failWith "zeta could not be enclosed there (too close to the pole at 1, or too far left)."
   _ -> failWith "--zeta needs two numbers separated by a comma, such as \"1/2, 14.134725\""
   where
+    enclosure s t = case Z.zeta Z.defaultPrec (exactC (Z.defaultPrec + 64) s t) of
+      Just (CBall re im) ->
+        [ "zeta(" ++ showQ s ++ " + " ++ showQ t ++ "i)"
+        , "  real part      " ++ B.showBall 25 re
+        , "  imaginary part " ++ B.showBall 25 im
+        , "Both parts are proven to lie in these ranges (Euler-Maclaurin with a remainder bound, exact arithmetic)." ]
+      Nothing -> []
     splitComma str = case break (== ',') str of
       (a, []) -> [a]
       (a, _ : rest) -> a : splitComma rest
@@ -451,13 +471,16 @@ runConjecture opts text = case parseClaim text of
         let es = fileEntries file
             existing = findEntry (renderClaim claim) es
             entry = maybe (newEntry (nextId es) (optOrigin opts) (optRelated opts) claim) id existing
-            entry' = investigate (optBudget opts) (optSeed opts) claim entry
-            es' = case existing of
-              Just _ -> [ if entryId e == entryId entry then entry' else e | e <- es ]
-              Nothing -> es ++ [entry']
-        save opts file es'
-        mapM_ putStrLn (renderEntry entry')
-        putStrLn ("Saved in " ++ optRegistry opts ++ "."))
+        done <- settledEntry (investigate (optBudget opts) (optSeed opts) claim entry)
+        case done of
+         Nothing -> failWith ("nothing was recorded: " ++ tooMuch)
+         Just entry' -> do
+          let es' = case existing of
+                Just _ -> [ if entryId e == entryId entry then entry' else e | e <- es ]
+                Nothing -> es ++ [entry']
+          save opts file es'
+          mapM_ putStrLn (renderEntry entry')
+          putStrLn ("Saved in " ++ optRegistry opts ++ "."))
 
 -- | Make every entry's evidence again. Exit status 1 if anything is wrong, also
 -- if a recorded Lean proof was not checked again.
@@ -466,7 +489,10 @@ runAudit opts = withExisting opts openRegistry (\file -> do
       let es = fileEntries file
       checked <- if optRecheck opts then recheck (leanSetup opts) es else pure (Right NotRun)
       let leanRun = either (const NotRun) id checked
-          problems = [ ("Lean", why) | Left why <- [checked] ] ++ auditFile leanRun (fileJson file) es
+      -- Each entry has its own limit, by the number of checks to make again; one
+      -- that is given up is not confirmed.
+      found <- forM es (\e -> maybe ["its checks were not made again: " ++ tooMuch] id <$> settledIn (2 * max 1 (length (entryHistory e))) (auditWith leanRun e))
+      let problems = [ ("Lean", why) | Left why <- [checked] ] ++ auditFileGiven found (fileJson file) es
           bad = map fst problems
       -- A status is printed as such only if nothing is wrong with its entry.
       mapM_ (\e -> putStrLn (printable (entryId e) ++ "  " ++ padTo 22 (if entryId e `elem` bad then "NOT CONFIRMED" else statusName (entryStatus e)) ++ printable (entryStatement e))) es
@@ -504,7 +530,7 @@ runLeanClaim opts text = case parseClaim text of
         mapM_ (\o -> putStrLn ("  " ++ attemptTactic (outcomeAttempt o) ++ ": "
                 ++ (if outcomeProved o then "proved; axioms: " ++ maybe "?" (\ax -> if null ax then "none" else intercalate ", " ax) (outcomeAxioms o)
                     else "failed" ++ maybe "" (\err -> ": " ++ take 160 err) (outcomeError o)))) outcomes
-        mapM_ putStrLn (renderLean (any outcomeProved outcomes) claim)
+        limited (renderLean (any outcomeProved outcomes) claim)
 
 -- | Try to prove every open entry of the registry in Lean.
 runFormalise :: Options -> IO ()
@@ -553,9 +579,11 @@ runInvestigate opts = withExisting opts openForUpdate (\file -> do
           again e = case parseClaim (entryStatement e) of
             Right c | open e -> investigate (optBudget opts) (optSeed opts) c e
             _ -> e
-          es' = map (refreshWarnings . again) es
+      results <- forM es (\e -> maybe (e, True) (\e' -> (e', False)) <$> settledEntry (refreshWarnings (again e)))
+      let es' = map fst results
       save opts file es'
       mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b))) [ (a, b) | (a, b) <- zip es es', open a ]
+      mapM_ (\e -> putStrLn (entryId e ++ "  left as it was: " ++ tooMuch)) [ e | (e, True) <- results ]
       putStrLn ("Saved in " ++ optRegistry opts ++ "."))
 
 -- | Equations of motion. The file holds the time and then the states.
@@ -1153,7 +1181,9 @@ applyFlag flag value opts = case flag of
   "--registry"        -> Right opts { optRegistry = value }
   "--origin"          -> Right opts { optOrigin = value }
   "--related"         -> Right opts { optRelated = optRelated opts ++ [value] }
-  "--budget"          -> intFlag (\n o -> o { optBudget = n })
+  "--budget"          -> case reads value :: [(Integer, String)] of
+    [(n, "")] | n > toInteger budgetLimit -> Left ("--budget is at most " ++ show budgetLimit)
+    _ -> intFlag (\n o -> o { optBudget = n })
   "--lean"            -> Right opts { optLean = Just value }
   "--lean-bin"            -> Right opts { optLeanBin = value }
   "--lean-project"    -> Right opts { optLeanProject = value }
@@ -1366,7 +1396,8 @@ usage =
   , "                       Exact arithmetic on whole numbers; see docs/ZETA.md."
   , "  --zeros K            Enclose the first K zeros of zeta on the critical line and"
   , "                       prove by counting that there are no others below them."
-  , "  --budget N           Values the counterexample search tries (default: 3000)."
+  , "  --budget N           Values the counterexample search tries (default: 3000,"
+  , "                       at most 100000)."
   , "                       --seed chooses them."
   , "  --conjecture CLAIM   Record a claim in the registry, or find it there, and"
   , "                       investigate it. With --origin TEXT and --related TEXT"
