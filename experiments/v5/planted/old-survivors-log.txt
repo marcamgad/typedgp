@@ -1,0 +1,23 @@
+control 0: 0 [] 63.6 s True
+o01 Ball not valid: witness gives the same  
+o03 Interval caught 2 Huge: property: arithmetic holds the exact value when parts pass the range
+o02 Ball caught 2 Guard: log
+o04 Zeta caught 1 Guard: zeta's remainder, with few terms
+o05 Zeta caught 1 Guard: log gamma's remainder, with few terms
+o06 Standing caught 1 Guard: a condition that the assumptions give, and one that they nearly give
+o07 Univariate caught 2 Guard: over the whole numbers
+o08 Lean caught 1 Guard: which answers of Lean are a proof
+o09 Lean caught 2 Guard: which answers of Lean are a proof
+o10 Normal caught 3 Meaning: one inside another
+control: True [] 93.4
+o13 Prove not valid: witness fails on the original: False
+  
+o11 Normal caught 19 Meaning: Lean's 1/0 inside a sum
+o12 Normal caught 9 Meaning: and inside two
+o14 Prove caught 1 Guard: false claims that a missing check would prove
+o15 Prove caught 2 Meaning: induction needs the inside of a sum to be defined (F5)
+o16 Prove caught 2 Guard: no claim near one that is proved is proved, if it is wrong at a value tried
+control: True [] 139.0
+o17 Registry caught 2 Guard: a proof recorded for a claim that has none
+bugs 17, valid 15, caught 15 (100.0%); controls all clean; gate errors 0
+GATE, PLANTED BUGS: FAIL

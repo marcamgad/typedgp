@@ -1,0 +1,70 @@
+control 0: 0 [] 79.4 s True
+B01 TypedGP.Exact.Ball caught 1 Guard: sums of balls of very different size
+B02 TypedGP.Exact.Ball caught 1 Guard: absolute value
+B04 TypedGP.Exact.Ball caught 2 Guard: decimals are rounded down and up
+B03 TypedGP.Exact.Ball caught 14 Zeta: the functional equation holds at -1/2 + 3i
+B05 TypedGP.Exact.BallEval SURVIVED 0 
+B06 TypedGP.Exact.Check caught 1 Huge: a false assumption is not taken for true
+B08 TypedGP.Exact.Classics caught 2 Guard: each classical sequence begins as it is printed
+B07 TypedGP.Exact.Check caught 1 Guard: no verdict is wrong at a value tried
+B09 TypedGP.Exact.Complex caught 1 Guard: argument and logarithm in every quadrant
+B10 TypedGP.Exact.Complex caught 1 Guard: bounds on the size of a complex ball
+control: True [] 107.2
+B11 TypedGP.Exact.Decide caught 1 Guard: a claim at a point
+B12 TypedGP.Exact.Decide SURVIVED 0 
+B13 TypedGP.Exact.Discover SURVIVED 0 
+B14 TypedGP.Files caught 3 Files: a byte that is not UTF-8 is not an empty registry
+B15 TypedGP.Files SURVIVED 0 
+B16 TypedGP.Exact.Interval caught 4 Exact: property: an interval holds the exact value
+B17 TypedGP.Exact.Interval caught 4 Exact: property: an interval holds the exact value
+B18 TypedGP.Exact.Interval caught 2 Exact: a possible division by zero is not evaluated
+B19 TypedGP.Exact.Interval caught 3 Exact: pi is enclosed tightly
+B20 TypedGP.Exact.Json caught 1 Exact: JSON is read back as written
+control: True [] 90.6
+B21 TypedGP.Exact.Lean caught 7 Exact: natural numbers are cast to the reals
+B22 TypedGP.Exact.Lean caught 5 Lean: a sum up to n - 1 is empty at n = 0 in Lean, too
+B23 TypedGP.Exact.Lean caught 2 Lean: a condition inside an empty sum is not assumed
+B24 TypedGP.Exact.Lean caught 2 Guard: which answers of Lean are a proof
+B26 TypedGP.Exact.Normal caught 9 Exact: property: squares of sums are recognised
+B27 TypedGP.Exact.Normal caught 2 Limit: false: (-3)^10000000001 = 3^10000000001
+B28 TypedGP.Exact.Normal caught 1 Guard: rules that do not
+B29 TypedGP.Exact.Normal SURVIVED 0 
+B25 TypedGP.Exact.Limits caught 25 Limit: answered: 2^10000000000 > 1
+control: True [] 96.9
+B30 TypedGP.Exact.Poly caught 1 Guard: the square of an atom replaced
+B31 TypedGP.Exact.Prove caught 2 Guard: conditions shown by the assumptions, and those that are not
+B32 TypedGP.Exact.Prove SURVIVED 0 
+B33 TypedGP.Exact.Prove caught 2 Meaning: and the properties are not empty
+B34 TypedGP.Exact.Prove SURVIVED 0 
+B35 TypedGP.Exact.Prove caught 2 Guard: no claim near one that is proved is proved, if it is wrong at a value tried
+B36 TypedGP.Exact.Prove SURVIVED 0 
+B37 TypedGP.Exact.Recurrence caught 1 Exact: every development sequence gets the right answer
+B38 TypedGP.Exact.Registry caught 1 Guard: the status each piece of evidence leads to
+B39 TypedGP.Exact.Registry caught 3 Exact: identifiers are numbered and must be unique
+control: True [] 132.0
+B40 TypedGP.Exact.Registry caught 3 Exact: investigation sets the status the evidence gives
+B41 TypedGP.Exact.Registry caught 2 Audit: or was asked with another tactic, or about another claim
+B42 TypedGP.Exact.Registry caught 2 Exact: identifiers are numbered and must be unique
+B44 TypedGP.Exact.Riemann caught 2 Zeta: known results R01 to R13 and R16 check in full
+B43 TypedGP.Exact.RegistryFile caught 4 Files: an unknown field in the file is not dropped
+B45 TypedGP.Exact.Search SURVIVED 0 
+B46 TypedGP.Exact.Search caught 1 Audit: also with the counts of an honest one
+B47 TypedGP.Exact.Standing caught 1 Guard: a condition that the assumptions give, and one that they nearly give
+B48 TypedGP.Exact.Standing caught 2 Meaning: a divisor that is 0, inside a sum with terms only for n > 0
+B49 TypedGP.Exact.Standing SURVIVED 0 
+B50 TypedGP.Exact.Term caught 2 Exact: property: every term is read back as written
+control: True [] 112.0
+B51 TypedGP.Exact.Term caught 4 Exact: substitution leaves the index alone
+B52 TypedGP.Exact.Term caught 3 Lean: property: a claim and its Lean statement agree at every point
+B53 TypedGP.Exact.Term caught 9 Exact: textbook identities are proved
+B54 TypedGP.Exact.Univariate caught 16 Exact: one variable, decided exactly
+B55 TypedGP.Exact.Univariate caught 7 Exact: hand-made false claims are not proved
+B56 TypedGP.Exact.Univariate caught 1 Guard: over the fractions a root need not be a value
+B57 TypedGP.Exact.Univariate caught 5 Meaning: Lean's sqrt(-x) inside a sum
+B58 TypedGP.Exact.Zeta caught 12 Zeta: the functional equation holds at -1/2 + 3i
+B59 TypedGP.Exact.Zeta caught 5 Zeta: N(30) = 3 by the argument principle
+B60 TypedGP.Exact.Zeta caught 2 Zeta: the first 10 zeros are complete and match the published heights
+control: True [] 71.6
+control: True [] 65.4
+bugs 60, valid 60, caught 50 (83.3%); controls all clean; gate errors 0
+GATE, PLANTED BUGS: PASS

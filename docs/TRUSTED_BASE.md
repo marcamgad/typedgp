@@ -31,7 +31,7 @@
 | Gate | Wanted | Now |
 |---|---|---|
 | Share of the code run by tests | 90% of lines | 41% (`Lean`) to 97% (`Search`) of expressions |
-| Planted bugs caught | 80% | 58% (21 of 36) |
+| Planted bugs caught | 80% | 83% (50 of 60 new ones), 29 December 2026; 58% (21 of 36) before |
 | False claims accepted | 0 of 3,000 or more | `--check`: 5 of 4,686, and **0 of 4,717 new ones after the repair**. `--prove`: 0 of both. Lean: 1 mistranslated claim (W24), repaired; since then 0 of 3,706 statements mean something else |
 | Checked against another program | yes | mpmath for functions and zeros; exact fractions for claims |
 | Readers of claims and files fuzzed | yes | claims: no; registry files: 4,075 damaged ones, step C1.3 |

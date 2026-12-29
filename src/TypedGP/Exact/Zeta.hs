@@ -41,7 +41,9 @@
 -- them for comparison only.
 module TypedGP.Exact.Zeta
   ( zeta
+  , zetaWith
   , logGamma
+  , logGammaWith
   , theta
   , hardyZ
   , zSign
@@ -100,7 +102,19 @@ powNeg p l s = expC p (negC (scaleC p l s))
 -- | ζ(s) with a proven bound. 'Nothing' at or near the pole @s = 1@, or where
 -- the parameters cannot be chosen.
 zeta :: Prec -> CBall -> Maybe CBall
-zeta p s@(CBall sigma _)
+zeta p s = zetaWith m bigN p s
+  where
+    m = toInteger (p `div` 2 + 5)
+    size = magnitudeUpperC s + fromInteger (2 * m)
+    bigN = max 10 (ceiling (size / (314 % 100)) + 1) :: Integer
+
+-- | With @M@ correction terms and the sum below @N@, at least 1 and 2. The bound
+-- holds for any choice; 'zeta' chooses them so that the remainder is far below
+-- the rounding. With small ones the remainder is most of the bound, which is how
+-- the tests see whether it is right.
+zetaWith :: Integer -> Integer -> Prec -> CBall -> Maybe CBall
+zetaWith m bigN p s@(CBall sigma _)
+  | m < 1 || bigN < 2 = Nothing
   | sigmaLow + fromInteger (2 * m) <= 0 = Nothing
   | otherwise = do
       partialTerms <- mapM (\n -> logOf wp n >>= \l -> powNeg wp l s) [2 .. bigN - 1]
@@ -131,16 +145,19 @@ zeta p s@(CBall sigma _)
     wp = p + 20
     one = realC (exactInteger 1)
     sigmaLow = lowerQ sigma
-    m = toInteger (p `div` 2 + 5)
-    size = magnitudeUpperC s + fromInteger (2 * m)
-    bigN = max 10 (ceiling (size / (314 % 100)) + 1) :: Integer
 
 factorial :: Integer -> Integer
 factorial n = product [1 .. n]
 
 -- | The principal log Γ(z), for @Re z > 0@.
 logGamma :: Prec -> CBall -> Maybe CBall
-logGamma p z@(CBall a _)
+logGamma p = logGammaWith (p `div` 4 + 6) (toRational (max 40 (p `div` 2))) p
+
+-- | With @K@ terms of the series, at least 1, after a shift to where @|z|@ is at
+-- least the given radius. As with 'zetaWith', the bound holds for any choice.
+logGammaWith :: Int -> Rational -> Prec -> CBall -> Maybe CBall
+logGammaWith bigK radius p z@(CBall a _)
+  | bigK < 1 = Nothing
   | not (isPositive a) = Nothing
   | otherwise = do
       shifts <- mapM (\j -> logC wp (addC wp z (realC (exactInteger j)))) [0 .. shiftBy - 1]
@@ -164,11 +181,9 @@ logGamma p z@(CBall a _)
         Just (CBall (roundTo p (addErrorQ wp re bound)) (roundTo p (addErrorQ wp im bound)))
   where
     wp = p + 20
-    radius = toRational (max 40 (p `div` 2))
     shiftBy =
       if magnitudeLowerC z >= radius then 0 else max 0 (ceiling (radius - lowerQ a)) :: Integer
     w = addC wp z (realC (exactInteger shiftBy))
-    bigK = p `div` 4 + 6
 
 -- | The Riemann–Siegel theta function.
 theta :: Prec -> Ball -> Maybe Ball

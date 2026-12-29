@@ -19,7 +19,7 @@ Times are from a laptop with 8 threads (i7-8565U, 16 GB).
 cabal test
 ```
 
-1496 assertions, about two minutes.
+1732 assertions, about two minutes.
 
 | Result | Command | Time |
 |---|---|---|

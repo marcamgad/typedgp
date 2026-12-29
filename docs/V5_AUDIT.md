@@ -12,7 +12,7 @@ raw outputs are in [experiments/v5/](../experiments/v5).
 2. **The audit of the registry accepts a forged Lean proof of a false claim.** High, W23. *Repaired on 28 December 2026.*
 3. **One damaged byte in a registry file erases it.** The file is read as empty and the next command overwrites it. High, W25. *Repaired on 28 December 2026.*
 4. **Lean "proves" a false claim**, because the translation changes the meaning of `n - 1` in the bound of a sum. Critical, W24. *Repaired on 28 December 2026.*
-5. **The tests miss 15 of 36 unsound changes** planted in the exact layer. High, W28.
+5. **The tests miss 15 of 36 unsound changes** planted in the exact layer. High, W28. *Repaired on 29 December 2026: section 5.*
 6. **The advertised chain does not exist.** No public command carries a formula found in data into the exact layer. Critical, W03.
 7. The prover, the ball arithmetic and the zeros of ζ held up: 0 of 4,686 false claims proved by `--prove`, 0 misses in 32,997 function
    enclosures, and 100 of 100 zeros agree with mpmath.
@@ -195,6 +195,13 @@ hand, so the percentage is not a general mutation score, and some survivors coul
 | conditions in sums; a bound at 0; undefined points | where a claim is meant to be true |
 
 The present code has these guards and the audit found them correct by reading. The finding is that a later mistake would pass unseen.
+
+**After step C1.6, 29 December 2026.** 236 tests were added (`GuardNumbers`, `GuardLogic`, `GuardTables`, `ResultsSpec`; 1,732 in all). Of the 15 survivors, 14 are now caught (tried as
+17 changes, since one of them stands in three places). One, the strict part of a certificate, seems to change nothing: a line of the equations already forces it.
+
+Then a separate session that had not seen the new tests wrote 60 more bugs, under a [rule](../experiments/v5/planted/gate.py) fixed before. **All 60 count, and 50 were caught (83%; with 60 bugs, the
+true share could lie between about 72% and 91%).** The tests of before would have caught 34 of the 60 (57%). The ten that pass are W55. **92.5% of the expressions of the library are run, and 92.8% of
+the exact layer.** Before: 80.6% and 80.1%. An expression that is run is not yet checked: many are texts of messages.
 
 ## 6. Lean
 

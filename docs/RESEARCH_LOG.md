@@ -271,3 +271,11 @@ published version 3 numbers stay true.
 - **Result:** gate passed on 8,142 new claims, run once ([RED_TEAM_REPORT.md](RED_TEAM_REPORT.md), 1g).
 - **Then a fault of the repair itself (W54),** found by an older gate that never ended: the work of a sum with limits that are not whole numbers was estimated by a count that can be endless. My tests and both sets had no such limits. Repaired on 29 December, after 10 of 14 new tests had failed. A third set covers every place where a term can stand, and passed.
 - **Checked separately:** 136 pairs of terms that the new rules call equal agree modulo the prime 2^127 - 1, worked out by other code.
+
+## 2026-12-29 · Version 5, step C1.6: would the tests notice?
+
+- **Method:** the sizes and values in the new tests come from other code: fixed-point sums for zeta, exp, log and the rest, printed tables for classical sequences, and values tried one by one for proofs.
+- **Rule fixed first:** at least 80% of a new list of planted bugs caught, and 90% of expressions run. The bugs were written by a separate session and read here only after the tests were frozen.
+- **Result, first round:** 50 of 60 caught (83%), 92.5% of expressions run. The older tests alone catch 34 of the 60.
+- **Known flaw of the blinding:** the report of the other session, which named the modules and a few of the bugs, arrived before the last tests were written. No test was aimed at them.
+- **No fault was found in the engine.** One file changed, `Zeta.hs`, so that tests can choose the number of terms; all published outputs are the same.

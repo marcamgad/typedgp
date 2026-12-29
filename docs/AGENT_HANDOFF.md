@@ -1,6 +1,6 @@
 # Handoff
 
-*End of step C1.5, 29 December 2026.* Check these statements before relying on them.
+*End of step C1.6, 29 December 2026.* Check these statements before relying on them.
 
 **Decided by Marc on 28 December 2026:** the V5 plan; step C1 before step B; the flagship claim as worded; PyOperon and data downloads for step B, but only after every licence (NIST's included) is
 listed and Marc confirms; published numbers may change. Rules: a failing test first, nothing outside the current sub-step, the frozen search untouched, stop and report after each sub-step.
@@ -22,7 +22,7 @@ results. Defect notices in 21 documents. The two contradictions about PySR resol
 **Done in C1.4, second part.** `src/TypedGP/Exact/Standing.hs` (new), `Normal.hs`, `Decide.hs`, `Prove.hs`, `Check.hs`, `Registry.hs`: no proof of a claim that says nothing, and warnings. `test/MeaningSpec.hs`:
 70 tests. `experiments/v5/redteam6/`: two sets of claims, gate, results. Gate passed on both.
 
-**Failed or open.** The forged-registry gate prints FAIL since C1.4: 120 honest entries follow the old rules (W49). Planted-bug gate 58%, coverage gate not met.
+**Failed or open.** The forged-registry gate prints FAIL since C1.4: 120 honest entries follow the old rules (W49).
 The repaired program still calls itself 0.3.0 (W41).
 
 **Not verified.** The Lean runs on the textbook, proof and zeta sets since the repairs: due at the end of C1. Anything on Linux or another computer. About 40 engine modules, not read. The blind test of version 3. What a person has reviewed.
@@ -36,4 +36,7 @@ NIST's terms of use.
 `Registry.hs`, `app/Main.hs`. `test/LimitSpec.hs`: 106 tests. `experiments/v5/redteam7/`: three sets of claims, gate, results. The first round failed, the third passed on the final program.
 Also repaired: false proofs through exponents of 2^64 and more (W52, in the defect notices), and a fault of the repair itself (W54). Open: W53, the clock as last limit.
 
-**Single next step:** C1.6 in [V5_ROADMAP.md](V5_ROADMAP.md): tests for the planted bugs that survive (W28). Only when Marc says so.
+**Done in C1.6.** `test/Known.hs`, `GuardNumbers.hs`, `GuardLogic.hs`, `GuardTables.hs`, `ResultsSpec.hs`: 236 tests. `src/TypedGP/Exact/Zeta.hs`: two functions more, same results. `experiments/v5/planted/`: bugs, gate, results.
+Gate met: 50 of 60 new bugs caught, 92.5% of expressions run. Open: the ten bugs that pass (W55).
+
+**Single next step:** W49, which blocks the release: [W49_PROPOSAL.md](W49_PROPOSAL.md). Only when Marc says so.

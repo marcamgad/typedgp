@@ -20,6 +20,7 @@
 | Forged registries | 4,810 entries, 84 files | step C1.2 | spent on 28 December 2026 |
 | Damaged registry files | 5,167 files | step C1.3 | spent on 28 December 2026 |
 | Claims that say nothing, first and second set | 7,890 + 7,890 | step C1.4, second part | spent on 28 December 2026 |
+| Planted bugs, 60 | 60 | step C1.6, written by a separate session | spent on 29 December 2026 |
 | Enormous numbers and work, three sets | 7,583 + 8,142 + 11,169 | step C1.5; the first was also used to develop the second repair | spent on 28 and 29 December 2026 |
 
 **No unused set exists.** Rules for the next ones: made by someone else or by a frozen generator, hashed and published before the first run, run once, entered here. The V3 seeds already used are in

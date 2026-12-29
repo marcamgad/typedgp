@@ -33,6 +33,7 @@ import qualified EvolutionSpec
 import qualified UnitsSpec
 import qualified DiscoverySpec
 import qualified ExactSpec
+import qualified GuardSpec
 import qualified HugeSpec
 import qualified LeanSpec
 import qualified LimitSpec
@@ -51,6 +52,7 @@ import qualified OpsSpec
 import qualified ParetoSpec
 import qualified RandomSpec
 import qualified ReportSpec
+import qualified ResultsSpec
 import qualified SimplifySpec
 import qualified SpectralSpec
 import qualified UncertaintySpec
@@ -80,6 +82,8 @@ suites files =
   , ("Lean, meaning",        LeanSpec.tests)
   , ("Proofs that show nothing", MeaningSpec.tests)
   , ("Claims too large to work out", LimitSpec.tests)
+  , ("Planted mistakes",     GuardSpec.tests)
+  , ("What is told of a result", ResultsSpec.tests)
   , ("Registry, forgeries",  AuditSpec.tests)
   , ("Files",                files)
   , ("Links",                LinksSpec.tests)
