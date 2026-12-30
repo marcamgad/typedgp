@@ -132,8 +132,8 @@ typedgp --audit --recheck        # replay the registry, and run Lean again on ev
 4.37.1 the default. TypedGP writes `lean/work/<name>.lean`, runs `lean --json` on it with the
 search path `lake env` would set (the build folder of every package in
 `lean/lake-manifest.json`), and reads Lean's messages. Lake is not run, because loading it
-costs as much as loading Mathlib. A failed proof is recorded as a failed attempt with Lean's
-last error.
+costs as much as loading Mathlib. `--formalise` records a failed proof as a failed attempt with
+Lean's last error; `--refresh --recheck` records the tactic that failed, without the error.
 
 **Speed.** Every run of Lean loads Mathlib, about 2.3 GB of compiled files. On a solid-state
 disk that takes seconds. On the hard disk of the machine these results were measured on, it
@@ -152,6 +152,9 @@ statement is the one TypedGP writes for the claim today, that the axioms are the
 at most, and that the tactic is one TypedGP knows. All of that is text anyone can copy, so it is
 not enough: the entry is confirmed only by `--audit --recheck`, which runs Lean again on the
 statement and the tactic and compares the axioms. Without it the audit fails and says so.
+
+**Failed attempts** are tried again with `--audit --recheck`, with the tactics the note speaks of. If Lean now proves the claim, the
+entry is not confirmed. Without `--recheck` the audit counts such notes as not checked; they give no status ([W56](WEAKNESS_REGISTER.md)).
 
 ## 6. Measured
 

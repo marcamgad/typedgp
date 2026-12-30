@@ -22,8 +22,8 @@ results. Defect notices in 21 documents. The two contradictions about PySR resol
 **Done in C1.4, second part.** `src/TypedGP/Exact/Standing.hs` (new), `Normal.hs`, `Decide.hs`, `Prove.hs`, `Check.hs`, `Registry.hs`: no proof of a claim that says nothing, and warnings. `test/MeaningSpec.hs`:
 70 tests. `experiments/v5/redteam6/`: two sets of claims, gate, results. Gate passed on both.
 
-**Failed or open.** The forged-registry gate prints FAIL since C1.4: 120 honest entries follow the old rules (W49).
-The repaired program still calls itself 0.3.0 (W41).
+**Failed or open.** The forged-registry gate prints FAIL since C1.4: 120 honest entries follow the old rules. `--refresh` brings such entries up to date (W49).
+The program calls itself 0.4.0; nothing is released.
 
 **Not verified.** The Lean runs on the textbook, proof and zeta sets since the repairs: due at the end of C1. Anything on Linux or another computer. About 40 engine modules, not read. The blind test of version 3. What a person has reviewed.
 NIST's terms of use.
@@ -39,4 +39,9 @@ Also repaired: false proofs through exponents of 2^64 and more (W52, in the defe
 **Done in C1.6.** `test/Known.hs`, `GuardNumbers.hs`, `GuardLogic.hs`, `GuardTables.hs`, `ResultsSpec.hs`: 236 tests. `src/TypedGP/Exact/Zeta.hs`: two functions more, same results. `experiments/v5/planted/`: bugs, gate, results.
 Gate met: 50 of 60 new bugs caught, 92.5% of expressions run. Open: the ten bugs that pass (W55).
 
-**Single next step:** W49, which blocks the release: [W49_PROPOSAL.md](W49_PROPOSAL.md). Only when Marc says so.
+**Written for W49.** `src/TypedGP/Exact/Registry.hs`, `app/Main.hs`: evidence names its rules, "NOT CONFIRMED (out of date)", `--refresh`. `test/RefreshSpec.hs`, `RulesSpec.hs`, `RulesText.hs`. `experiments/v5/redteam8/`: three gates, results.
+The third gate passed, Lean included, after two that failed. The gate of `redteam4` keeps printing FAIL for the 120 old entries. Not committed.
+
+**Small defects, 30 December.** W55, W56, W57, W41, half of W53; see the [log](RESEARCH_LOG.md). `test/GuardEdges.hs`. Not committed. **Next:** W50, W51 and the rest of W53 together, since all change what checks record; no evidence with rules number 2 is published, so the number can stay.
+
+**Single next step:** Marc accepts W49 or not. Then W55 (tests only), then release 0.4.0. Only when Marc says so.

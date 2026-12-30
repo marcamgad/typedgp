@@ -170,6 +170,14 @@ tests = mapM (\(name, t) -> (,) name . either (const False :: IOException -> Boo
       r <- replaceFile utf8 p Nothing "n\x2264w"
       after <- readUtf8File p
       pure (r == Right () && after == Found "n\x2264w")))
+  , ("every old file is removed, not only the first", withBytes "a" (\p -> withBytes "b" (\q -> withBytes "c" (\r -> withBytes "d" (\s -> do
+      done <- clearAway [p, q, r, s]
+      after <- mapM readUtf8File [p, q, r, s]
+      pure (done == Right () && after == [Missing, Missing, Missing, Missing]))))))
+  , ("a missing file among the old ones does not keep the next", withBytes "a" (\p -> withBytes "b" (\q -> do
+      done <- clearAway ["no-such-old-file.tmp", p, "no-such-old-file.tmp", q]
+      after <- mapM readUtf8File [p, q]
+      pure (done == Right () && after == [Missing, Missing]))))
   , ("an old answer is not Lean's when the shell reads its folder's name otherwise", withOldAnswers noEntry (fmap not . falseClaimProved))
   , ("an old answer is not Lean's when its file cannot be written", withOldAnswers plainFolder (\s ->
       readOnly (setupProject s ++ "/work/claim.json") (not <$> falseClaimProved s)))

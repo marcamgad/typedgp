@@ -204,6 +204,7 @@ data Tactic = Tactic
     -- ^ The lines after the variables and hypotheses are introduced.
   }
 
+-- New ones go at the end: old records say "none of the first so many".
 tactics :: [Tactic]
 tactics =
   [ Tactic "norm_num" (const ["norm_num"])

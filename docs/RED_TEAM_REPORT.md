@@ -156,6 +156,24 @@ ended by the clock after 30 seconds (W53): on a slower computer more can end und
 **A false proof found on the way.** Every earlier copy kept the exponents of polynomials in 64 bits, where they wrap round. So eleven nested 64th powers of x, that is x^(2^66), equal to its own square was "Proved" by
 `--check` and by `--prove`. It fails at x = 2. The first two sets of red-team claims had missed it.
 
+### 1h. Registries made under older rules, 29 and 30 December 2026
+
+By a separate session that had not seen the repair of W49 ([gates and results](../experiments/v5/redteam8/README.md)). The question: does `--refresh`, or the words "out of date", let a forgery in?
+
+| | First gate | Second gate | Third gate |
+|---|---:|---:|---:|
+| Entries, of them forged in status | 8,878, 5,269 | the same, and 105 new files | 9,143, 5,375 |
+| Forged statuses confirmed before `--refresh` | 0 | 0 | **0** |
+| ... after | 0 | 0 | **0** |
+| False claims proved in the Lean part | 0 | 0 | **0 of 35** |
+| Forged details confirmed (allowed, counted) | 254 of 986 | 254 of 986 | 333 of 1,142 |
+| **Gate** | **FAIL**, then PASS | **FAIL** | **PASS** |
+
+**The first FAIL was the program's fault:** `--refresh` changed the spacing in the text of one claim. Repaired. **The second was the gate's fault:** it took the note that Lean failed for one more search, in 29 entries.
+The session that wrote the gate decided this, without being told the author's view, and corrected that comparison only.
+
+**What remains:** a forged detail can be confirmed, such as an invented note that Lean failed (W56). Three false claims are confirmed as "observed" where the counterexample was left out: the audit cannot see what is missing.
+
 | Other attempts, before the repair | Outcome |
 |---|---|
 | R01 `--check "log(1e400) > 1000"` | **broken, since repaired**: "Proved", and false. With `--conjecture` it is stored, and the audit accepts it |

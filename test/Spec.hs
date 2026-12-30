@@ -51,7 +51,9 @@ import qualified LocalSearchSpec
 import qualified OpsSpec
 import qualified ParetoSpec
 import qualified RandomSpec
+import qualified RefreshSpec
 import qualified ReportSpec
+import qualified RulesSpec
 import qualified ResultsSpec
 import qualified SimplifySpec
 import qualified SpectralSpec
@@ -83,6 +85,8 @@ suites files =
   , ("Proofs that show nothing", MeaningSpec.tests)
   , ("Claims too large to work out", LimitSpec.tests)
   , ("Planted mistakes",     GuardSpec.tests)
+  , ("Registries made under older rules", RefreshSpec.tests)
+  , ("The rules and their number", RulesSpec.tests)
   , ("What is told of a result", ResultsSpec.tests)
   , ("Registry, forgeries",  AuditSpec.tests)
   , ("Files",                files)

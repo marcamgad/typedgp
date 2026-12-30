@@ -9,9 +9,16 @@
 -- proofs can be made again only by Lean, so an entry with one fails unless the
 -- answers of a new run are given ('recheck', 'Ran').
 --
+-- When the rules of the exact layer change, honest evidence can differ from
+-- what the same check gives today. Such an entry is not confirmed either, since
+-- nothing in it can show that it is old and not altered. 'outOfDate' tells
+-- which entries differ only in ways the rules have changed, and 'refresh' makes
+-- the checks again: the status then rests on the new ones alone, and the old
+-- history is kept in 'entryEarlier', where it counts for nothing.
+--
 -- What no audit can see: entries or checks left out, and text that nothing is
--- computed from, namely the origin, related results, version names, and that
--- Lean was tried in vain.
+-- computed from, namely the origin, related results and version names. A note
+-- that Lean failed is checked only if Lean is run, by trying again.
 --
 -- The statuses, from the version 4 directive:
 --
@@ -44,6 +51,8 @@ module TypedGP.Exact.Registry
   , auditRegistryWith
   , auditFile
   , auditFileGiven
+  , outOfDate
+  , refresh
   , LeanRun (..)
   , findEntry
   , nextId
@@ -53,13 +62,18 @@ module TypedGP.Exact.Registry
   , entryJson
   , registryFromJson
   , toolVersion
+  , rulesNumber
   , formalisationOf
   , formalise
   , recheck
+  , recheckToday
+  , notesUnchecked
+  , proofsRecorded
   ) where
 
+import Control.Monad (foldM)
 import Data.Char (GeneralCategory (..), generalCategory)
-import Data.List (isPrefixOf, nub, sort)
+import Data.List (isPrefixOf, nub, sort, stripPrefix, tails)
 import Data.Ratio (denominator, numerator, (%))
 import Data.Word (Word64)
 
@@ -142,10 +156,36 @@ data Entry = Entry
     -- defined, and sums that may have no terms. Written to the file only if
     -- there are any.
   , entryHistory :: ![Event]
+  , entryEarlier :: ![Event]
+    -- ^ The history before the last 'refresh', oldest first. It was not
+    -- confirmed, is not checked, and gives no status. Written to the file only
+    -- if there is any.
   } deriving (Eq, Show)
 
 toolVersion :: String
-toolVersion = "typedgp 0.3.0.0, version 4 phase 7"
+toolVersion = "typedgp 0.4.0.0" ++ rulesMark ++ show rulesNumber
+
+-- | The number of the rules by which claims are checked. It must go up by one
+-- whenever the same check can give other evidence than before; a test holds
+-- the evidence of many claims to notice that. Evidence made before there were
+-- numbers has none.
+--
+-- The number explains why old evidence differs. It never excuses it.
+rulesNumber :: Integer
+rulesNumber = 2
+
+rulesMark :: String
+rulesMark = ", rules "
+
+-- | The number at the end of a tool's name: none, or the text after the mark.
+rulesOf :: String -> Maybe String
+rulesOf tool = case [ drop (length rulesMark) t | t <- tails tool, rulesMark `isPrefixOf` t ] of
+  [] -> Nothing
+  found -> Just (last' found)
+  where
+    last' xs = case reverse xs of
+      (x : _) -> x
+      [] -> ""
 
 newEntry :: String -> String -> [String] -> Claim -> Entry
 newEntry ident origin related c = Entry
@@ -158,6 +198,7 @@ newEntry ident origin related c = Entry
   , entryFormal = formalisationOf []
   , entryWarnings = []
   , entryHistory = []
+  , entryEarlier = []
   }
 
 -- | The claim as written, read back and written again until it no longer
@@ -315,13 +356,66 @@ data LeanRun
   deriving (Eq, Show)
 
 -- | Run Lean again on every recorded Lean proof, with the statement as TypedGP
--- translates it today and the recorded tactic. The answers are for
+-- translates it today and the recorded tactic, and on every note that Lean
+-- failed, with the tactics it speaks of. The answers are for
 -- 'auditRegistryWith' to compare with the records.
 recheck :: L.LeanSetup -> [Entry] -> IO (Either String LeanRun)
-recheck setup es = do
-  let jobs = [ (entryId e, c, t) | e <- es, Right c <- [parseClaim (entryStatement e)]
-             , Event _ _ (Formal _ _ st tactic _) _ <- entryHistory e, st == L.leanStatement c, t <- L.tactics, L.tacticName t == tactic ]
-      file = L.buildFileWith jobs
+recheck setup es = runJobs setup (concat
+  [ [ (entryId e, c, t) | t <- L.tactics, L.tacticName t `elem` (proofs ++ notes) ]
+  | e <- es, Right c <- [parseClaim (entryStatement e)]
+  , let proofs = [ tactic | Event _ _ (Formal _ _ st tactic _) _ <- entryHistory e, st == L.leanStatement c ]
+        notes = concat [ ts | Event _ _ (Attempt m) _ <- entryHistory e, Just ts <- [failedNote m] ] ])
+
+-- | The tactics that a note speaks of, if it says that Lean failed to prove a
+-- claim and is one that 'formalise' or 'refresh' writes. A number of tactics
+-- means the first so many: new ones are added at the end of the list only.
+failedNote :: String -> Maybe [String]
+failedNote m = do
+  (count, afterCount) <- span (`elem` "0123456789") <$> stripPrefix noteStart m
+  versions <- stripPrefix " tactics proved it (" afterCount
+  let known = map L.tacticName L.tactics
+      n = if null count || length count > 4 then 0 else read count :: Int
+      ends = [ r | t <- tails versions, Just u <- [stripPrefix ", Mathlib " t], (_, ')' : r) <- [break (== ')') u] ]
+  end <- case ends of
+    (r : _) -> Just r
+    [] -> Nothing
+  if n < 1 || n > length known then Nothing else case end of
+    _ | n > 1 && (null end || "; the last error: " `isPrefixOf` end) -> Just (take n known)
+    ':' : ' ' : t | n == 1 && t `elem` known -> Just [t]
+    _ -> Nothing
+
+noteStart :: String
+noteStart = "Lean: none of the "
+
+-- | How many notes that Lean failed an entry holds: without Lean they cannot be
+-- checked. They give no status.
+notesUnchecked :: Entry -> Int
+notesUnchecked e = length [ () | Event _ _ (Attempt m) _ <- entryHistory e, noteStart `isPrefixOf` m ]
+
+-- | How many Lean proofs an entry records.
+proofsRecorded :: Entry -> Int
+proofsRecorded e = length [ () | Event _ _ (Formal {}) _ <- entryHistory e ]
+
+-- | For 'refresh': the same for every entry with a Lean record, also if the
+-- recorded statement is not today's translation.
+recheckToday :: L.LeanSetup -> [Entry] -> IO (Either String LeanRun)
+recheckToday setup es = runJobs setup
+  [ (entryId e, c, t) | e <- es, Right c <- [parseClaim (entryStatement e)], t <- leanTactics e ]
+
+-- | The tactics to try again for an entry's Lean records: those recorded, or
+-- all if TypedGP knows none of them.
+leanTactics :: Entry -> [L.Tactic]
+leanTactics e
+  | null recorded = []
+  | null known = L.tactics
+  | otherwise = known
+  where
+    recorded = [ t | Event _ _ (Formal _ _ _ t _) _ <- entryHistory e ]
+    known = [ t | t <- L.tactics, L.tacticName t `elem` recorded ]
+
+runJobs :: L.LeanSetup -> [(String, Claim, L.Tactic)] -> IO (Either String LeanRun)
+runJobs setup jobs = do
+  let file = L.buildFileWith jobs
       answer o = ( L.attemptStatement (L.outcomeAttempt o), L.attemptTactic (L.outcomeAttempt o)
                  , case L.outcomeAxioms o of
                      Just ax | L.outcomeProved o -> Right ax
@@ -337,7 +431,7 @@ audit = auditWith NotRun
 auditWith :: LeanRun -> Entry -> [String]
 auditWith run e = case parseClaim (entryStatement e) of
   Left why -> ["the statement does not parse: " ++ why]
-  Right c -> statementProblems c ++ replayProblems ++ formalProblems ++ warningProblems ++ textProblems ++ concatMap (evidenceProblems c) (entryHistory e)
+  Right c -> statementProblems c ++ rulesProblems ++ replayProblems ++ formalProblems ++ warningProblems ++ textProblems ++ concatMap (evidenceProblems c) (entryHistory e)
   where
     -- Text that would print as something else.
     textProblems = [ "its text holds characters that are not shown" | any (any hidden) (strings (entryJson e)) ]
@@ -347,19 +441,13 @@ auditWith run e = case parseClaim (entryStatement e) of
       JArr xs -> concatMap strings xs
       JObj kvs -> concat [ k : strings v | (k, v) <- kvs ]
       _ -> []
+    rulesProblems = nub [ "its evidence names rules this program does not know: " ++ show n
+                        | ev <- entryHistory e, Just n <- [rulesOf (eventTool ev)], n /= show rulesNumber ]
     formalProblems = [ "the formalisation reads " ++ show (entryFormal e) ++ " but the history gives " ++ show (formalisationOf (entryHistory e)) | entryFormal e /= formalisationOf (entryHistory e) ]
     warningProblems = [ "its warnings read " ++ show (entryWarnings e) ++ " but should read " ++ show due ++ " (--investigate writes them)" | let due = warningsFor (entryStatement e) (entryStatus e), entryWarnings e /= due ]
     statementProblems c = [ "the statement is not in standard form; it reads back as: " ++ renderClaim c | renderClaim c /= entryStatement e ]
       ++ [ "the meanings given for its symbols are not those TypedGP gives" | sort (entrySymbols e) /= sort (symbolsOf c) ]
-    replayProblems = replay Observed (entryHistory e)
-    replay s [] = [ "the status is " ++ statusName (entryStatus e) ++ " but the evidence gives " ++ statusName s | s /= entryStatus e ]
-    replay s (ev : rest)
-      | eventFrom ev /= s = ["an event starts from " ++ statusName (eventFrom ev) ++ " but the status was " ++ statusName s]
-      | otherwise = case advance s (eventEvidence ev) of
-          Left why -> [why]
-          Right t
-            | t /= eventTo ev -> ["an event moves to " ++ statusName (eventTo ev) ++ " but its evidence gives " ++ statusName t]
-            | otherwise -> replay t rest
+    replayProblems = replay e
     evidenceProblems c ev = case eventEvidence ev of
       Counterexample { evValues = env }
         | sort (map fst env) /= sort (map fst (claimVariables c)) -> ["a counterexample does not give every variable a value"]
@@ -381,7 +469,7 @@ auditWith run e = case parseClaim (entryStatement e) of
         | otherwise -> leanProblems st t ax
       Attempt m
         | "contradiction: " `isPrefixOf` m -> ["a contradiction is recorded: " ++ m]
-        | "Lean: none of the " `isPrefixOf` m -> []
+        | noteStart `isPrefixOf` m -> noteProblems (L.leanStatement c) m
         | SaysNothing why <- standing c, m == leanInVain why -> []
         | otherwise -> madeAgain c ev
       Searched {} -> madeAgain c ev
@@ -399,6 +487,14 @@ auditWith run e = case parseClaim (entryStatement e) of
           Searched { evBudget = b, evSeed = s } -> evidenceFrom b s c
           Counterexample { evBudget = b, evSeed = s } -> evidenceFrom b s c
           _ -> evidenceFrom 0 1 c
+    -- Without Lean a note is left alone; 'notesUnchecked' counts it.
+    noteProblems st m = case failedNote m of
+      Nothing -> ["a note about Lean is not one TypedGP writes: " ++ m]
+      Just ts -> case run of
+        NotRun -> []
+        Ran answers -> concat [ case [ a | (st', t', a) <- answers, st' == st, t' == t ] of
+          [] -> ["a note that Lean failed was not checked again: Lean gave no answer for " ++ t]
+          as -> take 1 [ "a note says that Lean failed, but Lean proves it by " ++ t | Right ax <- as, all (`elem` L.standardAxioms) ax ] | t <- ts ]
     leanProblems st t ax = case run of
       NotRun -> ["a Lean proof was not checked again, and the record alone shows nothing; use --audit --recheck"]
       Ran answers -> case [ a | (st', t', a) <- answers, st' == st, t' == t ] of
@@ -410,6 +506,86 @@ auditWith run e = case parseClaim (entryStatement e) of
       Naturals -> denominator r == 1 && r >= 0
       Integers -> denominator r == 1
       _ -> True
+
+-- | Where the statuses do not follow from the recorded evidence as it stands.
+replay :: Entry -> [String]
+replay e = go Observed (entryHistory e)
+  where
+    go s [] = [ "the status is " ++ statusName (entryStatus e) ++ " but the evidence gives " ++ statusName s | s /= entryStatus e ]
+    go s (ev : rest)
+      | eventFrom ev /= s = ["an event starts from " ++ statusName (eventFrom ev) ++ " but the status was " ++ statusName s]
+      | otherwise = case advance s (eventEvidence ev) of
+          Left why -> [why]
+          Right t
+            | t /= eventTo ev -> ["an event moves to " ++ statusName (eventTo ev) ++ " but its evidence gives " ++ statusName t]
+            | otherwise -> go t rest
+
+-- | For an entry with problems: could they come from a change of the rules
+-- alone? Only if its evidence says it is from before today's rules, it differs
+-- from today's in no other way than the rules have changed, and today's gives
+-- at least the recorded status. An entry like this is __not confirmed__: it may
+-- as well be altered. This only chooses the words.
+--
+-- What rules 2 changed: proofs carry warnings; conditions that cannot fail are
+-- no longer listed; tries where a side is not defined are not admissible.
+outOfDate :: LeanRun -> Entry -> Bool
+outOfDate run e = case parseClaim (entryStatement e) of
+  Left _ -> False
+  Right c -> null (replay e) && changed && statusHolds && null (auditWith run today)
+    where
+      today = foldl again e { entryStatus = Observed, entryHistory = [], entryWarnings = [] } (entryHistory e)
+      again acc ev = record (updated (eventEvidence ev)) acc
+      old = all ((== Nothing) . rulesOf . eventTool) (entryHistory e)
+      changed = old && not (null (entryHistory e)) && entryFormal e == formalisationOf (entryHistory e) && entryWarnings e `elem` [[], entryWarnings today]
+      statusHolds = entryStatus today == entryStatus e
+        || entryStatus e `elem` [Conjectured, ConditionallyProved, Derived] && rank (entryStatus today) > rank (entryStatus e)
+      updated ev = case ev of
+        Searched b s t a h | b >= 0, b <= budgetLimit, new@(Searched _ _ t' a' h') <- evidenceFrom b s c, t' == t, h' == h, a' <= a -> new
+        Proof m _ | new@(Proof m' _) <- evidenceFrom 0 1 c, m' == m -> new
+        _ -> ev
+
+-- | Make an entry's checks again and let the status follow from the new ones
+-- alone. There is one new check for each old one, with its budget and seed, or
+-- with those given if it has none that can be used. The old history goes to
+-- 'entryEarlier'. Without a change if the statement is not in standard form, if
+-- the new entry would not be confirmed, or if it has a Lean record and Lean was not run ('recheckToday', with Lean's
+-- version and Mathlib's).
+refresh :: Int -> Word64 -> (String, String) -> LeanRun -> Entry -> Either String Entry
+refresh budget seed (version, mathlib) run e = do
+  c <- either (Left . ("the statement does not parse: " ++)) Right (parseClaim (entryStatement e))
+  let fresh = (newEntry (entryId e) (entryOrigin e) (entryRelated e) c) { entryEarlier = entryEarlier e ++ entryHistory e }
+      checks = [ x | ev <- entryHistory e, Just x <- [checkOf (eventEvidence ev)] ]
+      checked = foldl (\acc (b, s) -> investigate b s c acc) fresh (if null checks then [(budget, seed)] else checks)
+      formal ax t = Formal version mathlib (L.leanStatement c) (L.tacticName t) ax
+      vain = case standing c of
+        SaysNothing why -> Just (leanInVain why)
+        _ -> Nothing
+      -- The statement is the user's; to write it anew is not this function's business.
+      asWritten
+        | entryStatement fresh == entryStatement e = Right ()
+        | otherwise = Left ("the statement is not in standard form; it reads back as: " ++ entryStatement fresh ++ ". Record it again in that form")
+      withTactic acc t = case run of
+        NotRun -> Left "it has a Lean record, and only Lean can make that again; use --refresh --recheck"
+        Ran answers -> case [ a | (st, t', a) <- answers, st == L.leanStatement c, t' == L.tacticName t ] of
+          [] -> Left "Lean gave no answer for it"
+          (Right ax : _)
+            | Just why <- vain -> Right (record (Attempt why) acc)
+            | all (`elem` L.standardAxioms) ax -> Right (record (formal ax t) acc)
+          _ -> Right (record (Attempt ("Lean: none of the 1 tactics proved it (" ++ version ++ ", Mathlib " ++ mathlib ++ "): " ++ L.tacticName t)) acc)
+  asWritten
+  new <- foldM withTactic checked (leanTactics e)
+  case auditWith run new of
+    [] -> Right new
+    why : _ -> Left ("made again, it is not confirmed either: " ++ why)
+  where
+    checkOf ev = case ev of
+      Searched { evBudget = b, evSeed = s } -> Just (usable b s)
+      Counterexample { evBudget = b, evSeed = s } -> Just (usable b s)
+      Proof {} -> Just (budget, seed)
+      Attempt m | "Lean: " `isPrefixOf` m -> Nothing
+                | otherwise -> Just (budget, seed)
+      Formal {} -> Nothing
+    usable b s = if b >= 1 && b <= budgetLimit then (b, s) else (budget, seed)
 
 -- | Problems with each entry, and identifiers used twice. Recorded Lean proofs
 -- are problems here, since Lean was not run.
@@ -478,6 +654,7 @@ renderEntry e =
     ++ [ "  origin: " ++ entryOrigin e ]
     ++ [ "  related: " ++ joinWith "; " (entryRelated e) | not (null (entryRelated e)) ]
     ++ [ "  " ++ show i ++ ". " ++ describeEvidence (eventEvidence ev) ++ arrow ev | (i, ev) <- zip [1 :: Int ..] (entryHistory e) ]
+    ++ [ "  earlier record, not confirmed: " ++ describeEvidence (eventEvidence ev) | ev <- entryEarlier e ]
   where
     arrow ev
       | eventFrom ev == eventTo ev = ""
@@ -512,7 +689,8 @@ entryJson e = JObj (
   , ("status", JStr (statusName (entryStatus e)))
   , ("formalisation", JStr (entryFormal e))
   ] ++ [ ("warnings", JArr (map JStr (entryWarnings e))) | not (null (entryWarnings e)) ]
-    ++ [ ("history", JArr (map eventJson (entryHistory e))) ])
+    ++ [ ("history", JArr (map eventJson (entryHistory e))) ]
+    ++ [ ("earlier_not_confirmed", JArr (map eventJson (entryEarlier e))) | not (null (entryEarlier e)) ])
 
 eventJson :: Event -> Json
 eventJson ev = JObj ([("from", JStr (statusName (eventFrom ev))), ("to", JStr (statusName (eventTo ev))), ("tool", JStr (eventTool ev))] ++ evidenceFields (eventEvidence ev))
@@ -551,7 +729,11 @@ entryFrom j = do
   history <- inEntry (case field "history" j of
     Just (JArr xs) -> mapM eventFrom' xs
     _ -> Right [])
-  pure (Entry ident statement symbols origin related status formal warnings history)
+  earlier <- inEntry (case field "earlier_not_confirmed" j of
+    Just (JArr xs) -> mapM eventFrom' xs
+    Just _ -> Left "the earlier records are not a list"
+    Nothing -> Right [])
+  pure (Entry ident statement symbols origin related status formal warnings history earlier)
 
 statusFrom :: String -> Either String Status
 statusFrom s = case [ x | x <- [minBound .. maxBound], statusName x == s ] of

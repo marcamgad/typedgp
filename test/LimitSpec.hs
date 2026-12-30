@@ -4,6 +4,7 @@
 -- still takes too long is given up without a verdict.
 module LimitSpec (tests) where
 
+import Control.Concurrent (threadDelay)
 import Control.Exception (evaluate)
 import Data.List (isInfixOf, isPrefixOf)
 import Data.Ratio (denominator, numerator)
@@ -116,7 +117,8 @@ tests =
   [ ("a search on sums with fractional limits tries as many values as any other: " ++ t
     , fmap (isInfixOf "limit on work") (answered (checks t)) == Just False) | t <- fractional ]
   ++
-  [ ("work that asks for no memory is given up, too", unsafePerformIO (timeout 9000000 (withinWork (10 ^ (15 :: Int)) 1 (slow 1))) == Just Nothing) ]
+  [ ("work that asks for no memory is given up, too", unsafePerformIO (timeout 9000000 (withinWork (10 ^ (15 :: Int)) 1 (slow 1))) == Just Nothing)
+  , ("time in which the computer does something else is not counted", unsafePerformIO (withinWork (10 ^ (15 :: Int)) 1 (unsafePerformIO (threadDelay 2500000 >> pure 'a'))) == Just 'a') ]
   ++
   [ ("property: terms with enormous powers called equal are equal (" ++ show (fst equalPairs) ++ " pairs, " ++ show (length (snd equalPairs)) ++ " wrong)", fst equalPairs > 100 && null (snd equalPairs)) ]
   ++

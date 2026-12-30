@@ -25,8 +25,14 @@ status follows. A Lean proof can be made again only by Lean: without `--recheck`
 one is listed as *not confirmed*, and the audit fails.
 
 **What an audit cannot see:** entries or checks that were left out; the origin, related results
-and version names; and whether Lean was really tried on an entry marked "tried in Lean, not
+and version names; and when Lean was really tried on an entry marked "tried in Lean, not
 proved". No status rests on any of these.
+
+**Notes that Lean failed** ("Lean: none of the 8 tactics proved it") are checked only with `--recheck`. Lean then
+tries the same tactics again, and the entry is not confirmed if one of them proves the claim. Without `--recheck` the
+audit says how many such notes it did not check, and does not refuse the entry for them, since a note gives no
+status. In both cases a note must have a form TypedGP writes. What it says of versions and of Lean's last error
+is not checked (weakness W56).
 
 An experimentally supported claim is called *conjectured*, never proved.
 
@@ -53,10 +59,27 @@ C-0001  forall x y : real. x >= 0, y >= 0 => (x + y) / 2 >= sqrt(x * y)
 | `--budget N`, `--seed S` | how many values the search tries, and which |
 | `--investigate` | investigates again every entry that is not proved or refuted |
 | `--audit` | makes every check again; exit status 1 on any problem, on a missing file, and if there are Lean proofs; a registry without entries has nothing to check and passes |
-| `--audit --recheck` | the same, and runs Lean again on every recorded Lean proof |
+| `--audit --recheck` | the same, and runs Lean again on every recorded Lean proof and every note that Lean failed |
+| `--refresh` | for every entry the audit does not confirm, makes the checks again; the status follows from the new ones alone; exit status 1 if any entry is still not confirmed |
+| `--refresh --recheck` | the same, also for entries with a Lean proof, which are otherwise left as they are |
 
 Investigating the same claim again with another seed or a larger budget adds to its history.
 The repository's own registry is [experiments/conjectures.json](../experiments/conjectures.json).
+
+### Registries made by an older version
+
+When the rules of the exact layer change, the same check can give other evidence, and an honest old entry no longer agrees. The audit has a word for that:
+
+| The audit says | Meaning | Exit status |
+|---|---|---|
+| a status | every check was made again, with the same result | 0 if all entries have one |
+| `NOT CONFIRMED (out of date)` | **not confirmed.** The evidence differs from today's only in ways the rules have changed, and today's gives at least the same status. The entry may be old, or altered | 1 |
+| `NOT CONFIRMED` | anything else | 1 |
+
+The audit changes nothing. `--refresh` does: it makes the checks again, with their budgets and seeds, and the status rests on the new ones alone. It can fall. The old history
+moves into the field `earlier_not_confirmed`. It is there to be read, is never checked, and gives no status. An entry whose claim is not written in standard form, or that would not be confirmed after that either, is left as it was, and the reason is printed.
+
+New evidence names the number of the rules it was made by, at the end of `tool`. The number explains a difference and never excuses one: anyone can write it.
 
 **The file is never written over in place.** The new version is written beside it and then takes its name, so a program
 stopped at any moment leaves the old file or the new one, sometimes with a leftover file ending in `.new` or `.lock`, which can be deleted.

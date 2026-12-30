@@ -145,7 +145,8 @@ cabal run typedgp -- --audit
 
 Each entry keeps every check made on it. A claim that survives a search is *conjectured*,
 never proved, and `--audit` makes every check again and compares. A recorded Lean proof counts only
-with `--audit --recheck`, which runs Lean.
+with `--audit --recheck`, which runs Lean. A registry from an older version is brought up to date with `--refresh`: its statuses
+then rest on new checks, and its old history stays, marked as not confirmed.
 In the acceptance test, 200 planted false claims were all refuted with exact values and
 200 true ones never were. [The protocol](docs/CONJECTURE_PROTOCOL.md).
 
@@ -500,7 +501,7 @@ src/TypedGP/
   Laws.hs             the benchmark truths as formulas
 app/Main.hs           the command line
 bench/Main.hs         the benchmark
-test/                 1732 assertions, no test framework
+test/                 2091 assertions, no test framework
 ```
 
 Four properties hold throughout, and are the reason the code is shaped this way:
@@ -582,7 +583,7 @@ including the part that is actually hard — making crossover type-aware so a
 cabal test
 ```
 
-1732 hand-written assertions, with no test framework, because the
+2091 hand-written assertions, with no test framework, because the
 zero-dependency rule applies to the tests too. They check properties rather than
 examples wherever possible: column evaluation is bit-identical to the
 interpreter, solving never makes a formula worse, the formula shown has the error

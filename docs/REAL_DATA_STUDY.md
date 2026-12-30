@@ -10,10 +10,10 @@ On measured data, how often does each program give a formula that predicts rows 
 
 | Group | Sets | Source and licence | Checked |
 |---|---|---|---|
-| Measured curves with an accepted model | **18** from NIST's nonlinear regression collection: Misra1a, Misra1b, Misra1c, Misra1d, Chwirut1, Chwirut2, DanWood, Kirby2, Hahn1, Nelson, Roszman1, ENSO, Thurber, BoxBOD, Rat42, Rat43, Eckerle4, Bennett5 | [NIST StRD](https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml), which marks them "Observed". **No terms of use on that page: confirm first** | page opened |
+| Measured curves with an accepted model | **18** from NIST's nonlinear regression collection: Misra1a, Misra1b, Misra1c, Misra1d, Chwirut1, Chwirut2, DanWood, Kirby2, Hahn1, Nelson, Roszman1, ENSO, Thurber, BoxBOD, Rat42, Rat43, Eckerle4, Bennett5 | [NIST StRD](https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml), which marks them "Observed". **Copyright is reserved** ([NIST](https://www.nist.gov/open/license), read on 30 December 2026: standard reference data; this collection is number 140). Use here, but do not put the files in the repository | page opened |
 | Measured physics with theory | **3**: Kepler's third law, relativistic time dilation, Langmuir adsorption | [AI-Descartes](https://github.com/IBM/AI-Descartes), MIT | page opened |
 | Engineering, no simple law expected | **2**: Concrete strength (1,030 rows), Combined cycle power plant (9,568 rows) | [UCI 165](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength), [UCI 294](https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant), CC BY 4.0 | page opened |
-| Debated laws | galaxy rotation curves (SPARC); metabolic rate against body mass | | **not confirmed**: page could not be opened, or source not chosen. Added only if source and licence are confirmed before freezing |
+| Debated laws | galaxy rotation curves (SPARC); metabolic rate against body mass | SPARC: [Zenodo](https://zenodo.org/records/16284118), CC BY 4.0, page opened on 30 December 2026 | body mass **not confirmed**: source not chosen. Added only if source and licence are confirmed before freezing |
 | SRBench black-box | its 2025 selection of 24 sets | [SRBench](https://github.com/cavalab/srbench) (GPL-3.0), data from [PMLB](https://github.com/EpistasisLab/pmlb) (MIT) | pages opened; list to be copied |
 | **No law** | each of the 23 sets above with its target column shuffled, 3 shuffles; 20 random walks | made by a script with a fixed seed | |
 
@@ -26,7 +26,7 @@ For every file: address, date, licence and SHA-256.
 |---|---|
 | TypedGP | the version tagged after step C1, defaults without `zeta` and `gamma` |
 | PySR | its author's recommended settings, as in phase 8 |
-| Operon (PyOperon) | recommended settings of its documentation |
+| Operon (PyOperon 0.6.2, MIT) | recommended settings of its documentation. No Windows version: it needs Linux, and its times are then not measured on the same system |
 | Linear regression on products, powers, logarithms and roots, with cross-validated penalty | scikit-learn |
 | Gradient boosting | scikit-learn, defaults; an upper bound without a formula |
 | Predict the mean | the floor |

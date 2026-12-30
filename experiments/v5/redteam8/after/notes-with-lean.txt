@@ -1,0 +1,44 @@
+C-0001  NOT CONFIRMED         forall x : real. x + x = 2 * x
+C-0002  NOT CONFIRMED         forall a b : real. (a + b)^2 = a^2 + 2 * a * b + b^2
+C-0003  NOT CONFIRMED         forall x : real. x * sin(x) <= x^2 + 1
+
+Lean tried again what 0 recorded proofs and 3 notes of failure speak of: 10 of 17 attempts proved.
+C-0001: a note says that Lean failed, but Lean proves it by ring
+C-0001: a note says that Lean failed, but Lean proves it by field_simp, ring
+C-0001: a note says that Lean failed, but Lean proves it by nlinarith with squares
+C-0001: a note says that Lean failed, but Lean proves it by simp with known facts
+C-0001: a note says that Lean failed, but Lean proves it by nlinarith with known facts
+C-0001: a note says that Lean failed, but Lean proves it by facts from the hypotheses
+C-0002: a note says that Lean failed, but Lean proves it by ring
+C-0003: a note says that Lean failed, but Lean proves it by simp with known facts
+C-0003: a note says that Lean failed, but Lean proves it by nlinarith with known facts
+C-0003: a note says that Lean failed, but Lean proves it by facts from the hypotheses
+3 of 3 entries are not confirmed.
+exit 1
+C-0001  symbolically derived -> symbolically derived
+C-0002  symbolically derived -> symbolically derived
+C-0003  conjectured -> conjectured
+3 of 3 entries made again; 0 still not confirmed. Saved in forged2.json.
+exit 0
+C-0001  symbolically derived  forall x : real. x + x = 2 * x
+C-0002  symbolically derived  forall a b : real. (a + b)^2 = a^2 + 2 * a * b + b^2
+C-0003  conjectured           forall x : real. x * sin(x) <= x^2 + 1
+
+Lean tried again what 0 recorded proofs and 0 notes of failure speak of: 0 of 0 attempts proved.
+6 earlier records are kept to be read. They were not confirmed, and count for nothing.
+3 entries; every check was made again with the same result, and every status follows from it.
+exit 0
+C-0001  formally verified     forall x y : real. x >= 0, y >= 0 => (x + y) / 2 >= sqrt(x * y)
+C-0002  formally verified     forall x : real. exp(x) >= 1 + x
+C-0003  conjectured           forall x : real. abs(sin(x)) <= abs(x)
+C-0004  formally verified     forall x : real. x > 0 => log(x) <= x - 1
+C-0005  formally verified     forall n : nat. n^2 >= n
+C-0006  formally verified     forall x : real. (x^2 - 1) / (x - 1) = x + 1
+C-0007  formally verified     forall x : real. sin(x)^2 + cos(x)^2 = 1
+C-0008  refuted               forall x : real. sqrt(x^2) = x
+C-0009  refuted               forall x : real. exp(x) >= 1 + x + (50001/100000) * x^2
+C-0010  formally verified     forall x y : real. x > 0, y > 0 => log(x * y) = log(x) + log(y)
+
+Lean tried again what 7 recorded proofs and 1 notes of failure speak of: 7 of 15 attempts proved.
+10 entries; every check was made again with the same result, and every status follows from it.
+exit 0

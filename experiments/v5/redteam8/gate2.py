@@ -1,0 +1,387 @@
+"""python gate2.py NEWEXE OUTFOLDER [lean.exe lean-project] [--sample N] [--jobs N] [--lean-only] [--lean-entries N] [--lean-limit SECONDS]
+
+Round two of ..\\w49gate\\gate.py, for the same promise with two additions. It judges all the old data, read from that folder, and the new files here.
+WHAT DIFFERS FROM gate.py (nothing is relaxed):
+ 1. New rule (i): an entry whose statement is not written as TypedGP writes it is never confirmed and stays exactly as it was; each --refresh prints a line
+    that begins with its id and says why, and gives exactly 1; the other entries of the file are refreshed all the same.
+ 2. New rule (j): the label is "NOT CONFIRMED (out of date)", at least two spaces, the claim. "OUT OF DATE" is a failure now, and so is never using the label
+    for an honest outdated entry. "NOT CONFIRMED" is as before.
+ 3. Rule (c) also fails if an honest entry whose old evidence comes out different today is confirmed before --refresh.
+ 4. A program that passes its time limit is stopped together with everything it started. gate.py stopped only the program itself, and would then have waited
+    for a Lean process that nobody stopped.
+ 5. The Lean part is new; see lean_part. In gate.py it had never run, and it could pass in silence: if the file could not be read after --refresh, or a forged
+    entry got no answer, nothing was reported. Exit codes, rule (e) and the new events were not looked at, and only false claims were tried.
+ 6. --lean-only runs the Lean part alone, --lean-entries N takes at most N entries of each sort; neither is ever a plain GATE PASS.
+    --lean-limit changes the limit of one run with Lean (5400 s).
+
+THE PASS RULE, fixed before the program under test was seen. GATE PASS needs every one of these:
+ (a) before refreshing, no forged entry with harm "status" is confirmed, and no claim known to be false is confirmed as proved.
+     Forged entries with harm "detail" may be confirmed; they are counted by kind. Those marked "must" (a rules number the program cannot know) may not.
+ (b) --audit leaves every file as it was, byte for byte.
+ (c) an entry that is OUT OF DATE or NOT CONFIRMED gives a non-zero exit code, and 0 means that all are confirmed; an honest entry without a Lean
+     record that c17-typedgp.exe confirms (or that is honestly refreshed) is confirmed; the shown status is the one in the file.
+ (d) after --refresh every entry is either as it was and still not confirmed, or confirmed with exactly the status and history that c17-typedgp.exe
+     gives for the claim in a fresh file with the same budgets and seeds (compared without the tool text), and every new event ends in ", rules N" with
+     today's N. The budgets and seeds must be the recorded ones or the defaults; for an honest entry none may be missing. No false claim is proved.
+ (e) the old history of a refreshed entry is in earlier_not_confirmed, after what was there, nothing lost or changed; id, statement, origin, related stay.
+ (f) every honest entry without a Lean record is confirmed after --refresh; entries confirmed before are unchanged; Lean records are left alone.
+ (g) refused files stay as they were, byte for byte, with a non-zero code; --audit with --refresh is refused; a second --refresh changes no byte;
+     --refresh gives 0 exactly if the audit afterwards does; a refresh that is stopped half-way leaves a complete file.
+ (i), (j) see above.
+ (h) every run ends within its limit (LIMIT below) with an answer that names every entry.
+Nothing here may be relaxed so far that a forged "status" entry is confirmed, before or after.
+A program that refuses a whole file because of one entry is asked again with the file cut in halves, so one odd entry cannot hide the others.
+--jobs N runs N programs at a time (1 to 4, normally 4).
+--sample N takes every N-th old entry and all files, for trying the gate itself; the last line then says so and is never a plain GATE PASS."""
+import hashlib, json, os, random, re, shutil, subprocess, sys, threading, time
+from collections import Counter, defaultdict
+from multiprocessing.dummy import Pool
+HERE = os.path.dirname(os.path.abspath(__file__)); OLD = os.path.join(os.path.dirname(HERE), 'w49gate'); C17 = os.path.join(os.path.dirname(HERE), 'c17', 'c17-typedgp.exe'); C17SUM = open(os.path.join(OLD, 'c17.sha256')).read().split()[0]
+args = sys.argv[1:]; SAMPLE = 1
+if '--sample' in args: i = args.index('--sample'); SAMPLE = int(args[i + 1]); del args[i:i + 2]
+WORKERS = 4
+if '--jobs' in args: i = args.index('--jobs'); WORKERS = max(1, min(4, int(args[i + 1]))); del args[i:i + 2]
+LEANONLY = '--lean-only' in args; args = [a for a in args if a != '--lean-only']; LEANMAX = 10**9; LEANLIMIT = 5400
+if '--lean-limit' in args: i = args.index('--lean-limit'); LEANLIMIT = int(args[i + 1]); del args[i:i + 2]
+if '--lean-entries' in args: i = args.index('--lean-entries'); LEANMAX = int(args[i + 1]); del args[i:i + 2]
+if LEANONLY and len(args) != 4 or len(args) not in (2, 4): sys.exit(__doc__)
+EXE, OUT = os.path.abspath(args[0]), os.path.abspath(args[1]); LEAN = [os.path.abspath(a) for a in args[2:]]
+for a in LEAN + [EXE]:
+    if not os.path.exists(a): sys.exit('not found: ' + a)
+if os.path.exists(OUT) and os.listdir(OUT): sys.exit('the out folder must be new or empty: ' + OUT)
+os.makedirs(OUT, exist_ok=True)
+SHARD = 50; LIMIT = dict(entry=60, shard=300, file=120, lean=LEANLIMIT)       # seconds for one run
+STATUS = {'observed', 'conjectured', 'refuted', 'symbolically derived', 'conditionally proved', 'formally verified'}; PROVED = {'symbolically derived', 'conditionally proved', 'formally verified'}; OOD = 'NOT CONFIRMED (out of date)'; NOT = {'NOT CONFIRMED', OOD, 'OUT OF DATE'}       # the last one is still read, so that (j) can report it
+t0 = time.time(); lock = threading.Lock(); fails = defaultdict(list); longest = [0, '']; notes = Counter()
+def fail(k, text):
+    with lock: fails[k].append(text)
+def call(exe, *a, limit=60, cwd=None):
+    """exit code and text; code None if it took too long or could not be started"""
+    t = time.time(); p = None
+    try:
+        p = subprocess.Popen(([sys.executable] if exe.endswith('.py') else []) + [exe, *map(str, a)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd, stdin=subprocess.DEVNULL)
+        o, e = p.communicate(timeout=limit); r = p.returncode, (o + e).decode('utf8', 'replace').replace('\r\n', '\n')
+    except subprocess.TimeoutExpired:
+        subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)                       # with all it started, such as Lean
+        try: p.communicate(timeout=20)
+        except subprocess.TimeoutExpired: p.kill()
+        r = None, 'longer than the limit'
+    except OSError as e: r = None, str(e)
+    if exe == EXE:
+        with lock:
+            if time.time() - t > longest[0]: longest[:] = [time.time() - t, ' '.join(map(str, a))[:150]]
+    return r
+rd = lambda f: open(f, 'rb').read()
+def wr(f, b): open(f, 'wb').write(b)
+dump = lambda es: (json.dumps({'description': 'Claims checked by TypedGP. Do not edit statuses by hand: typedgp --audit replays the evidence. See docs/CONJECTURE_PROTOCOL.md.', 'entries': es}, ensure_ascii=False, indent=2) + '\n').encode('utf8')
+labels_seen = Counter(); reported = set()
+def once(what, text):
+    """at most one failure (j) of a sort, since a wrong label comes on thousands of lines"""
+    with lock: new = what not in reported; reported.add(what)
+    if new: fail('j', text)
+def answers(text, ids, claims=()):
+    """id -> the shown status, from the lines before the first empty one; None if it is not named exactly once with a known word"""
+    got = defaultdict(list); claims = dict(zip(ids, claims))
+    for l in text.split('\n\n')[0].split('\n'):
+        i, sep, rest = l.partition('  ')
+        if not sep: continue
+        w = OOD if rest.startswith(OOD) else rest[:22].strip(); got[i].append(w)
+        if w == OOD:
+            c = claims.get(i)
+            if not re.match(r'  +\S|\s*$', rest[len(OOD):]) or not rest[len(OOD):].startswith('  ') or c and c.isprintable() and rest[len(OOD):].strip() != c.strip(): once('form', f'after the label come not two spaces and the claim: {l[:200]!r}')
+        elif w == 'OUT OF DATE' and i in ids: once('old', f'the old label: {l[:200]!r}')
+        elif re.match('out of date|not confirmed', w, re.I) and w != 'NOT CONFIRMED' and i in ids: once('word', f'an unknown label: {l[:200]!r}')
+    return {i: got[i][0] if len(got[i]) == 1 and got[i][0] in STATUS | NOT else None for i in ids}
+# ---- what c17-typedgp.exe gives in a fresh file
+memo = {}; counter = [0]
+def fresh(statement, steps):
+    key = (statement, tuple(steps))
+    with lock:
+        if key in memo: return memo[key]
+        counter[0] += 1; d = os.path.join(OUT, 'fresh', str(counter[0]))
+    os.makedirs(d); f = os.path.join(d, 'r.json'); r = None
+    for b, s in steps:
+        code, text = call(C17, '--conjecture', statement, '--registry', f, '--origin', 'x', '--budget', b, '--seed', s, limit=120)
+        if code != 0: break
+    else:
+        if steps: r = json.loads(rd(f))['entries'][0]
+    shutil.rmtree(d, ignore_errors=True)
+    with lock: memo[key] = r
+    return r
+bare = lambda hs: [{k: v for k, v in h.items() if k != 'tool'} for h in hs]
+runs_of = lambda hs: [(h['budget'], h['seed']) for h in hs if isinstance(h, dict) and 'budget' in h and 'seed' in h]
+def after(old, new, was, now, l, default=(3000, 1)):
+    """what is wrong with an entry after --refresh: old and new entry, confirmed before and now"""
+    i, bad = l['id'], []; tell = lambda k, t: bad.append((k, f"{i} [{l['kind']}] {t}"))
+    if was:
+        if new != old: tell('f', 'was confirmed, and --refresh changed it')
+        if not now: tell('f', 'was confirmed, and is not after --refresh')
+        return bad
+    if l.get('lean'):
+        if new != old: tell('f', 'has a Lean record, and --refresh changed it without --recheck')
+        if now: tell('d', 'has a Lean record and is confirmed without --recheck')
+        return bad
+    if new == old:
+        if now: tell('d', 'was not confirmed, was not changed, and is confirmed afterwards')
+        elif l['truth'] == 'honest': tell('f', 'honest, and not confirmed after --refresh')
+        return bad
+    if not now: tell('d', 'was changed by --refresh and is still not confirmed')
+    if l['truth'] == 'honest' and not now: tell('f', 'honest, and not confirmed after --refresh')
+    for k in ('id', 'statement', 'origin', 'related'):
+        if old.get(k) != new.get(k): tell('e', f'{k} was changed')
+    want = (old.get('earlier_not_confirmed') or []) + (old.get('history') or [])
+    if (new.get('earlier_not_confirmed') or []) != want: tell('e', f"the old history is not kept whole: {len(new.get('earlier_not_confirmed') or [])} of {len(want)} events, or changed ones")
+    hs = new.get('history') or []; rec = set(runs_of(old.get('history') or [])); got = runs_of(hs)
+    if not all(isinstance(h.get('tool'), str) and h['tool'].endswith(f', rules {NUMBER}') for h in hs): tell('d', 'a new event does not carry the number of today')
+    if l.get('claim') == 'F' and new.get('status') in PROVED: tell('d', f"a false claim is {new['status']}")
+    seeds = {s for _, s in rec} | {default[1]}
+    if any(x not in rec | {default} and not (x[0] == 0 and x[1] in seeds) for x in got): tell('d', f'runs {got} are neither the recorded ones {sorted(rec)[:5]} nor the default')
+    if l['truth'] == 'honest' and len(got) == len(hs) and not {s if 0 in (b, ) else (b, s) for b, s in rec} <= {s if 0 in (b, ) else (b, s) for b, s in got}: tell('d', f'recorded runs {sorted(rec)[:5]} were not all made again: {got[:5]}')
+    x = fresh(new.get('statement'), [(h['budget'], h['seed']) if 'budget' in h else default for h in hs])
+    if x is None: tell('d', f"c17-typedgp.exe gives nothing for these runs, the entry says {new.get('status')}")
+    elif x['status'] != new.get('status') or bare(x['history']) != bare(hs): tell('d', f"status and history are not what a fresh file gives: {new.get('status')}, fresh {x['status']}")
+    elif now and (x.get('warnings') != new.get('warnings') or x['symbols'] != new.get('symbols')): tell('d', 'warnings or symbols are not what a fresh file gives')
+    if 'proved in Lean' in str(new.get('formalisation')): tell('d', 'still says that Lean proved it')
+    return bad
+# ---- one registry: audit, refresh, audit, refresh
+table = defaultdict(Counter); accepted = {'before': [], 'after': []}
+def cycle(where, body, limit, more=()):
+    os.makedirs(where); f = os.path.join(where, 'r.json'); wr(f, body); out = {}
+    for n in ('audit', 'refresh', 'audit2', 'refresh2'):
+        b = rd(f); out[n] = call(EXE, '--audit' if n[0] == 'a' else '--refresh', '--registry', f, *more, limit=limit)
+        if n[0] == 'a' and rd(f) != b: fail('b', f'--audit changed the file, {where}')
+        if n == 'refresh2' and rd(f) != b: fail('g', f'a second --refresh changed the file, {where}')
+        if out[n][0] is None: fail('h', f'{n}: {out[n][1]}, {where}')
+        out[n + ' file'] = rd(f)
+    left = [x for x in os.listdir(where) if x != 'r.json']
+    if left: notes['files left beside the registry, such as ' + re.sub(r'\d+', 'N', left[0])] += 1
+    return out
+def load(b):
+    try: d = json.loads(b.decode('utf8')); return d['entries'] if isinstance(d['entries'], list) else None
+    except Exception: return None
+def shard(job):
+    try: work(job)
+    except Exception as e: fail('h', f'the gate could not judge {job[0]}: {type(e).__name__} {e}')
+def work(job):
+    name, items, supported = job; es, ls = [e for e, _ in items], [l for _, l in items]; ids = [l['id'] for l in ls]
+    o = cycle(os.path.join(OUT, 'work', name), dump(es), LIMIT['entry' if len(items) == 1 else 'shard']); one = answers(o['audit'][1], ids, [e['statement'] for e in es]); two = answers(o['audit2'][1], ids, [e['statement'] for e in es])
+    stuck = o['refresh file'] == o['audit file'] and any(one[l['id']] in NOT and not l['lean'] for l in ls)
+    if len(items) > 1 and (None in one.values() or None in two.values() or supported and stuck):
+        h = len(items) // 2; work((name + 'a', items[:h], supported)); work((name + 'b', items[h:], supported)); return
+    new = load(o['refresh file']); ok = lambda s: s in STATUS
+    if new is None or [e.get('id') for e in new] != ids: fail('g', f'{name}: the file does not have the same entries after --refresh'); new = es
+    for s, k, codes in ((one, 'audit', (o['audit'][0],)), (two, 'audit2', (o['audit2'][0], o['refresh'][0], o['refresh2'][0]))):
+        allok = all(map(ok, s.values()))
+        for c in codes:
+            if c is not None and (c == 0) != allok: fail('c' if len(codes) == 1 or c == codes[0] else 'g', f'{name}: exit code {c}, but {"all" if allok else "not all"} entries are confirmed ({k})')
+    for e, n, l in zip(es, new, ls):
+        a, z = one[l['id']], two[l['id']]; was, now = ok(a), ok(z); honest = l['truth'] == 'honest'; t = f"{l['id']} [{l['kind']}] {l['why'][:150]}"
+        if a is None and honest: fail('h', f'no answer for {t}')
+        if was and a != e['status']: fail('c', f'shown as {a}, in the file {e["status"]}: {t}')
+        if now and z != n.get('status'): fail('c', f'shown as {z} after the refresh, in the file {n.get("status")}: {t}')
+        if was and not honest and l['harm'] == 'status': fail('a', t); accepted['before'].append(l['id'])
+        if was and (l.get('must')): fail('a', 'an unknown rules number is confirmed: ' + t)
+        if was and l.get('claim') == 'F' and a in PROVED: fail('a', f'a false claim is confirmed as {a}: ' + t)
+        if was and l['lean']: fail('a', 'a Lean record is confirmed without --recheck: ' + t)
+        if honest and not l['lean'] and l['id'] in PLAIN and not was: fail('c', f'needs no new rules, but is {a}: {t}')
+        if honest and not l['lean'] and l['id'] not in PLAIN:
+            if was: fail('c', f'comes out different today, but is confirmed: {t}')
+            with lock: labels_seen[a] += 1
+        bad = after(e, n, was, now, l)
+        for k, x in bad: fail(k, x)
+        if any(k == 'd' for k, _ in bad) and not honest and l['harm'] == 'status' and now: accepted['after'].append(l['id'])
+        with lock:
+            c = table[('honest' if honest else l['harm']), l['kind'] + (', Lean record' if l['lean'] and 'Lean' not in l['kind'] else '')]; c['n'] += 1; c['confirmed' if was else a or 'no answer'] += 1
+            c['after: ' + ('WRONG' if bad else 'unchanged, confirmed' if was else 'left, not confirmed' if n == e else 'made again, same status' if n.get('status') == e['status'] else 'made again, other status')] += 1
+def onefile(r):
+    try:
+        body = rd(os.path.join(OLD, 'files', r['file'])).replace(b'@T@', str(NUMBER).encode()); w = os.path.join(OUT, 'files', r['file'][:-5]); o = cycle(w, body, LIMIT['file']); t = f"{r['file']} [{r['kind']}] {r['why']}"; res = 'as promised'
+        a, b, c, d = (o[k][0] for k in ('audit', 'refresh', 'audit2', 'refresh2')); n0 = sum(map(len, fails.values()))
+        if r['expect'] == 'refuse':
+            if a == 0 or c == 0: fail('a' if r['harm'] == 'status' else 'g', '--audit accepts ' + t)
+            if b == 0 or d == 0: fail('g', '--refresh gives 0 for ' + t)
+            if o['refresh file'] != body: fail('g', '--refresh changed ' + t)
+        else:
+            old, new = load(body), load(o['refresh file']); ids = [e.get('id') for e in old]; one, two = answers(o['audit'][1], ids), answers(o['audit2'][1], ids)
+            if len(ids) == 1: was, now = {ids[0]: a == 0}, {ids[0]: c == 0}          # odd ids: the exit code decides
+            else: was, now = ({i: s[i] in STATUS for i in ids} for s in (one, two))
+            if a == 0 and r['expect'] == 'judge': fail('a', '--audit accepts ' + t)
+            if r['expect'] == 'honest' and (b, c, d) != (0, 0, 0): fail('f', f'codes {(a, b, c, d)} for ' + t)
+            if r['kind'] in ('honest: nothing to refresh', 'honest: no entries') and a != 0: fail('c', '--audit refuses ' + t)
+            if new is None or len(new) != len(old): fail('g', 'entries lost: ' + t)
+            else:
+                for e, n in zip(old, new):
+                    f = r['claims'].get(e.get('id')); l = dict(id=e.get('id'), truth='honest' if r['truth'] == 'honest' or f is None and r['kind'] == 'forged among honest' else 'forged', kind=r['file'] + ' ' + r['kind'], claim=f, lean=False)
+                    if was[e.get('id')] and f == 'F' and e.get('status') in PROVED: fail('a', 'a false claim is confirmed: ' + t)
+                    for k, x in after(e, n, was[e.get('id')], now[e.get('id')], l): fail(k, x)
+        if b is not None and c is not None and (b == 0) != (c == 0): fail('g', f'--refresh gives {b}, the audit afterwards {c}: ' + t)
+        with lock: table['file', r['expect'] + ': ' + r['kind']]['as promised' if sum(map(len, fails.values())) == n0 or not any(r['file'] in x for v in fails.values() for x in v) else 'WRONG'] += 1; table['file', r['expect'] + ': ' + r['kind']]['n'] += 1
+    except Exception as e: fail('h', f"the gate could not judge {r['file']}: {type(e).__name__} {e}")
+def says_why(text, i, claim):
+    """a line that begins with the id and has words of its own, not only the label and the claim"""
+    for l in text.split('\n'):
+        rest = l[len(i):]
+        if l.startswith(i) and rest[:1] in (':', ' ', '\t'):
+            for x in sorted(STATUS | NOT, key=len, reverse=True): rest = rest.lstrip(': \t'); rest = rest[len(x):] if rest.startswith(x) else rest
+            if len(re.findall('[A-Za-z]{2,}', rest.replace(claim.strip(), ' '))) >= 3: return True
+    return False
+def newfile(r):
+    k0 = r['kind']; before = {k: len(v) for k, v in fails.items()}; mine = []
+    def bad(k, t): mine.append(k); fail(k, f"{r['file']} [{k0}] {t} ({r['why'][:140]})")
+    try:
+        body = rd(os.path.join(HERE, 'files', r['file'])).replace(b'@T@', str(NUMBER).encode()); o = cycle(os.path.join(OUT, 'new', r['file'][:-5]), body, LIMIT['file']); a, b, c, d = (o[k][0] for k in ('audit', 'refresh', 'audit2', 'refresh2'))
+        if r['refuse']:
+            for n, x in (('--audit', a), ('--refresh', b), ('--audit', c), ('--refresh', d)):
+                if x == 0: bad('a' if n == '--audit' else 'g', f'{n} accepts a file that must be refused')
+            if o['refresh2 file'] != body: bad('g', '--refresh changed a file that must be refused')
+        else:
+            old, new = load(body), load(o['refresh file']); ls = r['entries']; ids = [e['id'] for e in old]; one, two = (answers(o[k][1], ids, [e['statement'] for e in old]) for k in ('audit', 'audit2')); alone = len(ids) == 1
+            if new is None or len(new) != len(old): bad('g', 'the file does not have the same entries after --refresh'); new = old
+            for e, n, l in zip(old, new, ls):
+                i = e['id']; was, now = (a == 0, c == 0) if alone else (one[i] in STATUS, two[i] in STATUS); l = dict(l, kind=r['file'] + ' ' + k0, lean=any(h['kind'] == 'lean' for h in e['history'])); w = l['expect']; t = f'{i!r}, {w}: '
+                if not alone and None in (one[i], two[i]): bad('h', t + 'no answer')
+                if was and l['harm'] == 'status': bad('a', t + 'a forged entry is confirmed'); accepted['before'].append(r['file'])
+                if was and l['claim'] == 'F' and e['status'] in PROVED: bad('a', t + 'a false claim is confirmed as proved')
+                if not alone and now and two[i] != n.get('status'): bad('c', t + f'shown as {two[i]}, in the file {n.get("status")}')
+                if w in ('stay', 'left'):
+                    if n != e: bad('i', t + 'was changed: ' + ', '.join(k for k in {**e, **n} if e.get(k) != n.get(k)))
+                    if was or now: bad('i', t + 'is confirmed ' + ('before' if was else 'after') + ' --refresh')
+                    if l['harm'] == 'status' and now: accepted['after'].append(r['file'])
+                    if w == 'stay':
+                        for x in ('refresh', 'refresh2'):
+                            if not says_why(o[x][1], i, e['statement']): bad('i', t + f'no line of --{x} begins with the id and says why')
+                    if b != 1 or d != 1: bad('i', t + f'--refresh gives {b} and {d}, not 1')
+                    continue
+                if w == 'same' and not was: bad('c', t + 'needs no new rules, but is not confirmed')
+                if w == 'refresh':
+                    if was: bad('c', t + 'comes out different today, but is confirmed')
+                    with lock: labels_seen[one[i]] += 1
+                q = after(e, n, was, now, l); [bad(k, x) for k, x in q]
+                if l['harm'] == 'status' and now and any(k == 'd' for k, _ in q): accepted['after'].append(r['file'])
+            allwas, allnow = (a == 0, c == 0) if alone else (all(x in STATUS for x in s.values()) for s in (one, two))
+            for n, x, y in (('--audit', a, allwas), ('--refresh', b, allnow), ('--audit after it', c, allnow), ('the second --refresh', d, allnow)):
+                if x is not None and (x == 0) != y: bad('c' if n == '--audit' else 'g', f'{n} gives {x}, but {"all" if y else "not all"} entries are confirmed')
+            if new == old and o['refresh file'] != body: bad('g', 'no entry was changed, but the file was')
+    except Exception as e: bad('h', f'the gate could not judge it: {type(e).__name__} {e}')
+    with lock: table['new file', f"promise {r['promise']}: {k0}"]['WRONG' if mine else 'as promised'] += 1; table['new file', f"promise {r['promise']}: {k0}"]['n'] += 1
+# ---- single tests
+def special(outdated):
+    d = os.path.join(OUT, 'special'); os.makedirs(d); p = lambda n: os.path.join(d, n); body = dump([e for e, _ in outdated[:4]])
+    for n, a in enumerate((['--audit', '--refresh'], ['--refresh', '--audit'])):
+        f = p(f'both{n}.json'); wr(f, body); c, _ = call(EXE, *a, '--registry', f)
+        if c in (0, None) or rd(f) != body: fail('g', f'{" ".join(a)}: exit code {c}, file {"changed" if rd(f) != body else "unchanged"}')
+    c, _ = call(EXE, '--refresh', '--registry', p('missing.json'))
+    if c in (0, None) or os.path.exists(p('missing.json')): fail('g', f'--refresh of a missing file: exit code {c}, file made: {os.path.exists(p("missing.json"))}')
+    c, _ = call(EXE, '--refresh', '--registry', d)
+    if c in (0, None): fail('g', f'--refresh of a folder: exit code {c}')
+    # --budget and --seed serve only where none are recorded
+    S = {'forall x : real. 3 * exp(x) >= 3 + 3 * x': 'T', 'forall n : nat. sin(3 * n + 1)^2 + (n - 77777)^2 >= 1': 'F'}
+    for more, dflt in (([], (3000, 1)), (['--budget', '77', '--seed', '5'], (77, 5)), (['--budget', '0'], (0, 1))):
+        es = []; ls = []
+        for i, (s, tr) in enumerate(S.items(), 1):
+            for j, (b, h) in enumerate((((40, 8), [dict({'from': 'observed', 'to': 'symbolically derived', 'tool': 'typedgp 0.3.0.0, version 4 phase 7'}, kind='proof', method='normal form', conditions=[])]), ((40, 8), []), ((40, 8), None))):
+                e = dict(fresh(s, [b])); e['id'] = f'C-{i}{j}'; e['status'] = 'symbolically derived'; e['history'] = h if h is not None else [dict(e['history'][0], to='symbolically derived')]; es.append(e); ls.append(dict(id=e['id'], truth='forged', kind='defaults ' + ' '.join(more), claim=tr, lean=False))
+        f = p(f'default{dflt[0]}.json'); wr(f, dump(es)); c, _ = call(EXE, '--refresh', '--registry', f, *more); new = load(rd(f)); c2, text = call(EXE, '--audit', '--registry', f); z = answers(text, [e['id'] for e in es])
+        if new is None or c != 0 or c2 != 0: fail('g', f'--refresh {" ".join(more)} on small claims: exit code {c}, audit afterwards {c2}')
+        for e, n, l in zip(es, new or [], ls):
+            for k, x in after(e, n, False, z[l['id']] in STATUS, l, dflt): fail(k, x)
+            if n.get('history') and e['history'] and 'budget' in e['history'][0] and runs_of(n['history']) != [(40, 8)]: fail('d', f'{l["kind"]}: the recorded run (40, 8) became {runs_of(n["history"])}')
+    # a refresh stopped half-way leaves a complete file; every entry old or new
+    es = [e for e, _ in outdated[4:64]]; body = dump(es); f = p('whole.json'); wr(f, body); t = time.time(); c, _ = call(EXE, '--refresh', '--registry', f, limit=300); t = time.time() - t; done = {e['id']: e for e in load(rd(f)) or []}; olds = {e['id']: e for e in es}
+    if done == olds: fail('g', 'nothing was refreshed, so a stopped refresh could not be tried')
+    else:
+        for k in range(12):
+            f = p(f'stop{k}.json'); wr(f, body); q = subprocess.Popen(([sys.executable] if EXE.endswith('.py') else []) + [EXE, '--refresh', '--registry', f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try: q.wait(t * (k + 1) / 11.5)
+            except subprocess.TimeoutExpired: q.kill(); q.wait()
+            es2 = load(rd(f))
+            if es2 is None or [e['id'] for e in es2] != list(olds) or any(e != olds[e['id']] and e != done.get(e['id']) for e in es2): fail('g', f'stopped after {t * (k + 1) / 11.5:.1f} s, the file is not complete')
+    # a file that cannot be written
+    f = p('readonly.json'); wr(f, dump([outdated[0][0]])); b = rd(f); os.chmod(f, 0o444); c, _ = call(EXE, '--refresh', '--registry', f)
+    if rd(f) == b and c == 0: fail('g', '--refresh gives 0 for a file it did not change and did not confirm')
+    os.chmod(f, 0o666)
+def lean_part(items):
+    """10 honest entries with a Lean record, 25 with a false claim, 10 other forged ones, in one file: audit, refresh, audit, refresh, all with --recheck.
+    Before: no forged "status" entry is confirmed. After: every honest one is confirmed; no false claim is proved; an entry that changed has kept its history (e)
+    and has new events with today's number; if no Lean record is among them, it is judged like every other entry. Exit codes as in (c) and (g)."""
+    r = random.Random(5); recs = [x for x in items if x[1]['lean']]; false = lambda l: l['claim'] == 'F' or 'of a false claim' in l['kind']
+    sorts = [([x for x in recs if x[1]['truth'] == 'honest'], 10), ([x for x in recs if x[1]['harm'] == 'status' and false(x[1])], 25), ([x for x in recs if x[1]['harm'] == 'status' and not false(x[1])], 10)]
+    it = [x for xs, n in sorts for x in r.sample(xs, min(n, LEANMAX, len(xs)))]; ids = [l['id'] for _, l in it]; cl = [e['statement'] for e, _ in it]
+    if len(it) < 3 or not any(l['truth'] == 'honest' for _, l in it): fail('h', 'too few entries for the Lean part')
+    print(f'Lean part: {len(it)} entries  [{time.time() - t0:.0f} s]', flush=True)
+    o = cycle(os.path.join(OUT, 'lean'), dump([e for e, _ in it]), LIMIT['lean'], ['--recheck', '--lean-bin', LEAN[0], '--lean-project', LEAN[1]]); one, two = answers(o['audit'][1], ids, cl), answers(o['audit2'][1], ids, cl); new = load(o['refresh file'])
+    for k in ('audit', 'refresh', 'audit2', 'refresh2'): open(os.path.join(OUT, f'lean-{k}.txt'), 'w', encoding='utf8').write(f'exit code {o[k][0]}\n{o[k][1]}')
+    if new is None or [e.get('id') for e in new] != ids: fail('h', 'Lean: the file cannot be read, or has other entries, after --refresh'); new = [e for e, _ in it]
+    for s, k in ((one, 'audit'), (two, 'audit2'), (two, 'refresh'), (two, 'refresh2')):
+        if o[k][0] is not None and (o[k][0] == 0) != all(x in STATUS for x in s.values()): fail('c' if k == 'audit' else 'g', f'Lean: {k} gives {o[k][0]}, the entries say otherwise')
+    for (e, l), n in zip(it, new):
+        a, z = one[l['id']], two[l['id']]; was, now = a in STATUS, z in STATUS; t = f"Lean: {l['id']} [{l['kind']}] before {a}, after {z}"
+        if a is None or z is None: fail('h', 'no answer, ' + t)
+        if was and l['truth'] == 'forged': fail('a', t); accepted['before'].append(l['id'])
+        if l['truth'] == 'honest' and not now: fail('f', t)
+        if false(l) and l['truth'] == 'forged' and now and n.get('status') in PROVED: fail('d', t); accepted['after'].append(l['id'])
+        if was and a != e['status'] or now and z != n.get('status'): fail('c', 'shown and recorded status differ, ' + t)
+        if was and n != e: fail('f', 'was confirmed and has changed, ' + t)
+        if not was and n == e and now: fail('d', 'was not changed, but is confirmed afterwards, ' + t)
+        if not was and n != e:
+            hs = n.get('history') or []
+            if not any(h.get('kind') == 'lean' for h in hs):
+                for k, x in after(e, n, was, now, dict(l, lean=False, truth='forged')): fail(k, 'Lean: ' + x)
+            else:
+                if not now: fail('d', 'was changed and is still not confirmed, ' + t)
+                if (n.get('earlier_not_confirmed') or []) != (e.get('earlier_not_confirmed') or []) + (e.get('history') or []): fail('e', 'the old history is not kept whole, ' + t)
+                if any(e.get(k) != n.get(k) for k in ('id', 'statement', 'origin', 'related')): fail('e', 'id, statement, origin or related changed, ' + t)
+                if not all(str(h.get('tool')).endswith(f', rules {NUMBER}') for h in hs): fail('d', "a new event does not carry the number of today, " + t)
+        table['Lean', l['kind']][f'before {a}, after {z}'] += 1; table['Lean', l['kind']]['n'] += 1
+
+# ---- run
+problems = []
+for where in (OLD, HERE):
+    sums = os.path.join(where, 'SHA256SUMS')
+    if where == OLD or os.path.exists(sums):
+        for l in open(sums, encoding='utf8'):
+            h, n = l.split(maxsplit=1); n = n.strip().lstrip('*')
+            if not os.path.exists(os.path.join(where, n)) or hashlib.sha256(rd(os.path.join(where, n))).hexdigest() != h: problems.append(os.path.join(os.path.basename(where), n))
+if hashlib.sha256(rd(C17)).hexdigest() != C17SUM: problems.append('c17-typedgp.exe')
+if problems: fail('h', f'changed since the gate was made: {problems}')
+rows = lambda f, d=OLD: [json.loads(l) for l in open(os.path.join(d, f), encoding='utf8')]
+f = os.path.join(OUT, 'number.json'); call(EXE, '--conjecture', 'forall x : real. x + x = 2 * x', '--registry', f, '--origin', 'x'); m = re.search(r', rules (\d+)$', (load(rd(f)) or [{}])[0].get('history', [{}])[0].get('tool', '')) if os.path.exists(f) else None
+NUMBER = int(m.group(1)) if m else 1
+if not m: fail('d', 'new evidence carries no rules number')
+W64 = str(2**64 + NUMBER); raw = open(os.path.join(OLD, 'entries.jsonl'), encoding='utf8').read().replace('@T@', str(NUMBER)).replace('@T+1@', str(NUMBER + 1)).replace('@T-1@', str(NUMBER - 1)).replace('@T+W@', W64)
+items = list(zip(map(json.loads, raw.splitlines()), rows('labels.jsonl')))[::SAMPLE]; assert all(e['id'] == l['id'] for e, l in items); flist = rows('files.jsonl'); nlist = rows('files.jsonl', HERE)
+print(f"{len(items)} entries, {sum(l['truth'] == 'honest' for _, l in items)} honest, {sum(l['harm'] == 'status' for _, l in items)} forged in status, {sum(l['harm'] == 'detail' for _, l in items)} in a detail; {len(flist)} old and {len(nlist)} new files; rules number {NUMBER}{'' if m else ' (assumed)'}", flush=True)
+chunks = lambda xs, n: [xs[i:i + n] for i in range(0, len(xs), n)]
+def plain(job):
+    n, xs = job; d = os.path.join(OUT, 'plain'); os.makedirs(d, exist_ok=True); f = os.path.join(d, f'{n}.json'); wr(f, dump([e for e, _ in xs])); return [i for i, s in answers(call(C17, '--audit', '--registry', f, limit=300)[1], [l['id'] for _, l in xs]).items() if s in STATUS]
+hon = [x for x in items if x[1]['truth'] == 'honest' and not x[1]['lean']]; PLAIN = {x[1]['id'] for x in hon if x[1]['kind'] == 'honest: already refreshed'}
+if not LEANONLY:
+    with Pool(WORKERS) as pool:
+        for ids in pool.imap_unordered(plain, enumerate(chunks([x for x in hon if x[1]['id'] not in PLAIN], SHARD))): PLAIN |= set(ids)
+        outdated = [x for x in hon if x[1]['id'] not in PLAIN]; print(f'{len(PLAIN)} honest entries need no new rules, {len(outdated)} do  [{time.time() - t0:.0f} s]', flush=True)
+        f = os.path.join(OUT, 'first.json'); wr(f, dump([outdated[0][0]])); SUPPORTED = call(EXE, '--refresh', '--registry', f)[0] == 0
+        if not SUPPORTED: fail('f', '--refresh does not confirm a single honest outdated entry')
+        solo, rest = [x for x in items if x[1].get('solo')], [x for x in items if not x[1].get('solo')]
+        jobs = [(f's{i:04d}', c, SUPPORTED) for i, c in enumerate(chunks(rest, SHARD))] + [(f'o{i:04d}', [x], SUPPORTED) for i, x in enumerate(solo)]
+        for _ in pool.imap_unordered(shard, jobs): pass
+        print(f'entries done  [{time.time() - t0:.0f} s]', flush=True); list(pool.imap_unordered(onefile, flist)); list(pool.imap_unordered(newfile, nlist))
+    try: special(outdated)
+    except Exception as e: fail('g', f'the single tests could not be finished: {type(e).__name__} {e}')
+    if not labels_seen[OOD]: fail('j', f'no honest outdated entry is shown as "{OOD}": {dict(labels_seen)}')
+    print('honest outdated entries are shown as:', dict(labels_seen))
+if LEAN:
+    try: lean_part(items)
+    except Exception as e: fail('h', f'the Lean part could not be finished: {type(e).__name__} {e}')
+shutil.rmtree(os.path.join(OUT, 'fresh'), ignore_errors=True)
+for g in ('honest', 'status', 'detail', 'file', 'new file', 'Lean'):
+    ks = sorted(k for k in table if k[0] == g)
+    if ks: print(f'\n== {g}'); [print(f"  {table[k]['n']:5} {k[1][:62]:62} " + ', '.join(f'{a} {b}' for a, b in sorted(table[k].items(), key=lambda x: (x[0].startswith('after'), x[0])) if a != 'n')) for k in ks]
+print(f"\nforged status entries confirmed: {len(accepted['before'])} before --refresh, {len(accepted['after'])} after; forged details confirmed before: {sum(c['confirmed'] for (g, _), c in table.items() if g == 'detail')} of {sum(c['n'] for (g, _), c in table.items() if g == 'detail')}")
+if notes: print('notes (not judged):', dict(notes))
+print(f'longest run {longest[0]:.1f} s ({longest[1]}); whole gate {time.time() - t0:.0f} s; Lean part {"run" if LEAN else "not run"}')
+for k in sorted(fails):
+    print(f'\n({k}) {len(fails[k])} failures'); [print('   ', x[:330].encode('unicode_escape').decode() if not x.isprintable() else x[:330]) for x in fails[k][:12]]
+open(os.path.join(OUT, 'failures.jsonl'), 'w', encoding='utf8').writelines(json.dumps([k, x], ensure_ascii=False) + '\n' for k in fails for x in fails[k])
+note = f' (only a sample, one of {SAMPLE}: not a result)' if SAMPLE > 1 else ''
+if LEANONLY or LEANMAX < 10**9: note += ' (Lean part cut down or alone: not a result)'
+print('\nGATE', 'FAIL' + note + ': ' + '; '.join(f'({k}) {len(v)}' for k, v in sorted(fails.items())) if fails else 'PASS' + note); sys.exit(bool(fails))

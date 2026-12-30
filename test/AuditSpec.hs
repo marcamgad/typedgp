@@ -6,7 +6,7 @@ module AuditSpec (tests, agreed) where
 import Data.List (isInfixOf)
 
 import TypedGP.Exact.Json
-import TypedGP.Exact.Lean (leanStatement, standardAxioms)
+import TypedGP.Exact.Lean (leanStatement, standardAxioms, tacticName, tactics)
 import qualified TypedGP.Exact.Registry as G
 import TypedGP.Exact.Term
 
@@ -84,8 +84,26 @@ tests =
   , ("in any order of fields", null (G.auditFile G.NotRun (onFields reverse file) [investigated conjecture]))
   , ("investigating again keeps an entry honest", passes (let c = claimOf conjecture in G.investigate 300 7 c (investigated conjecture)))
   , ("problems name the entry", all (("C-0001" ==) . fst) (G.auditRegistry [honestLean]) && any (("recheck" `isInfixOf`) . snd) (G.auditRegistry [honestLean]))
+  -- Notes that Lean failed (W56).
+  , ("a note that Lean failed stands if Lean fails again", null (G.auditWith (failing []) (noted (allFailed 8))) && null (G.auditWith (failing []) (noted (oneFailed "ring"))))
+  , ("and falls if Lean now proves the claim", all (\t -> not (null (G.auditWith (failing [t]) (noted (allFailed 8))))) (map tacticName tactics)
+      && not (null (G.auditWith (failing ["ring"]) (noted (oneFailed "ring")))))
+  , ("a proof by a tactic the note does not name leaves it", null (G.auditWith (failing ["norm_num"]) (noted (oneFailed "ring"))))
+  , ("a note falls if Lean was run and not asked about it", not (null (G.auditWith (G.Ran []) (noted (allFailed 8)))) && not (null (G.auditWith (G.Ran []) (noted (oneFailed "ring")))))
+  , ("without Lean a note is only named as not checked", passes (noted (allFailed 8)) && G.notesUnchecked (noted (allFailed 8)) == 1 && G.notesUnchecked (investigated conjecture) == 0)
+  , ("a note that TypedGP would not write fails, Lean or not", and [ caught (noted m) && not (null (G.auditWith (failing []) (noted m))) | m <- notWritten ])
+  , ("a note with Lean's last error is one it writes", null (G.auditWith (failing []) (noted (allFailed 8 ++ "; the last error: linarith failed (at the goal)"))))
   ]
   where
+    -- Lean's answers about 'conjecture': these tactics prove it, the others fail.
+    failing good = G.Ran [ (leanStatement (claimOf conjecture), t, if t `elem` good then Right standardAxioms else Left "it failed") | t <- map tacticName tactics ]
+    noted m = let e = appended (G.Attempt m) (investigated conjecture) in e { G.entryFormal = G.formalisationOf (G.entryHistory e) }
+    allFailed, notWrittenN :: Int -> String
+    allFailed n = "Lean: none of the " ++ show n ++ " tactics proved it (Lean (version 4.37.1, Release), Mathlib v4.37.1, commit 58f)"
+    notWrittenN = allFailed
+    oneFailed t = allFailed 1 ++ ": " ++ t
+    notWritten = [ notWrittenN 0, notWrittenN 9999, oneFailed "three referees", allFailed 8 ++ ": ring", allFailed 8 ++ " and it is true all the same"
+                 , "Lean: none of the tactics proved it", "Lean: none of the 8 tactics proved it", "Lean: none of the -8 tactics proved it (Lean, Mathlib v4)", allFailed 1 ]
     statement = leanStatement (claimOf square)
     honestLean = withLean (leanRecord square "ring" standardAxioms) (investigated square)
     honest = [conjecture, square, conditional, falseGround, "pi < 4", "forall x : real. sqrt(x^2) = x", "forall n : nat. sum(k = 1 .. n, k) >= n"]

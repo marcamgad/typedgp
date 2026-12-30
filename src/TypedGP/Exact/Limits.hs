@@ -34,12 +34,14 @@ module TypedGP.Exact.Limits
   , tooMuch
   ) where
 
-import Control.Exception (AllocationLimitExceeded (..), evaluate, finally, try)
+import Control.Concurrent (forkIOWithUnmask, killThread, myThreadId, threadDelay)
+import Control.Exception (AllocationLimitExceeded (..), Exception, bracket, evaluate, finally, handleJust, throwTo, try, uninterruptibleMask_)
 import Data.Int (Int64)
 import Data.Ratio (denominator, numerator)
 import GHC.Num (integerLog2)
+import Data.Unique (Unique, newUnique)
+import System.CPUTime (getCPUTime)
 import System.Mem (disableAllocationLimit, enableAllocationLimit, setAllocationCounter)
-import System.Timeout (timeout)
 
 -- | The most binary digits in the numerator or the denominator of a value that
 -- is computed: almost ten thousand decimal digits. A number written out in a
@@ -119,26 +121,51 @@ ballExponent :: Int
 ballExponent = 2 ^ (50 :: Int)
 
 -- | Work out a value completely, or give it up when the memory asked for along
--- the way, most of it returned at once, passes this many bytes, or when this
--- many seconds have passed. The memory asked for does not depend on how busy the
--- computer is; the seconds do, but work on long numbers asks for little memory.
--- Either way there is no answer, never another one.
+-- the way, most of it returned at once, passes this many bytes, or when it has
+-- taken this many seconds, both by the clock and of the processor's time. The
+-- memory asked for is the same on every computer. The seconds are for work on
+-- long numbers, which asks for little memory. Time in which the computer does
+-- something else does not count; how fast it is does. (The processor's time
+-- alone would not do: it counts every core that collects garbage.) Either way
+-- there is no answer, never another one.
 withinWork :: Int64 -> Int -> a -> IO (Maybe a)
 withinWork bytes seconds x = do
   setAllocationCounter bytes
   enableAllocationLimit
-  answer <- try (timeout (seconds * 1000000) (evaluate x)) `finally` disableAllocationLimit
+  start <- getCPUTime
+  answer <- try (given start) `finally` disableAllocationLimit
   pure (case answer of
     Left AllocationLimitExceeded -> Nothing
     Right v -> v)
+  where
+    -- A second thread watches, and breaks the work off. As in "System.Timeout",
+    -- each call has an exception of its own, and none is left behind.
+    given start = do
+      me <- myThreadId
+      mine <- GivenUp <$> newUnique
+      handleJust (\e -> if e == mine then Just () else Nothing) (const (pure Nothing))
+        (bracket (forkIOWithUnmask (\open -> open (threadDelay (seconds * 1000000) >> watch start >> throwTo me mine)))
+                 (uninterruptibleMask_ . killThread)
+                 (const (Just <$> evaluate x)))
+    watch start = do
+      now <- getCPUTime
+      if now - start >= toInteger seconds * 10 ^ (12 :: Int) then pure () else threadDelay 200000 >> watch start
 
--- | For one claim, both of these: 'claimSeconds' on an idle computer is about
--- what 'claimAllocation' takes.
+newtype GivenUp = GivenUp Unique deriving Eq
+
+instance Show GivenUp where
+  show _ = "given up"
+
+instance Exception GivenUp
+
+-- | For one claim, both of these. 'claimAllocation' takes about 30 seconds on
+-- the author's computer, so there, and on one not much slower, nearly every
+-- claim that is given up ends at that, at the same place everywhere.
 claimAllocation :: Int64
 claimAllocation = 40000000000
 
 claimSeconds :: Int
-claimSeconds = 30
+claimSeconds = 50
 
 tooMuch :: String
 tooMuch = "it would take more work than TypedGP does for one claim"

@@ -1,0 +1,15 @@
+control 0: 0 [] 84.5 s True
+B12 TypedGP.Exact.Decide caught 1 Guard: false, though both sides only touch, so never proved: sin(pi/2) < 1
+B05 TypedGP.Exact.BallEval caught 1 Guard: true, though both sides only touch, so never refuted: abs(sin(pi)) = 0
+B15 TypedGP.Files caught 2 Files: every old file is removed, not only the first
+B13 TypedGP.Exact.Discover caught 2 Guard: no logarithm in the search for identities: 0.0
+B29 TypedGP.Exact.Normal caught 4 Guard: a sum of one term keeps the conditions of that term: forall x : real. sum(k = 1 .. 
+B32 TypedGP.Exact.Prove caught 4 Guard: an assumption turned the wrong way proves nothing: forall x y : real. x / (-1 - y^2
+B34 TypedGP.Exact.Prove caught 3 Guard: an assumption turned the wrong way proves nothing: forall n : nat. 5 >= n => prod(j
+B36 TypedGP.Exact.Prove caught 4 Guard: a limit that need not be whole is said to be a condition: forall n : nat. sum(k = 0
+B45 TypedGP.Exact.Search caught 2 Guard: a simpler counterexample is still one: forall n : nat. (n - 5) * (n + 1) /= 0
+B49 TypedGP.Exact.Standing caught 2 Guard: a claim that speaks of no number of its type is not proved: forall n m : nat. n = m
+control: True [] 84.0
+control: True [] 78.7
+bugs 10, valid 10, caught 10 (100.0%); controls all clean; gate errors 0
+GATE, PLANTED BUGS: FAIL

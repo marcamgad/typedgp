@@ -1,6 +1,6 @@
 # W49: why honest entries are refused, and a proposed repair
 
-*29 December 2026. **A proposal. Nothing here is written in the program.** W49 blocks the release.*
+*29 December 2026. **Written since. The third gate passed on 30 December, after two that failed;** see the [log](RESEARCH_LOG.md). Not yet accepted by Marc, so W49 still blocks the release. This text is the proposal as it was.*
 
 ## What happens
 

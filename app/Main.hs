@@ -76,7 +76,7 @@ import TypedGP.Evolution
 import TypedGP.Exact.Check (checkWith, renderVerdict)
 import TypedGP.Exact.Registry
 import TypedGP.Exact.RegistryFile
-import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, runLean, tactics, zetaTactics)
+import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, leanVersion, mathlibRevision, runLean, tactics, zetaTactics)
 import TypedGP.Exact.Limits (budgetLimit, claimAllocation, claimSeconds, tooMuch, withinWork)
 import TypedGP.Exact.Search (defaultBudget)
 import qualified TypedGP.Exact.Recurrence as Rec
@@ -154,6 +154,7 @@ data Options = Options
   , optBudget :: !Int
   , optAudit :: !Bool
   , optInvestigate :: !Bool
+  , optRefresh :: !Bool
   , optLean :: !(Maybe String)
   , optFormalise :: !Bool
   , optDiscover :: !Bool
@@ -173,6 +174,7 @@ data Options = Options
   , optResume :: !(Maybe FilePath)
   , optQuiet :: !Bool
   , optShowHelp :: !Bool
+  , optShowVersion :: !Bool
   , optDumpData :: !Bool
   , optAllowDataChange :: !Bool
   , optArguments :: ![String]
@@ -206,6 +208,7 @@ defaultOptions = Options
   , optBudget          = defaultBudget
   , optAudit           = False
   , optInvestigate     = False
+  , optRefresh         = False
   , optLean            = Nothing
   , optFormalise       = False
   , optDiscover        = False
@@ -222,6 +225,7 @@ defaultOptions = Options
   , optResume          = Nothing
   , optQuiet           = False
   , optShowHelp        = False
+  , optShowVersion     = False
   , optDumpData        = False
   , optAllowDataChange = False
   , optArguments       = []
@@ -266,6 +270,7 @@ main = do
       mapM_ putStrLn usage
       exitFailure
     Right opts
+      | optShowVersion opts -> putStrLn toolVersion >> exitSuccess
       | optShowHelp opts -> do
           mapM_ putStrLn usage
           exitSuccess
@@ -324,7 +329,9 @@ run checkpoint opts
   | Just text <- optLean opts = runLeanClaim opts text
   | optFormalise opts = runFormalise opts
   | optDiscover opts = runDiscover opts
+  | optAudit opts && optRefresh opts = failWith "--audit never changes a registry; use --refresh alone, and then --audit"
   | optAudit opts = runAudit opts
+  | optRefresh opts = runRefresh opts
   | optInvestigate opts = runInvestigate opts
   | optDynamics opts = runDynamics opts
   | optField opts = runField opts
@@ -491,25 +498,81 @@ runAudit opts = withExisting opts openRegistry (\file -> do
       let leanRun = either (const NotRun) id checked
       -- Each entry has its own limit, by the number of checks to make again; one
       -- that is given up is not confirmed.
-      found <- forM es (\e -> maybe ["its checks were not made again: " ++ tooMuch] id <$> settledIn (2 * max 1 (length (entryHistory e))) (auditWith leanRun e))
+      found <- forM es (auditEntry leanRun)
+      -- Not confirmed all the same: this only says that nothing worse was seen.
+      dated <- forM (zip es found) (\(e, ps) -> if null ps then pure False else
+        maybe False (== ["yes"]) <$> settledIn (4 * max 1 (length (entryHistory e))) [ if outOfDate leanRun e then "yes" else "no" ])
       let problems = [ ("Lean", why) | Left why <- [checked] ] ++ auditFileGiven found (fileJson file) es
           bad = map fst problems
+          filed = [ i | (i, _) <- auditFileGiven (map (const []) es) (fileJson file) es ]
+          old = [ entryId e | (e, True) <- zip es dated, entryId e `notElem` filed, "registry" `notElem` filed ]
+          answer e
+            | entryId e `notElem` bad = statusName (entryStatus e)
+            | entryId e `elem` old = "NOT CONFIRMED (out of date)"
+            | otherwise = "NOT CONFIRMED"
+          earlier = length (concatMap entryEarlier es)
+          notes = sum (map notesUnchecked es)
+          proofs = sum (map proofsRecorded es)
       -- A status is printed as such only if nothing is wrong with its entry.
-      mapM_ (\e -> putStrLn (printable (entryId e) ++ "  " ++ padTo 22 (if entryId e `elem` bad then "NOT CONFIRMED" else statusName (entryStatus e)) ++ printable (entryStatement e))) es
+      mapM_ (\e -> putStrLn (printable (entryId e) ++ "  " ++ padTo 22 (answer e) ++ printable (entryStatement e))) es
       putStrLn ""
       case leanRun of
-        Ran answers -> putStrLn ("Lean proofs checked again: " ++ show (length answers) ++ "; proved: " ++ show (length [ () | (_, _, Right _) <- answers ]) ++ ".")
-        NotRun -> pure ()
+        Ran answers -> putStrLn ("Lean tried again what " ++ show proofs ++ " recorded proofs and " ++ show notes ++ " notes of failure speak of: "
+                                 ++ show (length [ () | (_, _, Right _) <- answers ]) ++ " of " ++ show (length answers) ++ " attempts proved.")
+        NotRun -> when (notes > 0) (putStrLn (show notes ++ " notes that Lean failed were NOT CHECKED: that takes --audit --recheck. They give no status."))
       when (null es) (putStrLn "Nothing to check: the registry has no entries.")
+      when (earlier > 0) (putStrLn (show earlier ++ " earlier records are kept to be read. They were not confirmed, and count for nothing."))
       if null problems
-        then putStrLn (show (length es) ++ " entries; every check was made again with the same result, and every status follows from it.")
+        then putStrLn (show (length es) ++ " entries; every " ++ (if notes > 0 && leanRun == NotRun then "other " else "")
+                       ++ "check was made again with the same result, and every status follows from it.")
         else do
           mapM_ (\(i, p) -> putStrLn (printable i ++ ": " ++ printable p)) problems
+          unless (null old) (putStrLn (show (length old) ++ " of them are out of date: what they record differs from today's checks only as the rules have changed.\n"
+            ++ "They may be old, or altered. --refresh makes the checks of every entry that is not confirmed again."))
           putStrLn (show (length (nub [ i | i <- bad, i `elem` map entryId es ])) ++ " of " ++ show (length es) ++ " entries are not confirmed.")
           exitFailure)
   where
-    padTo n t = t ++ replicate (n - length t) ' '
+    padTo n t = t ++ replicate (max 2 (n - length t)) ' '
     printable = map (\ch -> if ch < ' ' || ch == '\DEL' then '?' else ch)
+
+-- | An entry's problems. Each has its own limit, by the number of checks to
+-- make again; one that is given up is not confirmed.
+auditEntry :: LeanRun -> Entry -> IO [String]
+auditEntry leanRun e = maybe ["its checks were not made again: " ++ tooMuch] id
+  <$> settledIn (2 * max 1 (length (entryHistory e))) (auditWith leanRun e)
+
+-- | Make the checks of every entry that is not confirmed again, and let its
+-- status follow from the new ones alone. Exit status 1 if any entry is still
+-- not confirmed.
+runRefresh :: Options -> IO ()
+runRefresh opts = withExisting opts openForUpdate (\file -> do
+  let es = fileEntries file
+      setup = leanSetup opts
+  ran <- if optRecheck opts then (\a b -> joined <$> a <*> b) <$> recheck setup es <*> recheckToday setup es else pure (Right NotRun)
+  case ran of
+    Left why -> failWith ("nothing was changed: " ++ why)
+    Right leanRun -> do
+      versions <- if optRecheck opts then (,) <$> leanVersion setup <*> mathlibRevision setup else pure ("", "")
+      done <- forM es (\e -> do
+        problems <- auditEntry leanRun e
+        if null problems then pure (e, Nothing) else do
+          answer <- timed e (refresh (optBudget opts) (optSeed opts) versions leanRun e)
+          pure (case answer of
+            Right e' -> (e', Just ("  " ++ statusName (entryStatus e) ++ " -> " ++ statusName (entryStatus e')))
+            Left why -> (e, Just ("  NOT CONFIRMED, left as it was: " ++ why))))
+      let es' = map fst done
+          left = [ () | (e, (e', Just _)) <- zip es done, e == e' ]
+      when (es' /= es) (save opts file es')
+      mapM_ (\(e, note) -> mapM_ (putStrLn . map shown . (entryId e ++)) note) done
+      putStrLn (show (length [ () | (a, b) <- zip es es', a /= b ]) ++ " of " ++ show (length es) ++ " entries made again; "
+                ++ show (length left) ++ " still not confirmed." ++ (if es' /= es then " Saved in " ++ optRegistry opts ++ "." else ""))
+      unless (null left) exitFailure)
+  where
+    timed e answer = maybe (Left tooMuch) (const answer) <$> settledIn (4 * max 1 (length (entryHistory e))) [either id show answer]
+    joined a b = case (a, b) of
+      (Ran x, Ran y) -> Ran (x ++ y)
+      _ -> NotRun
+    shown ch = if ch < ' ' || ch == '\DEL' then '?' else ch
 
 leanSetup :: Options -> LeanSetup
 leanSetup opts = LeanSetup (optLeanBin opts) (optLeanProject opts)
@@ -1089,6 +1152,7 @@ parseArgs = go defaultOptions
     go opts (arg : rest) = case arg of
       "--help"        -> go opts { optShowHelp = True } rest
       "-h"            -> go opts { optShowHelp = True } rest
+      "--version"     -> go opts { optShowVersion = True } rest
       "--quiet"       -> go opts { optQuiet = True } rest
       "--nested-cv"   -> go opts { optNested = True } rest
       "--pde"         -> go opts { optField = True } rest
@@ -1096,6 +1160,7 @@ parseArgs = go defaultOptions
       "--dump-data"   -> go opts { optDumpData = True } rest
       "--audit"       -> go opts { optAudit = True } rest
       "--investigate" -> go opts { optInvestigate = True } rest
+      "--refresh"     -> go opts { optRefresh = True } rest
       "--formalise"   -> go opts { optFormalise = True } rest
       "--discover"    -> go opts { optDiscover = True } rest
       "--recheck"     -> go opts { optRecheck = True } rest
@@ -1406,7 +1471,15 @@ usage =
   , "  --investigate        Investigate again every open claim in the registry."
   , "  --audit              Make the registry's evidence again; exit status 1 if"
   , "                       any status does not follow from it. A recorded Lean"
-  , "                       proof counts only with --recheck, which runs Lean."
+  , "                       proof counts only with --recheck, which runs Lean,"
+  , "                       also on notes that Lean failed."
+  , "                       \"(out of date)\" says that the difference may come from"
+  , "                       a change of the rules, or not. Changes nothing."
+  , "  --refresh            For every entry the audit does not confirm, make the"
+  , "                       checks again. The status follows from the new ones alone;"
+  , "                       the old history is kept, marked as not confirmed. Add"
+  , "                       --recheck for entries with a Lean proof. Exit status 1"
+  , "                       if any entry is still not confirmed."
   , "  --lean CLAIM         Write a claim as a Lean 4 theorem and try to prove it."
   , "  --formalise          Try to prove every open claim in the registry in Lean."
   , "  --discover           Search for identities and inequalities in one variable,"
@@ -1450,6 +1523,7 @@ usage =
   , "  --chunk N            Individuals per parallel spark (default: 32)."
   , "  --quiet              Suppress the banner and per-generation lines."
   , "  -h, --help           Show this message."
+  , "  --version            Show the version, as evidence in a registry names it."
   , ""
   , "EXAMPLES"
   , "  typedgp --holdout 0.3 --bootstrap 500"

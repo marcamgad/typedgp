@@ -1,0 +1,6 @@
+8878 old entries and 265 new cases; all together:
+9143 entries, 2626 honest, 5375 forged in status, 1142 in a detail; 149 old and 105 new files; rules number 2
+1829 honest entries need no new rules, 725 do  [9 s]
+entries done  [614 s]
+honest outdated entries are shown as: {'NOT CONFIRMED (out of date)': 824, 'NOT CONFIRMED': 23, None: 1}
+Lean part: 65 entries  [684 s]

@@ -1,6 +1,6 @@
 cabal-version:      2.4
 name:               typedgp
-version:            0.3.0.0
+version:            0.4.0.0
 synopsis:           Symbolic regression by genetic programming, in pure Haskell
 description:
   A genetic programming engine for symbolic regression, written from
@@ -184,6 +184,7 @@ test-suite typedgp-test
     EngineSpec
     DiscoverySpec
     ExactSpec
+    GuardEdges
     GuardLogic
     GuardNumbers
     GuardSpec
@@ -206,7 +207,10 @@ test-suite typedgp-test
     LocalSearchSpec
     OpsSpec
     RandomSpec
+    RefreshSpec
     ReportSpec
+    RulesSpec
+    RulesText
     ResultsSpec
     SimplifySpec
     SpectralSpec
