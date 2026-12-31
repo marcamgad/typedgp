@@ -92,12 +92,17 @@ tests =
   , ("a note falls if Lean was run and not asked about it", not (null (G.auditWith (G.Ran []) (noted (allFailed 8)))) && not (null (G.auditWith (G.Ran []) (noted (oneFailed "ring")))))
   , ("without Lean a note is only named as not checked", passes (noted (allFailed 8)) && G.notesUnchecked (noted (allFailed 8)) == 1 && G.notesUnchecked (investigated conjecture) == 0)
   , ("a note that TypedGP would not write fails, Lean or not", and [ caught (noted m) && not (null (G.auditWith (failing []) (noted m))) | m <- notWritten ])
+  , ("Lean is not asked again what the same Lean could not prove", G.triedAlready thisLean thisMathlib (noted (allFailed 8)) && not (G.triedAlready thisLean thisMathlib (investigated conjecture)))
+  , ("but another Lean, another Mathlib or another tactic is", not (any id [ G.triedAlready "Lean (version 4.38.0, Release)" thisMathlib (noted (allFailed 8)), G.triedAlready thisLean "v4.38.0, commit 58f" (noted (allFailed 8))
+      , G.triedAlready thisLean thisMathlib (noted (oneFailed "ring")), G.triedAlready thisLean thisMathlib (noted (allFailed 7)), G.triedAlready "unknown" thisMathlib (noted "Lean: none of the 8 tactics proved it (unknown, Mathlib v4.37.1, commit 58f)") ]))
   , ("a note with Lean's last error is one it writes", null (G.auditWith (failing []) (noted (allFailed 8 ++ "; the last error: linarith failed (at the goal)"))))
   ]
   where
     -- Lean's answers about 'conjecture': these tactics prove it, the others fail.
     failing good = G.Ran [ (leanStatement (claimOf conjecture), t, if t `elem` good then Right standardAxioms else Left "it failed") | t <- map tacticName tactics ]
     noted m = let e = appended (G.Attempt m) (investigated conjecture) in e { G.entryFormal = G.formalisationOf (G.entryHistory e) }
+    thisLean = "Lean (version 4.37.1, Release)"
+    thisMathlib = "v4.37.1, commit 58f"
     allFailed, notWrittenN :: Int -> String
     allFailed n = "Lean: none of the " ++ show n ++ " tactics proved it (Lean (version 4.37.1, Release), Mathlib v4.37.1, commit 58f)"
     notWrittenN = allFailed

@@ -46,6 +46,7 @@ library
   exposed-modules:
     TypedGP.Benchmark
     TypedGP.Canonical
+    TypedGP.Chain
     TypedGP.Checkpoint
     TypedGP.Columns
     TypedGP.Compare
@@ -78,6 +79,8 @@ library
     TypedGP.Exact.ProofSet
     TypedGP.Exact.Prove
     TypedGP.Exact.Standing
+    TypedGP.Exact.Range
+    TypedGP.Exact.Witness
     TypedGP.Exact.Univariate
     TypedGP.Exact.Ball
     TypedGP.Exact.Complex
@@ -114,6 +117,7 @@ library
     TypedGP.Pretty
     TypedGP.Problems
     TypedGP.Random
+    TypedGP.Reliable
     TypedGP.Report
     TypedGP.Simplify
     TypedGP.Solve
@@ -122,6 +126,7 @@ library
     TypedGP.Regimes
     TypedGP.Statistics
     TypedGP.Study
+    TypedGP.Timed
     TypedGP.Symmetry
     TypedGP.Systems
     TypedGP.UnitSearch
@@ -185,6 +190,10 @@ test-suite typedgp-test
     DiscoverySpec
     ExactSpec
     GuardEdges
+    ChainSpec
+    RangeSpec
+    WitnessSpec
+    TimedSpec
     GuardLogic
     GuardNumbers
     GuardSpec

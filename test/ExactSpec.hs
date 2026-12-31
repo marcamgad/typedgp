@@ -159,7 +159,8 @@ tests =
   , ("what cannot be decided is said to be undecided", all (undecided . verdict)
       [ "forall n : nat. n^2 >= n", "forall x y : real. x > 0, y > 0 => log(x y) = log(x) + log(y)", "sqrt(8) = 2 sqrt(2)" ])
   , ("conditions that the assumptions give are not listed", verdict "forall x : real. x /= 1 => (x^2 - 1)/(x - 1) = x + 1" == Proved "normal form" []
-      && verdict "forall x : real. x > 1 => log(x) / log(x) = 1" == Proved "normal form" [NonZero (Fn Log (Var "x"))])
+      && verdict "forall x : real. x > 0 => log(x) / log(x) = 1" == Proved "normal form" [NonZero (Fn Log (Var "x"))]
+      && verdict "forall x : real. x > 1 => log(x) / log(x) = 1" == Proved "normal form" [])
   , ("other conditions are", verdict "forall x : real. (x^2 - 1)/(x - 1) = x + 1" == Proved "normal form" [NonZero (Sub (Var "x") (Num 1))])
   , ("a counterexample respects the assumptions and the types", case verdict "forall n : nat. n >= 3 => n^2 < 4 n" of
       Refuted _ [("n", r)] -> r >= 3 && r == fromIntegral (round r :: Integer)
@@ -282,6 +283,7 @@ tests =
   , ("the closed form is the sequence", and [ R.closedFormValue (R.Exponential [(1, 2, 3)]) n == Just (fromInteger (n * n * 3 ^ n)) | n <- [0 .. 20] ])
   -- Phase 4: the identity and inequality search, at a small size.
   , ("the smallest expressions", head' (D.expressions 3) == [Var "x", Num 0, Num 1, Num 2])
+  , ("no value for a constant beyond the range of doubles", all (\q -> D.evalDouble 1 (Num q) == Nothing) [10 ^ (400 :: Int), negate (10 ^ (400 :: Int))] && D.evalDouble 1 (Num (1 % 10 ^ (400 :: Int))) == Just 0)
   , ("no value outside the domain", D.evalDouble (-1) (Fn Log (Var "x")) == Nothing && D.evalDouble 4 (Fn Sqrt (Var "x")) == Just 2)
   , ("every candidate's fate is consistent with the exact layer", and
       [ case D.candFate cand of

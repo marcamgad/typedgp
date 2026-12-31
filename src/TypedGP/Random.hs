@@ -240,32 +240,58 @@ pickWeighted entries s0 = case usable of
 
 -- | Uniform random permutation (Fisher–Yates, adapted to lists).
 --
--- Quadratic in the list length because removing element @i@ walks the
--- prefix. Fine at the sizes used here; if profiling ever says otherwise,
--- this is the function to move onto a mutable array.
+-- Each next element is one of those left, by its place among them. They are
+-- kept in a tree, so that 100,000 rows take a moment and not many minutes; the
+-- order that comes out is that of the plain list.
 shuffle :: [a] -> Seed -> ([a], Seed)
-shuffle xs0 s0 = go xs0 (length xs0) s0
+shuffle xs0 s0 = go (planted (length xs0) xs0) s0
   where
-    go :: [a] -> Int -> Seed -> ([a], Seed)
-    go [] _ st = ([], st)
-    go ys n st =
-      let (i, st1) = nextInt n st
-          (chosen, rest) = removeAt i ys
-      in case chosen of
-           -- Unreachable: n is the length of ys, which is non-empty here,
-           -- so nextInt returns an index strictly inside ys.
-           Nothing -> (ys, st1)
-           Just c  ->
-             let (more, st2) = go rest (n - 1) st1
-             in (c : more, st2)
+    go rest st = case rest of
+      Tip -> ([], st)
+      Node n _ _ _ ->
+        let (i, st1) = nextInt n st
+            (chosen, rest') = takeOut i rest
+            (more, st2) = go rest' st1
+        in (chosen ++ more, st2)
 
--- | Split out the element at an index, if it exists.
-removeAt :: Int -> [a] -> (Maybe a, [a])
-removeAt n xs
-  | n < 0     = (Nothing, xs)
-  | otherwise = case splitAt n xs of
-      (before, y : after) -> (Just y, before ++ after)
-      (_, [])             -> (Nothing, xs)
+-- | A list as a tree with the number of its elements at every node, so that the
+-- element at a place is taken out in as many steps as the tree is high.
+data Tree a = Tip | Node !Int (Tree a) a (Tree a)
+
+count :: Tree a -> Int
+count t = case t of
+  Tip -> 0
+  Node n _ _ _ -> n
+
+-- | The first so many elements, balanced.
+planted :: Int -> [a] -> Tree a
+planted n0 = fst . build n0
+  where
+    build n xs
+      | n <= 0 = (Tip, xs)
+      | otherwise =
+          let half = n `div` 2
+              (l, rest) = build half xs
+          in case rest of
+               [] -> (l, [])
+               (x : after) -> let (r, end) = build (n - half - 1) after in (Node (count l + 1 + count r) l x r, end)
+
+-- | The element at this place, as a list of one or none, and the others in
+-- their order.
+takeOut :: Int -> Tree a -> ([a], Tree a)
+takeOut i t = case t of
+  Tip -> ([], Tip)
+  Node n l x r
+    | i < k -> let (c, l') = takeOut i l in (c, Node (n - length c) l' x r)
+    | i > k -> let (c, r') = takeOut (i - k - 1) r in (c, Node (n - length c) l x r')
+    | otherwise -> ([x], joined l r)
+    where k = count l
+
+-- | One tree after another: the first element of the second becomes the root.
+joined :: Tree a -> Tree a -> Tree a
+joined l r = case takeOut 0 r of
+  (y : _, r') -> Node (count l + 1 + count r') l y r'
+  _ -> l
 
 safeIndex :: Int -> [a] -> Maybe a
 safeIndex n xs

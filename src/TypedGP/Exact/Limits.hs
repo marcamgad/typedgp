@@ -8,8 +8,8 @@
 --
 -- The limits count digits, terms and steps, not seconds, so that the same claim
 -- has the same answer on every computer and an audit can make a check again.
--- 'withinWork' is the exception: it stops what the other limits let through, and
--- then there is no answer at all, and nothing to record.
+-- 'withinWork' stops what the other limits let through: it counts the memory
+-- asked for, and then there is no answer at all, and nothing to record.
 module TypedGP.Exact.Limits
   ( valueBits
   , bitsOf
@@ -30,17 +30,13 @@ module TypedGP.Exact.Limits
   , ballExponent
   , withinWork
   , claimAllocation
-  , claimSeconds
   , tooMuch
   ) where
 
-import Control.Concurrent (forkIOWithUnmask, killThread, myThreadId, threadDelay)
-import Control.Exception (AllocationLimitExceeded (..), Exception, bracket, evaluate, finally, handleJust, throwTo, try, uninterruptibleMask_)
+import Control.Exception (AllocationLimitExceeded (..), evaluate, finally, try)
 import Data.Int (Int64)
 import Data.Ratio (denominator, numerator)
 import GHC.Num (integerLog2)
-import Data.Unique (Unique, newUnique)
-import System.CPUTime (getCPUTime)
 import System.Mem (disableAllocationLimit, enableAllocationLimit, setAllocationCounter)
 
 -- | The most binary digits in the numerator or the denominator of a value that
@@ -121,51 +117,21 @@ ballExponent :: Int
 ballExponent = 2 ^ (50 :: Int)
 
 -- | Work out a value completely, or give it up when the memory asked for along
--- the way, most of it returned at once, passes this many bytes, or when it has
--- taken this many seconds, both by the clock and of the processor's time. The
--- memory asked for is the same on every computer. The seconds are for work on
--- long numbers, which asks for little memory. Time in which the computer does
--- something else does not count; how fast it is does. (The processor's time
--- alone would not do: it counts every core that collects garbage.) Either way
--- there is no answer, never another one.
-withinWork :: Int64 -> Int -> a -> IO (Maybe a)
-withinWork bytes seconds x = do
+-- the way, most of it returned at once, passes this many bytes. That is counted
+-- by the program and does not depend on how fast the computer is, or how busy,
+-- or on how much memory it has. No clock is looked at.
+withinWork :: Int64 -> a -> IO (Maybe a)
+withinWork bytes x = do
   setAllocationCounter bytes
   enableAllocationLimit
-  start <- getCPUTime
-  answer <- try (given start) `finally` disableAllocationLimit
+  answer <- try (evaluate x) `finally` disableAllocationLimit
   pure (case answer of
     Left AllocationLimitExceeded -> Nothing
-    Right v -> v)
-  where
-    -- A second thread watches, and breaks the work off. As in "System.Timeout",
-    -- each call has an exception of its own, and none is left behind.
-    given start = do
-      me <- myThreadId
-      mine <- GivenUp <$> newUnique
-      handleJust (\e -> if e == mine then Just () else Nothing) (const (pure Nothing))
-        (bracket (forkIOWithUnmask (\open -> open (threadDelay (seconds * 1000000) >> watch start >> throwTo me mine)))
-                 (uninterruptibleMask_ . killThread)
-                 (const (Just <$> evaluate x)))
-    watch start = do
-      now <- getCPUTime
-      if now - start >= toInteger seconds * 10 ^ (12 :: Int) then pure () else threadDelay 200000 >> watch start
+    Right v -> Just v)
 
-newtype GivenUp = GivenUp Unique deriving Eq
-
-instance Show GivenUp where
-  show _ = "given up"
-
-instance Exception GivenUp
-
--- | For one claim, both of these. 'claimAllocation' takes about 30 seconds on
--- the author's computer, so there, and on one not much slower, nearly every
--- claim that is given up ends at that, at the same place everywhere.
+-- | For one claim: about 30 seconds of work on the author's computer, as a rule.
 claimAllocation :: Int64
 claimAllocation = 40000000000
-
-claimSeconds :: Int
-claimSeconds = 50
 
 tooMuch :: String
 tooMuch = "it would take more work than TypedGP does for one claim"

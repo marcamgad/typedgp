@@ -133,6 +133,11 @@ tests =
       length (fst (shuffle [1 .. 50 :: Int] (mkSeed 16))) == 50)
   , ("shuffle actually reorders",
       fst (shuffle [1 .. 50 :: Int] (mkSeed 16)) /= [1 .. 50])
+  , ("shuffle gives the order of taking elements out of a plain list",
+      and [ fst (shuffle [1 .. n] (mkSeed s)) == plainly [1 .. n] (mkSeed s) | n <- [0 .. 40 :: Int], s <- [1 .. 20] ]
+        && snd (shuffle [1 .. 30 :: Int] (mkSeed 3)) == foldl (\s k -> snd (nextInt k s)) (mkSeed 3) [30, 29 .. 1])
+  , ("shuffle of 200,000 elements is a permutation",
+      sum (fst (shuffle [1 .. 200000 :: Int] (mkSeed 4))) == 200000 * 200001 `div` 2)
   , ("shuffle of an empty list is empty",
       fst (shuffle ([] :: [Int]) (mkSeed 1)) == [])
   , ("shuffle of a singleton is itself",
@@ -198,3 +203,11 @@ tests =
     -- not trip this, and a badly biased one will.
     withinBucketBand :: Int -> Bool
     withinBucketBand count = count > 5600 && count < 6400
+
+-- | The same shuffle, written plainly.
+plainly :: [a] -> Seed -> [a]
+plainly [] _ = []
+plainly xs s = case splitAt i xs of
+  (before, x : after) -> x : plainly (before ++ after) s'
+  _ -> []
+  where (i, s') = nextInt (length xs) s

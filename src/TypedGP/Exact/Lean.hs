@@ -41,6 +41,9 @@ module TypedGP.Exact.Lean
   , standardAxioms
   , LeanSetup (..)
   , runLean
+  , Shell (..)
+  , leanCommand
+  , makeFolder
   , leanVersion
   , mathlibRevision
   ) where
@@ -51,12 +54,13 @@ import Data.Ratio (denominator, numerator)
 import Foreign.C.String (CString, withCString)
 import Foreign.C.Types (CInt (..))
 import Control.Exception (IOException, try)
+import System.Info (os)
 import System.IO (IOMode (..), hGetContents, hPutStr, hSetEncoding, utf8, withFile)
 
 import TypedGP.Exact.Json
 import TypedGP.Exact.Normal (Condition (..), conditionsWithin)
 import TypedGP.Exact.Term
-import TypedGP.Files (clearAway)
+import TypedGP.Files (clearAway, whileAlone)
 
 -- Translation ------------------------------------------------------------------------
 
@@ -547,14 +551,16 @@ runLean :: LeanSetup -> String -> LeanFile -> IO (Either String [Message])
 runLean setup base f = do
   let work = setupProject setup ++ "/work"
       answers = [work ++ "/" ++ base ++ ".json", work ++ "/" ++ base ++ ".err"]
-  _ <- shell ("mkdir " ++ quote (windows work) ++ " 2> nul")
-  writeUtf8 (work ++ "/" ++ base ++ ".lean") (fileText f)
-  -- Nothing may be left of an earlier run: when the shell cannot enter the
-  -- folder or write the file, an old answer would be read as this one's.
-  cleared <- clearAway answers
-  case cleared of
-    Left why -> pure (Left ("Lean was not run: " ++ why))
-    Right () -> askLean setup base
+  _ <- shell (makeFolder hostShell work)
+  -- Two programs that use one project take turns: they write the same files.
+  fmap (either (\why -> Left ("Lean was not run: " ++ why)) id) $ whileAlone (work ++ "/typedgp.lock") $ do
+   writeUtf8 (work ++ "/" ++ base ++ ".lean") (fileText f)
+   -- Nothing may be left of an earlier run: when the shell cannot enter the
+   -- folder or write the file, an old answer would be read as this one's.
+   cleared <- clearAway answers
+   case cleared of
+     Left why -> pure (Left ("Lean was not run: " ++ why))
+     Right () -> askLean setup base
 
 -- | Run Lean on the file of this name in @work@, where no answer is yet.
 askLean :: LeanSetup -> String -> IO (Either String [Message])
@@ -562,7 +568,7 @@ askLean setup base = do
   let work = setupProject setup ++ "/work"
   -- Inside the project, so the paths after cd are relative to it. Lean stops
   -- after 100 errors unless told otherwise, and every failed attempt is one.
-  _ <- inProject setup ("-DmaxErrors=1000000 --json " ++ quote ("work\\" ++ base ++ ".lean") ++ " > " ++ quote ("work\\" ++ base ++ ".json") ++ " 2> " ++ quote ("work\\" ++ base ++ ".err"))
+  _ <- inProject setup ["-DmaxErrors=1000000", "--json", "work/" ++ base ++ ".lean"] ("work/" ++ base ++ ".json") (Just ("work/" ++ base ++ ".err"))
   out <- readUtf8 (work ++ "/" ++ base ++ ".json")
   err <- readUtf8 (work ++ "/" ++ base ++ ".err")
   case out of
@@ -576,27 +582,63 @@ askLean setup base = do
 -- | Lean's version, as @lean --version@ prints it.
 leanVersion :: LeanSetup -> IO String
 leanVersion setup = do
-  _ <- shell ("mkdir " ++ quote (windows (setupProject setup ++ "/work")) ++ " 2> nul")
-  cleared <- clearAway [path]
-  text <- if cleared /= Right () then pure Nothing else do
-    _ <- inProject setup ("--version > " ++ quote "work\\version.txt" ++ " 2>&1")
-    readUtf8 path
+  _ <- shell (makeFolder hostShell (setupProject setup ++ "/work"))
+  text <- fmap (either (const Nothing) id) $ whileAlone (setupProject setup ++ "/work/typedgp.lock") $ do
+    cleared <- clearAway [path]
+    if cleared /= Right () then pure Nothing else do
+      _ <- inProject setup ["--version"] "work/version.txt" Nothing
+      readUtf8 path
   pure (maybe "unknown" (takeWhile (`notElem` "\r\n")) text)
   where path = setupProject setup ++ "/work/version.txt"
 
 -- | Run lean with these arguments inside the project, with the search path
 -- lake would give it: the build folder of every package, then the project's.
-inProject :: LeanSetup -> String -> IO Int
-inProject setup args = do
+inProject :: LeanSetup -> [String] -> FilePath -> Maybe FilePath -> IO Int
+inProject setup args out err = do
   manifest <- readUtf8 (setupProject setup ++ "/lake-manifest.json")
   let packages = case manifest >>= either (const Nothing) Just . parseJson of
         Just j | Just (JArr ps) <- field "packages" j -> [ n | p <- ps, Just (JStr n) <- [field "name" p] ]
         _ -> []
       dir = case manifest >>= either (const Nothing) Just . parseJson >>= field "packagesDir" of
-        Just (JStr d) -> windows d
-        _ -> ".lake\\packages"
-      path = intercalate ";" ([ dir ++ "\\" ++ n ++ "\\.lake\\build\\lib\\lean" | n <- packages ] ++ [".lake\\build\\lib\\lean"])
-  shell ("cd /d " ++ quote (windows (setupProject setup)) ++ " && set " ++ quote ("LEAN_PATH=" ++ path) ++ " && " ++ quote (windows (setupLean setup)) ++ " " ++ args)
+        Just (JStr d) -> d
+        _ -> ".lake/packages"
+      folders = [ dir ++ "/" ++ n ++ "/.lake/build/lib/lean" | n <- packages ] ++ [".lake/build/lib/lean"]
+  shell (leanCommand hostShell setup folders args out err)
+
+-- | The two kinds of command line: that of Windows, and that of Linux and macOS.
+data Shell = WindowsShell | PosixShell
+  deriving (Eq, Show)
+
+hostShell :: Shell
+hostShell = if os == "mingw32" then WindowsShell else PosixShell
+
+-- | The command that runs lean inside the project: the folders to search, the
+-- arguments, and the files for its output and errors, all relative to the
+-- project. Without a file for errors they go with the output.
+leanCommand :: Shell -> LeanSetup -> [FilePath] -> [String] -> FilePath -> Maybe FilePath -> String
+leanCommand sh setup folders args out err = case sh of
+  WindowsShell -> "cd /d " ++ path (setupProject setup) ++ " && set " ++ quoted sh ("LEAN_PATH=" ++ windows (intercalate ";" folders)) ++ " && " ++ run
+  PosixShell -> "cd -- " ++ path (setupProject setup) ++ " && LEAN_PATH=" ++ quoted sh (intercalate ":" folders) ++ " " ++ run
+  where
+    path = shellPath sh
+    run = unwords (path (setupLean setup) : map argument args) ++ " > " ++ path out ++ maybe " 2>&1" (\e -> " 2> " ++ path e) err
+    argument a = if take 1 a == "-" then a else path a
+
+-- | Make a folder, quietly if it is there.
+makeFolder :: Shell -> FilePath -> String
+makeFolder sh folder = case sh of
+  WindowsShell -> "mkdir " ++ shellPath sh folder ++ " 2> nul"
+  PosixShell -> "mkdir -p -- " ++ shellPath sh folder ++ " 2> /dev/null"
+
+shellPath :: Shell -> FilePath -> String
+shellPath sh p = quoted sh (if sh == WindowsShell then windows p else p)
+
+-- | In quotes. On Linux and macOS nothing inside is then read by the shell; on
+-- Windows a name in percent signs still is, see 'clearAway'.
+quoted :: Shell -> String -> String
+quoted sh s = case sh of
+  WindowsShell -> "\"" ++ s ++ "\""
+  PosixShell -> "'" ++ concatMap (\ch -> if ch == '\'' then "'\\''" else [ch]) s ++ "'"
 
 writeUtf8 :: FilePath -> String -> IO ()
 writeUtf8 path text = withFile path WriteMode (\h -> hSetEncoding h utf8 >> hPutStr h text)
@@ -624,9 +666,6 @@ mathlibRevision setup = do
 
 shell :: String -> IO Int
 shell command = fromIntegral <$> withCString command c_system
-
-quote :: String -> String
-quote s = "\"" ++ s ++ "\""
 
 windows :: String -> String
 windows = map (\ch -> if ch == '/' then '\\' else ch)

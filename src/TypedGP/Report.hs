@@ -111,6 +111,9 @@ data Report = Report
   , repElapsedSeconds :: !Double
   , repSeed :: !Word64
   , repWarnings :: ![String]
+  , repDoubts :: ![String]
+    -- ^ Why not to rely on the formula at all; see "TypedGP.Reliable". The
+    -- caller fills it in, since it takes the rows in the order of the table.
   , repHistory :: ![HistoryPoint]
   , repParetoFront :: ![FrontEntry]
   , repAnalysis :: !(Maybe ConstantReport)
@@ -147,6 +150,7 @@ buildReport cfg seed elapsed bootstrap result = Report
   , repElapsedSeconds = elapsed
   , repSeed = seed
   , repWarnings = erWarnings result
+  , repDoubts = []
   , repHistory = map toHistoryPoint (erHistory result)
   , repParetoFront = map toFrontEntry (erParetoFront result)
   , repAnalysis = erConstants result
@@ -200,6 +204,7 @@ renderReportText report =
        , "Seed         : " ++ show (repSeed report)
        , "Verdict      : " ++ verdict
        ]
+    ++ concat [ zipWith (++) ("  because    : " : repeat (replicate 15 ' ')) (wrapText 57 d) | d <- repDoubts report ]
     ++ analysisBlock
     ++ annotatedBlock
     ++ constantsBlock
@@ -207,6 +212,7 @@ renderReportText report =
   where
     verdict :: String
     verdict
+      | not (null (repDoubts report)) = "NO RELIABLE LAW, whatever the formula above says"
       | repTargetReached report =
           "converged (at or below target " ++ fixed 4 (repTargetFitness report) ++ ")"
       | otherwise =
@@ -359,6 +365,7 @@ reportJson report = JObj
   , ("elapsed_seconds", JNum (repElapsedSeconds report))
   , ("seed", JNum (fromIntegral (repSeed report)))
   , ("warnings", JArr (map JStr (repWarnings report)))
+  , ("no_reliable_law", JArr (map JStr (repDoubts report)))
   , ("annotated_formula", maybe JNull JStr (repAnnotatedFormula report))
   , ("constants", JArr (map constantJson (repConstants report)))
   , ("pareto_front", JArr (map frontJson (repParetoFront report)))

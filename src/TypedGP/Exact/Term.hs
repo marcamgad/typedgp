@@ -34,6 +34,7 @@ module TypedGP.Exact.Term
   , exactValue
   , rationalRoot
   , workOf
+  , costOf
   , substitute
   , replaceVar
   , termVariables
@@ -215,6 +216,63 @@ workOf env t = case t of
     -- Not a term more than needed to see that it is too much.
     total acc ws = case ws of
       (w : rest) | acc < most -> total (acc <+> w) rest
+      _ -> acc
+
+-- | The same, with each operation counted by the length of its numbers, for the
+-- limit on a whole search. The lengths are estimated from those of the parts and
+-- not from the values, so this too is less work than the value. An operation on
+-- numbers of up to about 250 binary digits counts as one, and the whole as no
+-- less than 'workOf': where there is no exact value, enclosures are tried.
+costOf :: [(String, Rational)] -> Term -> Int
+costOf env0 t0 = let (c, _, _) = go [ (v, size q) | (v, q) <- env0 ] env0 t0 in max c (workOf env0 t0)
+  where
+    most = searchWork + 1
+    size q = (bits (numerator q), if denominator q == 1 then 0 else bits (denominator q))
+    bits n = bitsOf (fromInteger n)
+    -- What one operation costs with a result of this many digits: about their
+    -- square, as for the common factors of fractions.
+    step n = let k = min valueBits n `div` 256 in 1 + k * (4 + k)
+    small n = min (2 * valueBits) n
+    op c n d = (min most (c + step (n + d)), small n, small d)
+    go sizes env t = case t of
+      Num q -> let (n, d) = size q in (1, n, d)
+      Var v -> let (n, d) = maybe (1, 0) id (lookup v sizes) in (1, n, d)
+      Neg a -> let (c, n, d) = go sizes env a in (min most (c + 1), n, d)
+      Add a b -> sums a b
+      Sub a b -> sums a b
+      Mul a b -> let ((c, n, d), (c', n', d')) = both a b in op (c + c') (n + n') (d + d')
+      Div a b -> let ((c, n, d), (c', n', d')) = both a b in op (c + c') (n + d') (d + n')
+      Pow a k ->
+        let (c, n, d) = go sizes env a
+            times x = fromInteger (min (toInteger (2 * valueBits)) (toInteger x * abs k))
+            (n', d') = if k < 0 then (times d + 1, times n) else (times n, times d)
+        -- A value too long is not worked out.
+        in if n' + d' > 2 * valueBits then (min most (c + workOf env0 (Pow (Num 0) k)), 64, 0) else op (c + workOf env0 (Pow (Num 0) k)) n' d'
+      -- Inside a sum it is worked out for every term.
+      Fn Zeta a -> let (c, _, _) = go sizes env a in (min most (c + (if length sizes > length env0 then 6000 else 2000)), 64, 64)
+      Fn Abs a -> let (c, n, d) = go sizes env a in (min most (c + 1), n, d)
+      Fn _ a -> let (c, n, d) = go sizes env a in (min most (c + step (n + d)), n, d)
+      Big o k lo hi body ->
+        let (c, _, _) = go sizes env lo
+            (c', _, _) = go sizes env hi
+            limits = min most (c + c' + 1)
+        in if workOf env t > valueWork then (min most (limits + workOf env t), 64, 0) else case bigRange env lo hi of
+             Nothing -> (min most (limits + 1), 64, 0)
+             Just (a, b) -> total o k body env sizes (limits, 1, 0) [a .. b]
+      _ -> (1, 64, 0)
+      where
+        both a b = (go sizes env a, go sizes env b)
+        sums a b = let ((c, n, d), (c', n', d')) = both a b in op (c + c') (1 + max (n + d') (n' + d)) (d + d')
+    -- Term by term; a sum of more than 'bigBits' digits is not worked out.
+    total o k body env sizes acc@(c, n, d) is = case is of
+      (i : rest) | c < most, n <= bigBits, d <= bigBits ->
+        let q = fromInteger i
+            (c', n', d') = go ((k, size q) : sizes) ((k, q) : env) body
+            acc' = case o of
+              SumOf -> op (c + c') (1 + max (n + min d' d2) (n' + d)) (max d d' + min d d')
+                where d2 = d'
+              ProductOf -> op (c + c') (n + n') (d + d')
+        in total o k body env sizes acc' rest
       _ -> acc
 
 -- | zeta(-n) for a whole n >= 1.

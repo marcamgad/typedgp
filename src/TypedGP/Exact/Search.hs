@@ -59,14 +59,15 @@ defaultBudget :: Int
 defaultBudget = 3000
 
 -- | The first @budget@ of these points, or fewer: no more than take
--- 'searchWork' operations to evaluate these terms at, or in proportion more for
--- a budget larger than the default. Counted, not timed, so that the same search
--- ends at the same point everywhere.
+-- 'searchWork' operations to evaluate these terms at, one on long numbers
+-- counted as several ('costOf'), or in proportion more for a budget larger than
+-- the default. Counted, not timed, so that the same search ends at the same
+-- point everywhere.
 affordable :: Int -> [Term] -> (a -> [(String, Rational)]) -> [a] -> [a]
 affordable budget terms values = go (max 1 (budget `div` defaultBudget) * searchWork) . take budget
   where
     go left points = case points of
-      (p : rest) | cost <- sum (map (workOf (values p)) terms), cost <= left -> p : go (left - cost) rest
+      (p : rest) | cost <- sum (map (costOf (values p)) terms), cost <= left -> p : go (left - cost) rest
       _ -> []
 
 -- | Judge at most @budget@ points, and no more than are 'affordable'.

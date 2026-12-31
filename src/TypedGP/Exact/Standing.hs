@@ -32,9 +32,11 @@ import Data.Ratio (denominator)
 import TypedGP.Exact.Decide (conditionHolds, decide)
 import TypedGP.Exact.Normal hiding (NotShown)
 import qualified TypedGP.Exact.Prove as P
+import TypedGP.Exact.Range (End (..), Range (..), aboveZero, neverZeroModulo, notBelowZero, rangeOf)
 import TypedGP.Exact.Search (affordable, candidates, defaultBudget)
 import TypedGP.Exact.Term
-import TypedGP.Exact.Univariate (Decision (..), decideUnivariate)
+import TypedGP.Exact.Univariate (Decision (..), decideUnivariate, rationalRoots, toRatFun)
+import TypedGP.Exact.Witness (hasWitness)
 
 data Standing
   = SaysNothing String
@@ -67,7 +69,117 @@ outside c cond = case cond of
 
 -- | Does a condition follow from the assumptions and the declared types?
 isShown :: Claim -> Condition -> Bool
-isShown c cond = follows c cond || (case cond of { Within k _ _ inner -> k `notElem` conditionVariables inner && isShown c inner; _ -> False }) || P.conditionShown 3 (claimVariables c) (claimAssumptions c) cond
+isShown c cond = follows c cond || cannotFail c cond || (case cond of { Within k _ _ inner -> k `notElem` conditionVariables inner && isShown c inner; _ -> False }) || P.conditionShown 3 (claimVariables c) (claimAssumptions c) cond
+
+-- | Conditions that fail at no value of the declared types, though that takes more
+-- than the proof search knows:
+--
+-- * a polynomial in one variable is 0 only at its roots, and none of them is a
+--   value of the variable's type that the assumptions allow (@c^2 - 37@ for a
+--   rational c);
+-- * sine, cosine and exponential function of a rational number other than 0, and
+--   the logarithm of a positive rational other than 1, are transcendental
+--   (Hermite, Lindemann), so no polynomial in one of them with rational
+--   coefficients is 0 (@cos(38 x + 4)@ for a rational x);
+-- * a term lies between two numbers, whatever its variables are (@23 + sin(x)@,
+--   "TypedGP.Exact.Range"), also through a polynomial in one function, or a sum
+--   of multiples of @sin(u)@ and @cos(u)@;
+-- * a polynomial in whole numbers is never 0 modulo a small number.
+cannotFail :: Claim -> Condition -> Bool
+cannotFail c cond = case cond of
+  NonZero t -> nonZero t
+  NonNegative t -> notNegative t
+  Positive t -> positive t || nonZero t && (notNegative t || isShown' (NonNegative t))
+  _ -> False
+  where
+    vars = claimVariables c
+    range = rangeOf vars (claimAssumptions c)
+    positive t = aboveZero (range t) || inFunction Greater t || turning (>) t
+    notNegative t = notBelowZero (range t) || inFunction AtLeast t || turning (>=) t
+    -- A polynomial in one function, whose value lies between two numbers.
+    inFunction o t = case nub (functions t) of
+      [w@(Fn _ _)] | name <- 'w' : concatMap fst vars, Range lo hi <- range w ->
+        let v = Var name
+            ends = [ Relation (if closed then AtLeast else Greater) v (Num q) | At q closed <- [lo] ] ++ [ Relation (if closed then AtMost else Less) v (Num q) | At q closed <- [hi] ]
+        in decideUnivariate name Reals ends (Relation o (swapped w v t) (Num 0)) == Holds
+      _ -> False
+    -- a sin(u) + b cos(u) is between -r and r for r^2 = a^2 + b^2.
+    turning better t = case waves t of
+      Just (us, a, b, k) | [_] <- nub us -> k > 0 && (k * k) `better` (a * a + b * b)
+      _ -> False
+    waves t = case t of
+      Num q -> Just ([], 0, 0, q)
+      Fn Sin u -> Just ([u], 1, 0, 0)
+      Fn Cos u -> Just ([u], 0, 1, 0)
+      Neg a -> scaled (-1) <$> waves a
+      Add a b -> added <$> waves a <*> waves b
+      Sub a b -> (\x y -> added x (scaled (-1) y)) <$> waves a <*> waves b
+      Mul (Num q) a -> scaled q <$> waves a
+      Mul a (Num q) -> scaled q <$> waves a
+      Div a (Num q) | q /= 0 -> scaled (1 / q) <$> waves a
+      _ -> Nothing
+    scaled q (us, a, b, k) = (us, q * a, q * b, q * k) :: ([Term], Rational, Rational, Rational)
+    added (us, a, b, k) (us', a', b', k') = (us ++ us', a + a', b + b', k + k')
+    isShown' k = follows c k || P.conditionShown 3 (claimVariables c) (claimAssumptions c) k
+    nonZero t = case t of
+      Neg a -> nonZero a
+      Mul a b -> nonZero a && nonZero b
+      Div a _ -> nonZero a
+      Pow a n | n > 0 -> nonZero a
+      _ -> noRoot t || transcendental t || neverZeroModulo vars t || positive t || positive (Neg t)
+             || inFunction Unequal t
+    noRoot t = case termVariables t of
+      [v] | Just d <- lookup v (claimVariables c), Just (p, _) <- toRatFun v t, any (/= 0) p
+          , Just rs <- if d == Reals then linear p else rationalRoots p -> all (excluded v d) rs
+      _ -> False
+    -- Over the reals only where the one root is a number.
+    linear p = if length p == 2 then rationalRoots p else Nothing
+    excluded v d r = not (fits d r) || any (\(Relation o a b) -> decide (Relation o (substitute [(v, r)] a) (substitute [(v, r)] b)) == Just False) (claimAssumptions c)
+    fits d r = case d of
+      Naturals -> denominator r == 1 && r >= 0
+      Integers -> denominator r == 1
+      _ -> True
+    transcendental t = case nub (functions t) of
+      [w@(Fn f u)] | f `elem` [Sin, Cos, Exp, Log], rational u, name <- 'w' : concatMap fst (claimVariables c)
+                   , Just (p, _) <- toRatFun name (swapped w (Var name) t), any (/= 0) p ->
+        let special = if f == Log then 1 else 0
+            there = if f `elem` [Sin, Log] then 0 else 1
+        -- At the one exception the value is a number, and need not be a root.
+        in foldr (\k acc -> k + there * acc) 0 p /= (0 :: Rational) || isShownNonZero (Sub u (Num special))
+      _ -> False
+    isShownNonZero u = nonZeroPlain u || isShown' (NonZero u)
+    nonZeroPlain u = noRoot u
+    -- A rational number wherever it is defined.
+    rational u = case u of
+      Num _ -> True
+      Var v -> maybe False (/= Reals) (lookup v (claimVariables c))
+      Neg a -> rational a
+      Add a b -> rational a && rational b
+      Sub a b -> rational a && rational b
+      Mul a b -> rational a && rational b
+      Div a b -> rational a && rational b
+      Pow a _ -> rational a
+      Fn Abs a -> rational a
+      _ -> False
+    functions t = case t of
+      Neg a -> functions a
+      Add a b -> functions a ++ functions b
+      Sub a b -> functions a ++ functions b
+      Mul a b -> functions a ++ functions b
+      Div a b -> functions a ++ functions b
+      Pow a _ -> functions a
+      Fn _ _ -> [t]
+      _ -> []
+    swapped w new t
+      | t == w = new
+      | otherwise = case t of
+          Neg a -> Neg (swapped w new a)
+          Add a b -> Add (swapped w new a) (swapped w new b)
+          Sub a b -> Sub (swapped w new a) (swapped w new b)
+          Mul a b -> Mul (swapped w new a) (swapped w new b)
+          Div a b -> Div (swapped w new a) (swapped w new b)
+          Pow a n -> Pow (swapped w new a) n
+          _ -> t
 
 -- | Why no value is known that satisfies the assumptions and these conditions,
 -- or 'Nothing' if there is one. Exact in one variable for assumptions made of
@@ -76,7 +188,7 @@ isShown c cond = follows c cond || (case cond of { Within k _ _ inner -> k `notE
 speaksOf :: Claim -> [Condition] -> Maybe String
 speaksOf c open
   | Just d <- decided = if d then Nothing else Just never
-  | found = Nothing
+  | found || hasWitness (claimVariables c) facts needs = Nothing
   | impossible = Just never
   | otherwise = Just "no value was found at which the assumptions hold and both sides are defined; perhaps the claim says nothing"
   where

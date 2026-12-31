@@ -3,7 +3,10 @@
 -- files, in the folder for temporary files.
 module FilesSpec (tests) where
 
+import Control.Concurrent (forkIO, modifyMVar, modifyMVar_, newEmptyMVar, newMVar, putMVar, readMVar, takeMVar, threadDelay)
 import Control.Exception (IOException, bracket, try)
+import Control.Monad (forM)
+import Data.List (isSuffixOf)
 import Foreign.C.String (CString, withCString)
 import Foreign.C.Types (CInt (..))
 import System.Environment (lookupEnv)
@@ -95,7 +98,7 @@ withOldAnswers (told, ending) use = withBytes "" (\path -> do
       quoted = "\"" ++ [ if ch == '/' && windowsHere then '\\' else ch | ch <- path ] ++ ".lean\"" ++ told
       answers = [ (project ++ "/work/claim.json", proofOf "attempt1"), (project ++ "/work/claim.err", ""), (project ++ "/work/version.txt", "Lean (version 9.9.9)") ]
       run c = () <$ withCString c c_system
-      emptied = mapM (\f -> withCString f c_remove) ((project ++ "/work/claim.lean") : map fst answers)
+      emptied = mapM (\f -> withCString f c_remove) ([project ++ "/work/claim.lean", project ++ "/work/typedgp.lock"] ++ map fst answers)
   run ("mkdir " ++ quoted ++ " && mkdir " ++ quoted ++ (if windowsHere then "\\work" else "/work"))
   bracket (mapM (\(f, t) -> writeFile f t) answers) (const (emptied >> elsewhere run path >> run ("rmdir " ++ quoted ++ (if windowsHere then "\\work" else "/work") ++ " && rmdir " ++ quoted)))
     (const (use (LeanSetup "no-such-lean" project))))
@@ -128,9 +131,22 @@ falseClaimProved setup = case parseClaim "forall x : real. x > x + 1" of
     r <- runLean setup "claim" file
     pure (either (const False) (any outcomeProved . judgeFile file) r)
 
+setupA :: LeanSetup
+setupA = LeanSetup "bin/lean" "C:/my lean"
+
+folders :: [FilePath]
+folders = ["p/q", ".lake/build"]
+
 tests :: IO [(String, Bool)]
 tests = mapM (\(name, t) -> (,) name . either (const False :: IOException -> Bool) id <$> try t)
-  [ ("an update keeps the old entries and adds the new one", withBytes good (\p -> do
+  -- How Lean is started (W27).
+  [ ("the command for Windows", pure (leanCommand WindowsShell setupA folders ["--json", "work/a.lean"] "work/a.json" (Just "work/a.err")
+      == "cd /d \"C:\\my lean\" && set \"LEAN_PATH=p\\q;.lake\\build\" && \"bin\\lean\" --json \"work\\a.lean\" > \"work\\a.json\" 2> \"work\\a.err\""))
+  , ("the command for Linux and macOS", pure (leanCommand PosixShell setupA folders ["--json", "work/a.lean"] "work/a.json" (Just "work/a.err")
+      == "cd -- 'C:/my lean' && LEAN_PATH='p/q:.lake/build' 'bin/lean' --json 'work/a.lean' > 'work/a.json' 2> 'work/a.err'"))
+  , ("errors with the output, where no file is given for them", pure (all (\sh -> " 2>&1" `isSuffixOf` leanCommand sh setupA folders ["--version"] "work/v" Nothing) [WindowsShell, PosixShell]))
+  , ("a quote in a folder's name does not end the name", pure (makeFolder PosixShell "it's; rm $x" == "mkdir -p -- 'it'\\''s; rm $x' 2> /dev/null"))
+  , ("an update keeps the old entries and adds the new one", withBytes good (\p -> do
       r <- update p
       after <- openRegistry p
       pure (r == Right () && fmap fileEntries after == Right [one, two])))
@@ -178,6 +194,26 @@ tests = mapM (\(name, t) -> (,) name . either (const False :: IOException -> Boo
       done <- clearAway ["no-such-old-file.tmp", p, "no-such-old-file.tmp", q]
       after <- mapM readUtf8File [p, q]
       pure (done == Right () && after == [Missing, Missing]))))
+  -- Two runs that use Lean in one project folder (W48).
+  , ("work under one lock is done by one at a time, and by all", withBytes "" (\p -> do
+      inside <- newMVar (0 :: Int)
+      worst <- newMVar (0 :: Int)
+      done <- forM [1 .. 6 :: Int] (\i -> do
+        end <- newEmptyMVar
+        _ <- forkIO (do
+          r <- whileAlone (p ++ ".lock") (do
+            now <- modifyMVar inside (\n -> pure (n + 1, n + 1))
+            modifyMVar_ worst (pure . max now)
+            threadDelay 20000
+            modifyMVar_ inside (pure . subtract 1)
+            pure i)
+          putMVar end r)
+        pure end)
+      rs <- mapM takeMVar done
+      most <- readMVar worst
+      _ <- clearAway [p ++ ".lock"]
+      pure (rs == map Right [1 .. 6] && most == 1)))
+  , ("a lock that cannot be made is an error, not a wait for ever", (either (const True) (const False)) <$> whileAlone "no-such-folder/x/y.lock" (pure ()))
   , ("an old answer is not Lean's when the shell reads its folder's name otherwise", withOldAnswers noEntry (fmap not . falseClaimProved))
   , ("an old answer is not Lean's when its file cannot be written", withOldAnswers plainFolder (\s ->
       readOnly (setupProject s ++ "/work/claim.json") (not <$> falseClaimProved s)))

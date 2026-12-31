@@ -58,6 +58,10 @@ import qualified ResultsSpec
 import qualified SimplifySpec
 import qualified SpectralSpec
 import qualified UncertaintySpec
+import qualified TimedSpec
+import qualified ChainSpec
+import qualified RangeSpec
+import qualified WitnessSpec
 import qualified ZetaSpec
 
 -- | A named group of named assertions.
@@ -110,6 +114,9 @@ suites files =
   , ("Dynamics",             DynamicsSpec.tests)
   , ("Discovery",            DiscoverySpec.tests)
   , ("Zeta",                 ZetaSpec.tests)
+  , ("Range",                RangeSpec.tests)
+  , ("Witness",              WitnessSpec.tests)
+  , ("Chain / Reliable",     ChainSpec.tests)
   ]
 
 -- | With no arguments, every suite runs. @K N@ runs only every N-th suite
@@ -118,12 +125,20 @@ suites files =
 main :: IO ()
 main = do
   args <- getArgs
-  files <- FilesSpec.tests
+  -- The suite that watches the clock belongs to the last shard alone.
+  let timed = fmap (\ts -> [("Timed", ts)]) TimedSpec.tests
   case map reads args of
-    [] -> runSuites (suites files)
-    [[(k, "")], [(n, "")]] | n >= 1, k >= 1, k <= n ->
-      runSuites [s | (i, s) <- zip [0 :: Int ..] (suites files), i `mod` n == k - 1]
+    [] -> do { files <- FilesSpec.tests; more <- timed; runSuites (suites files ++ more) }
+    [[(k, "")], [(n, "")]] | n >= 1, k >= 1, k <= n -> do
+      more <- if k == n then timed else return []
+      -- The tests that make files are run by one process only: Windows gives
+      -- the name of a temporary file again as soon as it is free.
+      files <- if any ((== "Files") . fst) (share k n (suites [])) then FilesSpec.tests else return []
+      runSuites (share k n (suites files) ++ more)
     _ -> putStrLn "usage: typedgp-test [SHARD SHARDS]" >> exitFailure
+
+share :: Int -> Int -> [Suite] -> [Suite]
+share k n ss = [ s | (i, s) <- zip [0 :: Int ..] ss, i `mod` n == k - 1 ]
 
 runSuites :: [Suite] -> IO ()
 runSuites chosen = do

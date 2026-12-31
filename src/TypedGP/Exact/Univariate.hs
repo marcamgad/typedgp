@@ -17,6 +17,7 @@ module TypedGP.Exact.Univariate
   , decideUnivariate
   , Decision (..)
   , realRoots
+  , rationalRoots
   , Root (..)
   ) where
 
@@ -112,6 +113,8 @@ squarefree p
 toRatFun :: String -> Term -> Maybe RatFun
 toRatFun v t = case t of
   Num r -> Just ([r], [1])
+  -- A number written as a large power, such as 7^806.
+  Pow a k | abs k > 64, null (termVariables a) -> (\r -> ([r], [1])) <$> exactValue [] t
   Var w | w == v -> Just ([0, 1], [1])
   Neg a -> (\(p, q) -> (map negate p, q)) <$> go a
   Add a b -> combine pAdd a b
@@ -239,6 +242,30 @@ realRoots p0
           | otherwise = gapAround (spare - cost (mid - g)) (g / 2)
     -- No end of an interval is ever a root: the first ends are beyond
     -- Cauchy's bound, and the ends made around an exact root are chosen so.
+
+-- | Every rational root; 'Nothing' if that would take too much. With whole
+-- coefficients and L the first of them, L times a rational root is a whole number
+-- (it is a root of a polynomial that begins with 1), so each root is enclosed until
+-- one whole number at most is left for it.
+rationalRoots :: Poly -> Maybe [Rational]
+rationalRoots p0
+  | degree p0 <= 0 || degree p0 > 24 = if degree p0 == 0 then Just [] else Nothing
+  | [c, b, a] <- trim p0 = Just (maybe [] (\s -> nub [(s - b) / (2 * a), (negate s - b) / (2 * a)]) (rationalRoot (b * b - 4 * a * c)))
+  | [b, a] <- trim p0 = Just [negate b / a]
+  | otherwise = concat <$> (realRoots p0 >>= mapM (rational (4 * valueBits)))
+  where
+    whole = squarefree (trim p0)
+    l = abs (lead (primitive whole))
+    sign = signOf whole
+    rational fuel r = case r of
+      ExactRoot q -> Just [q]
+      Between a b
+        | fuel <= (0 :: Int) -> Nothing
+        | (b - a) * l < 1 -> Just [ q | k <- [ceiling (a * l) .. floor (b * l) :: Integer], let q = fromInteger k / l, sign q == 0 ]
+        | sign m == 0 -> Just [m]
+        | sign m == sign a -> rational (fuel - 1) (Between m b)
+        | otherwise -> rational (fuel - 1) (Between a m)
+        where m = (a + b) / 2
 
 -- | Is a root of the polynomial @whole@, which @h@ divides into, a root of
 -- @h@ too? @whole@ has only that root in the interval, so @h@ vanishes there

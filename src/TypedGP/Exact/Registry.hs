@@ -46,6 +46,8 @@ module TypedGP.Exact.Registry
   , refreshWarnings
   , advance
   , audit
+  , leanNotAsked
+  , triedAlready
   , auditWith
   , auditRegistry
   , auditRegistryWith
@@ -73,7 +75,7 @@ module TypedGP.Exact.Registry
 
 import Control.Monad (foldM)
 import Data.Char (GeneralCategory (..), generalCategory)
-import Data.List (isPrefixOf, nub, sort, stripPrefix, tails)
+import Data.List (isInfixOf, isPrefixOf, nub, sort, stripPrefix, tails)
 import Data.Ratio (denominator, numerator, (%))
 import Data.Word (Word64)
 
@@ -325,16 +327,19 @@ formalisationOf history = case [ ev | Event _ _ ev@Formal {} _ <- history ] of
       _ -> False
 
 -- | Try to prove in Lean every entry that is neither refuted nor already
--- formally verified, in one run of Lean, and record the outcome.
+-- formally verified, in one run of Lean, and record the outcome. Not one that
+-- the same Lean and Mathlib have failed to prove with all of today's tactics.
 formalise :: L.LeanSetup -> [Entry] -> IO (Either String [Entry])
 formalise setup es = do
-  let open = [ (entryId e, c) | e <- es, entryStatus e `notElem` [Refuted, FormallyVerified], Right c <- [parseClaim (entryStatement e)] ]
-      file = L.buildFile open L.tactics
-  if null open then pure (Right es) else do
+  let unproved = [ e | e <- es, entryStatus e `notElem` [Refuted, FormallyVerified] ]
+  if null unproved then pure (Right es) else do
     version <- L.leanVersion setup
     mathlib <- L.mathlibRevision setup
-    result <- L.runLean setup "registry" file
-    pure (fmap (\msgs -> map (update version mathlib (L.judgeFile file msgs)) es) result)
+    let open = [ (entryId e, c) | e <- unproved, not (triedAlready version mathlib e), Right c <- [parseClaim (entryStatement e)] ]
+        file = L.buildFile open L.tactics
+    if null open then pure (Right es) else do
+      result <- L.runLean setup "registry" file
+      pure (fmap (\msgs -> map (update version mathlib (L.judgeFile file msgs)) es) result)
   where
     update version mathlib outcomes e = case [ o | o <- outcomes, L.attemptClaim (L.outcomeAttempt o) == entryId e ] of
       [] -> e
@@ -346,6 +351,12 @@ formalise setup es = do
     lastError os = case [ err | Just err <- map L.outcomeError os ] of
       [] -> Nothing
       errs -> Just (last errs)
+
+-- | Does a note say that this Lean with this Mathlib failed with every tactic?
+triedAlready :: String -> String -> Entry -> Bool
+triedAlready version mathlib e = version /= "unknown" && or
+  [ failedNote m == Just (map L.tacticName L.tactics) && (" tactics proved it (" ++ version ++ ", Mathlib " ++ mathlib ++ ")") `isInfixOf` m
+  | Event _ _ (Attempt m) _ <- entryHistory e ]
 
 -- | What Lean says today about recorded proofs.
 data LeanRun
@@ -423,6 +434,10 @@ runJobs setup jobs = do
   if null jobs then pure (Right (Ran [])) else
     fmap (Ran . map answer . L.judgeFile file) <$> L.runLean setup "recheck" file
 
+-- | How the problem of a Lean proof begins that would need Lean to be checked.
+leanNotAsked :: String
+leanNotAsked = "a Lean proof was not checked again, and the record alone shows nothing"
+
 -- | Everything wrong with an entry; empty if it is sound. A recorded Lean proof
 -- is a problem here, since Lean was not run.
 audit :: Entry -> [String]
@@ -444,7 +459,7 @@ auditWith run e = case parseClaim (entryStatement e) of
     rulesProblems = nub [ "its evidence names rules this program does not know: " ++ show n
                         | ev <- entryHistory e, Just n <- [rulesOf (eventTool ev)], n /= show rulesNumber ]
     formalProblems = [ "the formalisation reads " ++ show (entryFormal e) ++ " but the history gives " ++ show (formalisationOf (entryHistory e)) | entryFormal e /= formalisationOf (entryHistory e) ]
-    warningProblems = [ "its warnings read " ++ show (entryWarnings e) ++ " but should read " ++ show due ++ " (--investigate writes them)" | let due = warningsFor (entryStatement e) (entryStatus e), entryWarnings e /= due ]
+    warningProblems = [ "its warnings read " ++ show (entryWarnings e) ++ " but should read " ++ show due ++ " (--refresh writes them)" | let due = warningsFor (entryStatement e) (entryStatus e), entryWarnings e /= due ]
     statementProblems c = [ "the statement is not in standard form; it reads back as: " ++ renderClaim c | renderClaim c /= entryStatement e ]
       ++ [ "the meanings given for its symbols are not those TypedGP gives" | sort (entrySymbols e) /= sort (symbolsOf c) ]
     replayProblems = replay e
@@ -496,7 +511,7 @@ auditWith run e = case parseClaim (entryStatement e) of
           [] -> ["a note that Lean failed was not checked again: Lean gave no answer for " ++ t]
           as -> take 1 [ "a note says that Lean failed, but Lean proves it by " ++ t | Right ax <- as, all (`elem` L.standardAxioms) ax ] | t <- ts ]
     leanProblems st t ax = case run of
-      NotRun -> ["a Lean proof was not checked again, and the record alone shows nothing; use --audit --recheck"]
+      NotRun -> [leanNotAsked ++ "; use --audit --recheck"]
       Ran answers -> case [ a | (st', t', a) <- answers, st' == st, t' == t ] of
         [] -> ["a Lean proof was not checked again: Lean gave no answer for it"]
         as | Left why : _ <- [ a | a@(Left _) <- as ] -> ["Lean does not prove it: " ++ why]

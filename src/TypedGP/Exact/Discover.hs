@@ -130,7 +130,7 @@ points = [-2.7, -1.3, -0.6, -0.15, 0, 0.35, 0.8, 1, 1.45, 2.2, 3.1, 4.6]
 -- | Value at a point, or Nothing outside the domain.
 evalDouble :: Double -> Term -> Maybe Double
 evalDouble v t = case t of
-  Num q -> Just (fromRational q)
+  Num q -> finite (fromRational q)
   Pi -> Just pi
   Euler -> Just (exp 1)
   Var _ -> Just v

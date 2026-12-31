@@ -44,7 +44,7 @@ import Data.List (nub)
 import Data.Maybe (isJust, mapMaybe)
 import Data.Ratio (denominator, numerator)
 
-import TypedGP.Exact.Limits (certificateWork)
+import TypedGP.Exact.Limits (bitsOf, certificateWork)
 import TypedGP.Exact.Normal (Condition (..), Outcome (..), compareTerms, conditionVariables, conditionsOf, normalForms, replaceInCondition)
 import TypedGP.Exact.Poly
 import TypedGP.Exact.Term
@@ -393,7 +393,9 @@ solve a b = go (0 :: Int) basis0 rows0 cost0
                   eliminate row = let f = atIx j row in if f == 0 then row else zipWith (\x y -> x - f * y) row prow'
                   rows' = [ if i == r then prow' else eliminate row | (i, row) <- zip [0 ..] rows ]
                   basis' = [ if i == r then j else bi | (i, bi) <- zip [0 ..] basis ]
-              in go (iter + m * (n + m + 1)) basis' rows' (eliminate cost)
+                  -- A cell of long numbers counts as several.
+                  long = maximum (0 : map bitsOf prow') `div` 256
+              in go (iter + m * (n + m + 1) * (1 + long * (4 + long))) basis' rows' (eliminate cost)
     atIx j r = case drop j r of
       (x : _) -> x
       [] -> 0

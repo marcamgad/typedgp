@@ -12,10 +12,13 @@
 -- that it is being called repeatedly.
 module Main (main) where
 
-import Control.Monad (forM, forM_, unless, when)
+import Control.Monad (foldM, forM, forM_, unless, when)
 import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
+import Data.Maybe (isJust)
+import Control.Exception (evaluate)
+import System.Timeout (timeout)
 import Data.Ratio (denominator, numerator)
-import Data.List (intercalate, isInfixOf, nub, sortOn)
+import Data.List (intercalate, isInfixOf, isPrefixOf, nub, sortOn)
 import Data.Word (Word64)
 import GHC.Clock (getMonotonicTime)
 import Numeric (showFFloat)
@@ -54,6 +57,7 @@ import TypedGP.Data.Dataset
   , datasetPoints
   , datasetVariables
   , datasetSize
+  , datasetTargetSpread
   , kFoldSplits
   , parseDataset
   , parseDouble
@@ -77,7 +81,7 @@ import TypedGP.Exact.Check (checkWith, renderVerdict)
 import TypedGP.Exact.Registry
 import TypedGP.Exact.RegistryFile
 import TypedGP.Exact.Lean (LeanSetup (..), Outcome (..), Attempt (..), buildFile, judgeFile, leanStatement, leanVersion, mathlibRevision, runLean, tactics, zetaTactics)
-import TypedGP.Exact.Limits (budgetLimit, claimAllocation, claimSeconds, tooMuch, withinWork)
+import TypedGP.Exact.Limits (budgetLimit, claimAllocation, tooMuch, withinWork)
 import TypedGP.Exact.Search (defaultBudget)
 import qualified TypedGP.Exact.Recurrence as Rec
 import TypedGP.Exact.Standing (prove, renderAnswer, renderLean)
@@ -86,7 +90,7 @@ import TypedGP.Exact.Complex (CBall (..), exactC)
 import qualified TypedGP.Exact.Zeta as Z
 import qualified TypedGP.Exact.Discover as D
 import TypedGP.Files (Found (..), replaceFile)
-import TypedGP.Exact.Term (exactValue, parseClaim, parseTerm, renderClaim)
+import TypedGP.Exact.Term (Term (Num), exactValue, parseClaim, parseTerm, renderClaim, renderTerm)
 import TypedGP.Dynamics
   (Dynamics (..), discoverDynamics, discoverInvariant, mkSeries, renderDynamics)
 import TypedGP.Fields (discoverField, mkField, renderField)
@@ -118,6 +122,9 @@ import TypedGP.Report
   , reportJson
   , renderReportText
   )
+import TypedGP.Chain
+import TypedGP.Reliable (doubts)
+import TypedGP.Timed (Timed (..), timedSearch)
 import TypedGP.Compare (renderVersus, versus, versusJson)
 import TypedGP.Consensus
   (Consensus (..), consensus, consensusJson, renderConsensusText)
@@ -128,6 +135,8 @@ import TypedGP.Uncertainty (BootstrapResult, bootstrapConstants)
 data Options = Options
   { optConfig :: !Config
   , optSeed :: !Word64
+  , optTimeLimit :: !(Maybe Double)
+    -- ^ Seconds for one search; none by default.
   , optDataFile :: !(Maybe FilePath)
   , optSamples :: !Int
   , optSampleRange :: !(Double, Double)
@@ -158,6 +167,8 @@ data Options = Options
   , optLean :: !(Maybe String)
   , optFormalise :: !Bool
   , optDiscover :: !Bool
+  , optCertify :: !Bool
+    -- ^ From the table to statements checked by Lean.
   , optRecheck :: !Bool
   , optLeanBin :: !FilePath
   , optLeanProject :: !FilePath
@@ -185,6 +196,7 @@ defaultOptions :: Options
 defaultOptions = Options
   { optConfig          = defaultConfig
   , optSeed            = 1
+  , optTimeLimit       = Nothing
   , optDataFile        = Nothing
   , optSamples         = 60
   , optSampleRange     = (-3.0, 3.0)
@@ -212,6 +224,7 @@ defaultOptions = Options
   , optLean            = Nothing
   , optFormalise       = False
   , optDiscover        = False
+  , optCertify         = False
   , optRecheck         = False
   , optLeanBin            = "lean"
   , optLeanProject     = "lean"
@@ -335,18 +348,30 @@ run checkpoint opts
   | optInvestigate opts = runInvestigate opts
   | optDynamics opts = runDynamics opts
   | optField opts = runField opts
+  | Just seconds <- optTimeLimit opts, not (seconds > 0) || isInfinite seconds = failWith "--time-limit needs a number of seconds above 0"
   | otherwise = do
-  loaded <- loadDataset opts
+  begun <- getMonotonicTime
+  -- Reading the table counts, too.
+  loaded <- case optTimeLimit opts of
+    Nothing -> loadDataset opts
+    Just seconds -> maybe (Left "the table could not be read within the time limit") id
+      <$> timeout (ceiling (min 1.0e12 (1000000 * seconds))) (loadDataset opts >>= \r -> evaluate (either length (length . show . datasetTargetSpread) r) >> pure r)
   case loaded of
     Left problem -> failWith problem
     Right dataset
+      | Just _ <- optTimeLimit opts
+      , isJust checkpoint || isJust (optUnits opts) || isJust (optStudy opts) || isJust (optCompare opts) || optCertify opts || optNested opts || optCvFolds opts > 1 || optTrials opts > 1
+          || optConsensus opts > 1 || optCheckpointEvery opts > 0 || cfgBootstrapSamples (optConfig opts) > 0 ->
+          failWith "--time-limit is for one plain search; it does not go with the options that search again or do more afterwards"
       | optDumpData opts   -> putStr (renderDataset dataset)
+      | optCertify opts -> runCertify opts dataset
       | Just units <- optUnits opts -> runWithUnits opts units dataset
       | Just path <- optStudy opts -> runStudy opts path dataset
       | optNested opts -> runNested opts dataset
       | optCvFolds opts > 1 -> runCrossValidation opts dataset
       | optTrials opts > 1  -> runTrials opts dataset
       | optConsensus opts > 1 -> runConsensus opts dataset
+      | Just seconds <- optTimeLimit opts -> runTimed begun seconds opts dataset
       | otherwise           -> runOnce checkpoint opts dataset
 
 -- | A claim, decided exactly where possible.
@@ -375,7 +400,7 @@ settled = settledIn 1
 
 -- | The same with so many times the limits.
 settledIn :: Int -> [String] -> IO (Maybe [String])
-settledIn times ls = withinWork (fromIntegral times * claimAllocation) (times * claimSeconds) (length (concat ls) `seq` ls)
+settledIn times ls = withinWork (fromIntegral times * claimAllocation) (length (concat ls) `seq` ls)
 
 -- | An entry worked out to the end, the same way.
 settledEntry :: Entry -> IO (Maybe Entry)
@@ -478,16 +503,53 @@ runConjecture opts text = case parseClaim text of
         let es = fileEntries file
             existing = findEntry (renderClaim claim) es
             entry = maybe (newEntry (nextId es) (optOrigin opts) (optRelated opts) claim) id existing
+        -- What is in the file counts only if its checks can be made again. This is
+        -- asked of the entry as it stands: one made again would hide what was wrong.
+        wrong <- maybe (pure []) (\e -> doubted opts file [e]) existing
+        unless (null wrong) (leftAlone wrong >> exitFailure)
         done <- settledEntry (investigate (optBudget opts) (optSeed opts) claim entry)
         case done of
          Nothing -> failWith ("nothing was recorded: " ++ tooMuch)
          Just entry' -> do
-          let es' = case existing of
-                Just _ -> [ if entryId e == entryId entry then entry' else e | e <- es ]
-                Nothing -> es ++ [entry']
-          save opts file es'
-          mapM_ putStrLn (renderEntry entry')
-          putStrLn ("Saved in " ++ optRegistry opts ++ "."))
+            let es' = case existing of
+                  Just _ -> [ if entryId e == entryId entry then entry' else e | e <- es ]
+                  Nothing -> es ++ [entry']
+            save opts file es'
+            mapM_ putStrLn (renderEntry entry')
+            putStrLn ("Saved in " ++ optRegistry opts ++ "."))
+
+-- | Those of these entries that the audit would not confirm, and why: with
+-- @--recheck@ Lean is asked again, without it no Lean proof is confirmed. Every
+-- command that shows a status from a file, or builds on one, asks this first.
+doubted :: Options -> RegistryFile -> [Entry] -> IO [(Entry, [String])]
+doubted opts file es = do
+  ran <- if optRecheck opts then recheck (leanSetup opts) es else pure (Right NotRun)
+  case ran of
+    Left why -> failWith why >> exitFailure
+    Right leanRun -> do
+      found <- forM es (auditEntry leanRun)
+      pure [ (e, ps) | (e, own) <- zip es found, let ps = own ++ inFile e, not (null ps) ]
+  where
+    old = fileEntries file
+    filed = if null old then [] else auditFileGiven (map (const []) old) (fileJson file) old
+    inFile e = [ why | (i, why) <- filed, i `elem` ["registry", entryId e] ]
+
+-- | Say that these entries were not touched, without the status they claim. Those
+-- that only wait for Lean are counted together.
+leftAlone :: [(Entry, [String])] -> IO ()
+leftAlone all' = do
+  let waiting (_, ps) = all (leanNotAsked `isPrefixOf`) ps
+      wrong = if length all' == 1 then all' else filter (not . waiting) all'
+      others = length all' - length wrong
+  when (others > 0) (putStrLn (show others ++ " entries with a Lean proof are NOT CONFIRMED: Lean was not asked again. That takes --recheck."))
+  unless (null wrong) $ do
+   forM_ wrong (\(e, ps) -> do
+     putStrLn (printable (entryId e) ++ "  NOT CONFIRMED         " ++ printable (entryStatement e))
+     mapM_ (putStrLn . ("  " ++) . printable) ps)
+   putStrLn "Left as it was in the file. --audit says more, and --refresh makes its checks again."
+
+printable :: String -> String
+printable = map (\ch -> if ch < ' ' || ch == '\DEL' then '?' else ch)
 
 -- | Make every entry's evidence again. Exit status 1 if anything is wrong, also
 -- if a recorded Lean proof was not checked again.
@@ -533,7 +595,6 @@ runAudit opts = withExisting opts openRegistry (\file -> do
           exitFailure)
   where
     padTo n t = t ++ replicate (max 2 (n - length t)) ' '
-    printable = map (\ch -> if ch < ' ' || ch == '\DEL' then '?' else ch)
 
 -- | An entry's problems. Each has its own limit, by the number of checks to
 -- make again; one that is given up is not confirmed.
@@ -558,7 +619,7 @@ runRefresh opts = withExisting opts openForUpdate (\file -> do
         if null problems then pure (e, Nothing) else do
           answer <- timed e (refresh (optBudget opts) (optSeed opts) versions leanRun e)
           pure (case answer of
-            Right e' -> (e', Just ("  " ++ statusName (entryStatus e) ++ " -> " ++ statusName (entryStatus e')))
+            Right e' -> (e', Just ("  NOT CONFIRMED -> " ++ statusName (entryStatus e')))
             Left why -> (e, Just ("  NOT CONFIRMED, left as it was: " ++ why))))
       let es' = map fst done
           left = [ () | (e, (e', Just _)) <- zip es done, e == e' ]
@@ -599,14 +660,18 @@ runLeanClaim opts text = case parseClaim text of
 runFormalise :: Options -> IO ()
 runFormalise opts = withExisting opts openForUpdate (\file -> do
       let es = fileEntries file
-      result <- formalise (leanSetup opts) es
+      wrong <- doubted opts file es
+      let skipped = map (entryId . fst) wrong
+      result <- formalise (leanSetup opts) [ e | e <- es, entryId e `notElem` skipped ]
       case result of
         Left why -> failWith why
-        Right es' -> do
-          save opts file es'
+        Right done -> do
+          let es' = [ maybe e id (lookup (entryId e) [ (entryId d, d) | d <- done ]) | e <- es ]
+          when (es' /= es) (save opts file es')
           mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b) ++ "; " ++ entryFormal b))
             [ (a, b) | (a, b) <- zip es es', a /= b ]
-          putStrLn ("Saved in " ++ optRegistry opts ++ "."))
+          putStrLn (if es' == es then "Nothing changed." else "Saved in " ++ optRegistry opts ++ ".")
+          unless (null wrong) (leftAlone wrong >> exitFailure))
 
 -- | Phase 4: search for identities and inequalities, and record the survivors.
 runDiscover :: Options -> IO ()
@@ -633,8 +698,7 @@ runDiscover opts = withRegistry opts openForUpdate (\file -> do
       save opts file es'
       putStrLn (show (length es' - length es) ++ " new entries saved in " ++ optRegistry opts ++ "."))
 
--- | Investigate again every entry that is neither proved nor refuted, and
--- write the warnings of every proved one.
+-- | Investigate again every entry that is confirmed and neither proved nor refuted.
 runInvestigate :: Options -> IO ()
 runInvestigate opts = withExisting opts openForUpdate (\file -> do
       let es = fileEntries file
@@ -642,12 +706,17 @@ runInvestigate opts = withExisting opts openForUpdate (\file -> do
           again e = case parseClaim (entryStatement e) of
             Right c | open e -> investigate (optBudget opts) (optSeed opts) c e
             _ -> e
-      results <- forM es (\e -> maybe (e, True) (\e' -> (e', False)) <$> settledEntry (refreshWarnings (again e)))
+      -- Asked of the entries as they stand: one made again would hide what was wrong.
+      wrong <- doubted opts file es
+      let skipped = map (entryId . fst) wrong
+      results <- forM es (\e -> if entryId e `elem` skipped then pure (e, False)
+        else maybe (e, True) (\e' -> (e', False)) <$> settledEntry (again e))
       let es' = map fst results
-      save opts file es'
-      mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b))) [ (a, b) | (a, b) <- zip es es', open a ]
+      when (es' /= es) (save opts file es')
+      mapM_ (\(a, b) -> putStrLn (entryId b ++ "  " ++ statusName (entryStatus a) ++ " -> " ++ statusName (entryStatus b))) [ (a, b) | (a, b) <- zip es es', open a, entryId a `notElem` skipped ]
       mapM_ (\e -> putStrLn (entryId e ++ "  left as it was: " ++ tooMuch)) [ e | (e, True) <- results ]
-      putStrLn ("Saved in " ++ optRegistry opts ++ "."))
+      putStrLn (if es' == es then "Nothing changed." else "Saved in " ++ optRegistry opts ++ ".")
+      unless (null wrong) (leftAlone wrong >> exitFailure))
 
 -- | Equations of motion. The file holds the time and then the states.
 runDynamics :: Options -> IO ()
@@ -800,6 +869,101 @@ syntheticDataset opts = fst (sampleDataset variables range count noisyTarget see
 
 -- Single run -----------------------------------------------------------------
 
+-- | One command from a table to statements about its law that Lean has checked.
+runCertify :: Options -> Dataset -> IO ()
+runCertify opts dataset = do
+  say "1. The search, on all rows and twice on seven tenths of them"
+  case mapM searchOn [(training, 0), (part 1, 1), (part 2, 2)] of
+    Left problem -> failWith problem
+    Right results@(first : others) -> do
+      let law = erBestSimplified first
+      mapM_ (putStrLn . ("   " ++) . pretty . erBestSimplified) results
+      case doubts dataset law of
+        why@(_ : _) -> refuse (concatMap (++ " ") why)
+        [] | not (all (sameNumbers training law . erBestSimplified) others) ->
+               refuse "Repeated searches do not agree on one law."
+           | otherwise -> either refuse (certified first) (exactLaw training law (erConstants first))
+    Right [] -> failWith "no search was made"
+  where
+    cfg = optConfig opts
+    (training, kept, seed0) = prepareSplit cfg (optSeed opts) dataset
+    part k = let (_, rest, _) = splitDataset 0.7 (mkSeed (optSeed opts + k)) training in rest
+    searchOn (rows, k) = evolveOn cfg rows kept (StartFresh (if k == 0 then seed0 else mkSeed (optSeed opts + k)))
+    say = putStrLn
+    refuse why = do
+      putStrLn ("REFUSED: " ++ why)
+      putStrLn "Nothing was recorded and nothing proved."
+      exitFailure
+
+    certified first law = withRegistry opts openForUpdate (\file -> do
+      say "2. The law with exact fractions"
+      putStrLn ("   " ++ renderTerm (elTerm law))
+      forM_ (elFractions law) (\f -> putStrLn ("   " ++ show (frFound f) ++ " became " ++ renderTerm (Num (frTaken f))
+        ++ ", the simplest between " ++ show (frLow f) ++ " and " ++ show (frHigh f)))
+      putStrLn ("   error on the rows " ++ fixed 6 (elErrorAfter law) ++ ", before " ++ fixed 6 (elErrorBefore law)
+        ++ maybe "" (\h -> "; on rows kept apart " ++ fixed 6 h) (erHoldoutError first))
+      let es = fileEntries file
+          origin = "certified from " ++ maybe "the built-in table" id (optDataFile opts) ++ ", " ++ show (datasetSize dataset) ++ " rows, fingerprint "
+            ++ show (datasetFingerprint dataset) ++ ", seed " ++ show (optSeed opts) ++ ": " ++ renderTerm (elTerm law)
+          add (acc, mine) (name, claim) = do
+            let old = findEntry (renderClaim claim) acc
+                entry = maybe (newEntry (nextId acc) origin (optRelated opts) claim) id old
+            done <- settledEntry (investigate (optBudget opts) (optSeed opts) claim entry)
+            pure (case done of
+              Nothing -> (acc, mine ++ [(name, claim, Nothing)])
+              Just e -> (maybe (acc ++ [e]) (const [ if entryId x == entryId e then e else x | x <- acc ]) old, mine ++ [(name, claim, Just (entryId e))]))
+      -- Statements that are in the registry already, perhaps as proved.
+      let known = [ e | (_, claim) <- statements training (elTerm law), Just e <- [findEntry (renderClaim claim) es] ]
+      wrong <- doubted opts { optRecheck = True } file known
+      unless (null wrong) (leftAlone wrong >> refuse "The registry already holds statements about this law that are not confirmed.")
+      say "3. Statements about it, with a search for counterexamples"
+      (es', mine) <- foldM add (es, []) (statements training (elTerm law))
+      let ids = [ i | (_, _, Just i) <- mine ]
+      say "4. Lean"
+      ran <- formalise (leanSetup opts) [ e | e <- es', entryId e `elem` ids ]
+      let after = either (const []) id ran
+          es'' = [ maybe e id (lookup (entryId e) [ (entryId a, a) | a <- after ]) | e <- es' ]
+      case ran of
+        Left why -> putStrLn ("   Lean did not run: " ++ why)
+        Right _ -> pure ()
+      save opts file es''
+      verdicts <- forM mine (\(name, claim, i) -> do
+        let status = case [ entryStatus e | e <- es'', Just (entryId e) == i ] of
+              (s : _) -> Just s
+              [] -> Nothing
+        putStrLn ("   " ++ maybe "-" id i ++ "  " ++ name ++ ": " ++ maybe "too much work, not recorded" statusName status)
+        putStrLn ("      " ++ renderClaim claim)
+        pure status)
+      let proved = length (filter (== Just FormallyVerified) verdicts)
+      putStrLn (show proved ++ " of " ++ show (length verdicts) ++ " statements were proved in Lean. Saved in " ++ optRegistry opts ++ ".")
+      when (proved > 0) (putStrLn ("Lean checked " ++ (if proved == length verdicts then "these consequences" else "the statements marked as formally verified, consequences")
+        ++ " of the fitted formula. The data do not prove that nature obeys the formula."))
+      if proved == length verdicts && proved > 0 then exitSuccess else exitFailure)
+
+-- | One search that ends within so many seconds.
+runTimed :: Double -> Double -> Options -> Dataset -> IO ()
+runTimed begun seconds opts dataset = do
+      when (not (optQuiet opts) && optFormat opts == TextFormat) (mapM_ putStrLn (banner opts dataset))
+      startedAt <- getMonotonicTime
+      outcome <- timedSearch (max 0 (seconds - (startedAt - begun))) cfg training holdout searchSeed
+      finishedAt <- getMonotonicTime
+      case outcome of
+        Left problem -> failWith problem
+        Right Nothing -> failWith ("no formula was found within " ++ fixed 1 seconds ++ " seconds; allow more")
+        Right (Just t) -> do
+          let result = timedResult t
+              note = "The search ended at the time limit. This formula was found on " ++ show (timedRows t) ++ " of the " ++ show (datasetSize training)
+                ++ " training rows and judged on all. On a faster or slower computer the answer can be another one."
+              report = (buildReport cfg (optSeed opts) (finishedAt - startedAt) Nothing
+                result { erWarnings = erWarnings result ++ [ note | not (timedComplete t) ] }) { repDoubts = doubts dataset (erBestSimplified result) }
+          case optFormat opts of
+            TextFormat -> mapM_ putStrLn (renderReportText report)
+            JsonFormat -> putStrLn (encodeJson (reportJson report))
+          if erTargetReached result && null (repDoubts report) then exitSuccess else exitFailure
+  where
+    cfg = optConfig opts
+    (training, holdout, searchSeed) = prepareSplit cfg (optSeed opts) dataset
+
 runOnce :: Maybe Checkpoint -> Options -> Dataset -> IO ()
 runOnce resumed opts dataset = do
   when wantBanner (mapM_ putStrLn (banner opts dataset))
@@ -815,13 +979,13 @@ runOnce resumed opts dataset = do
         Right result -> do
           finishedAt <- getMonotonicTime
           let bootstrap = runBootstrap cfg training result
-              report = buildReport cfg (optSeed opts) (finishedAt - startedAt)
-                         bootstrap result
+              report = (buildReport cfg (optSeed opts) (finishedAt - startedAt)
+                         bootstrap result) { repDoubts = doubts dataset (erBestSimplified result) }
               compared = fmap (versus cfg training holdout (repExpr report)) hypothesis
           case optFormat opts of
             TextFormat -> mapM_ putStrLn (renderReportText report ++ inPieces (repExpr report) ++ maybe [] renderVersus compared)
             JsonFormat -> putStrLn (encodeJson (withField "comparison" (fmap versusJson compared) (reportJson report)))
-          if erTargetReached result then exitSuccess else exitFailure
+          if erTargetReached result && null (repDoubts report) then exitSuccess else exitFailure
  where
   cfg :: Config
   cfg = optConfig opts
@@ -1163,6 +1327,7 @@ parseArgs = go defaultOptions
       "--refresh"     -> go opts { optRefresh = True } rest
       "--formalise"   -> go opts { optFormalise = True } rest
       "--discover"    -> go opts { optDiscover = True } rest
+      "--certify"     -> go opts { optCertify = True } rest
       "--recheck"     -> go opts { optRecheck = True } rest
       "--allow-data-change" -> go opts { optAllowDataChange = True } rest
       "--no-simplify" -> go (overConfigIn opts (\c -> c { cfgSimplifyBest = False })) rest
@@ -1231,6 +1396,7 @@ applyFlag flag value opts = case flag of
   "--const-range"     -> rangeFlag (\r -> overConfig (\c -> c { cfgConstRange = r }))
   "--sample-range"    -> rangeFlag (\r o -> o { optSampleRange = r })
   "--samples"         -> intFlag (\n o -> o { optSamples = n })
+  "--time-limit"      -> dblFlag (\d o -> o { optTimeLimit = Just d })
   "--noise"           -> dblFlag (\d o -> o { optNoise = d })
   "--consensus"       -> intFlag (\n o -> o { optConsensus = n })
   "--trials"          -> intFlag (\n o -> o { optTrials = n })
@@ -1442,6 +1608,11 @@ usage =
   , ""
   , "RUN"
   , "  --seed N             PRNG seed (default: 1). Determines the run entirely."
+  , "  --time-limit S       Stop after S seconds, reading the table included, and"
+  , "                       show the best formula so far."
+  , "                       On a large table it searches a few rows first, then"
+  , "                       more, then all, and judges on all of them. The answer"
+  , "                       can then depend on the speed of the computer."
   , "  --consensus K        Search K times from different seeds, group the"
   , "                       results that are the same law, and show how often"
   , "                       each came back and where rivals disagree."
@@ -1486,6 +1657,12 @@ usage =
   , "                       and add those that survive refutation, the exact layer"
   , "                       and the redundancy checks to the registry as conjectures."
   , "                       Then --formalise tries Lean on them."
+  , "  --certify            From a table to statements that Lean has checked: find a"
+  , "                       law, twice more on parts of the rows, give it exact"
+  , "                       fractions, and try to prove where it is defined, its"
+  , "                       bounds, and in which inputs it rises or falls. Refuses"
+  , "                       if the law is not reliable. Recorded in --registry."
+  , "                       Exit status 0 only if Lean proved every statement."
   , "  --lean-bin PATH      The project's lean program (default: lean, from the path)."
   , "  --lean-project DIR   The Lean project with Mathlib (default: lean)."
   , "                       See docs/FORMAL_VERIFICATION_PROTOCOL.md."

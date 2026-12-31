@@ -29,8 +29,11 @@ proves t = unlines (renderAnswer (prove (claimOf t)))
 -- | Worked out in ten seconds; a normal answer takes one, on a computer that
 -- is doing nothing else.
 answered :: String -> Maybe String
-answered s = unsafePerformIO (timeout 10000000 (evaluate (length s `seq` s)))
-{-# NOINLINE answered #-}
+answered = answeredIn 10
+
+answeredIn :: Int -> String -> Maybe String
+answeredIn seconds s = unsafePerformIO (timeout (seconds * 1000000) (evaluate (length s `seq` s)))
+{-# NOINLINE answeredIn #-}
 
 both :: String -> [Maybe String]
 both t = [answered (checks t), answered (proves t)]
@@ -117,8 +120,10 @@ tests =
   [ ("a search on sums with fractional limits tries as many values as any other: " ++ t
     , fmap (isInfixOf "limit on work") (answered (checks t)) == Just False) | t <- fractional ]
   ++
-  [ ("work that asks for no memory is given up, too", unsafePerformIO (timeout 9000000 (withinWork (10 ^ (15 :: Int)) 1 (slow 1))) == Just Nothing)
-  , ("time in which the computer does something else is not counted", unsafePerformIO (withinWork (10 ^ (15 :: Int)) 1 (unsafePerformIO (threadDelay 2500000 >> pure 'a'))) == Just 'a') ]
+  -- No clock ends a check (W53), so that each check ends by itself.
+  [ ("ends by itself, and soon: " ++ t, answeredIn 60 (f t) /= Nothing) | (f, ts) <- [(checks, onceLongChecks), (proves, onceLongProofs)], t <- ts ]
+  ++
+  [ ("time in which the computer does something else is not counted", unsafePerformIO (withinWork (10 ^ (15 :: Int)) (unsafePerformIO (threadDelay 2500000 >> pure 'a'))) == Just 'a') ]
   ++
   [ ("property: terms with enormous powers called equal are equal (" ++ show (fst equalPairs) ++ " pairs, " ++ show (length (snd equalPairs)) ++ " wrong)", fst equalPairs > 100 && null (snd equalPairs)) ]
   ++
@@ -145,9 +150,16 @@ tests =
     nested = claimOf "forall n : nat. sum(i = 1 .. n, sum(j = 1 .. n, sum(k = 1 .. n, i * j * k))) >= 0"
     audited ev = answered (unlines (audit (record ev (newEntry "C-0001" "test" [] open))))
     refused = maybe False ("more than the 100000 that are tried again" `isInfixOf`)
-    given bytes x = unsafePerformIO (withinWork bytes 60 x)
-    slow :: Integer -> Integer
-    slow k = if k < 0 then k else slow (gcd (k * 3 + 1) (k * 5 + 7) + k)
+    given bytes x = unsafePerformIO (withinWork bytes x)
+
+-- | Work that a clock of 30 seconds once ended.
+onceLongChecks, onceLongProofs :: [String]
+onceLongChecks =
+  [ "forall nu : real. (nu - 1)*sum(j = 0..199, prod(k = 1..j, nu)) = nu^200 - 1"
+  , "forall m : real. m > 200 => 0 < prod(k = 1..200, (m - k))"
+  , "forall top : nat. top >= 0 => sum(h = 0..top, 10^(-1100)*h) = 10^(-1100)*top*(top + 1)/2" ]
+onceLongProofs =
+  [ "forall z kk : nat. sum(h = z..kk, 10^1124*(-(5/2)*h)) = sum(h = z + 1..kk, 10^1124*(-(5/2)*(z + kk - h)))" ]
 
 -- | Each of these ran for more than ten seconds before step C1.5.
 heavy :: [String]

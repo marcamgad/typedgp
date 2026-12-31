@@ -15,6 +15,7 @@ module TypedGP.Files
   , readUtf8File
   , replaceFile
   , clearAway
+  , whileAlone
   ) where
 
 import Control.Concurrent (threadDelay)
@@ -23,7 +24,7 @@ import Control.Monad (void)
 import Foreign.C.Types (CInt (..))
 import GHC.IO.Handle.Lock (LockMode (..), hTryLock)
 import System.IO
-import System.IO.Error (isDoesNotExistError)
+import System.IO.Error (isAlreadyInUseError, isDoesNotExistError)
 import System.Posix.Internals (withFilePath)
 #if defined(mingw32_HOST_OS)
 import Data.Word (Word32)
@@ -117,6 +118,29 @@ locked path act = patiently (200 :: Int) (do
 #endif
         pure (Right answer)) >>= pure . either Left id
   where busy = "another program is writing the file"
+
+-- | The same for work that may take long: wait as long as another TypedGP holds
+-- the lock. 'Left' only if the lock file cannot be opened. The file stays: removed,
+-- it could be locked by one that waits for the old one and by one that makes a new one.
+whileAlone :: FilePath -> IO a -> IO (Either String a)
+whileAlone path act = go tries
+  where
+    tries = 40 :: Int
+    go n = do
+      r <- attempt (openFile path ReadWriteMode)
+      case r of
+        Left e
+          -- Held by another thread of this program.
+          | isAlreadyInUseError e -> again tries
+          | n > 1 -> again (n - 1)
+          | otherwise -> pure (Left ("cannot open " ++ path ++ ": " ++ show e))
+        Right h -> do
+          mine <- attempt (hTryLock h ExclusiveLock)
+          case mine of
+            Right True -> Right <$> ((act `onException` hClose h) >>= \a -> a <$ hClose h)
+            Right False -> hClose h >> again tries
+            Left e -> hClose h >> if n > 1 then again (n - 1) else pure (Left ("cannot lock " ++ path ++ ": " ++ show e))
+    again n = threadDelay 50000 >> go n
 
 -- | Again every 50 ms while the answer is no.
 patiently :: Int -> IO (Either e a) -> IO (Either e a)

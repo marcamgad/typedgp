@@ -58,3 +58,37 @@ jobs:
 
       - name: Test
         run: cabal test all --test-show-details=direct
+
+  # Lean is started by a command written for each system. This is the only
+  # check of the one for Linux with a real Lean: a true claim must be proved
+  # and a false one not.
+  lean:
+    name: Lean on Linux
+    runs-on: ubuntu-latest
+    container: haskell:9.10.1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean, the version in lean/lean-toolchain
+        run: |
+          apt-get update && apt-get install -y curl git
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Mathlib, already built
+        run: |
+          git config --global --add safe.directory '*'
+          cd lean && lake exe cache get
+
+      - name: Build
+        run: cabal update && cabal build exe:typedgp
+
+      - name: A true claim is proved, a false one is not
+        run: |
+          typedgp="$(cabal list-bin exe:typedgp)"
+          "$typedgp" --lean "forall x : real. (x + 1)^2 = x^2 + 2 * x + 1" | tee true.txt
+          grep -q "^Proved in Lean" true.txt
+          "$typedgp" --lean "forall x : real. x > x + 1" | tee false.txt
+          grep -q "^Not proved in Lean" false.txt
