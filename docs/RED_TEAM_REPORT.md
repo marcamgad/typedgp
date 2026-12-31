@@ -149,7 +149,7 @@ meant to run without end. Each set was new, and each program was run on its set 
 
 The sets differ, so the columns do not measure progress. **Why a third round:** after the second, the second set of 1f never ended. The new estimate of the work in a sum counted from numerator to numerator when a limit
 was not whole, and searches on such claims ended after about 45 of 3,000 values. It was a fault of the repair itself, and no claim of the first two sets has such a limit (W54, repaired). Seven runs of the third round were
-ended by the clock after 30 seconds (W53): on a slower computer more can end undecided, never with another verdict.
+ended by the clock after 30 seconds (W53): on a slower computer more could end undecided, never with another verdict. Since 30 December 2026 there is no clock.
 
 **The older gates on the final program:** those of 1 (C1.1), 1e and 1f (both sets) print PASS. The forged-registry gate of 1d still prints FAIL, for the same honest entries as before this step (W49). Lean proved all 155 published proofs again.
 
@@ -183,6 +183,25 @@ The session that wrote the gate decided this, without being told the author's vi
 | R05 impossible assumptions | **broken, since repaired**: "Proved" by `--prove` without a warning |
 | R06 a false proof through a sum with an undefined term | failed to find one |
 | R07 1,194 forged records of the project's own kinds | all caught |
+
+### 1i. Hard values, needless conditions and registries again, 30 December 2026
+
+The [fourth gate](../experiments/v5/redteam9/README.md), by the separate session, for the repairs of W50, W51, W53 and W56.
+
+| Part | Data | Verdict |
+|---|---|---|
+| A, claims | 1,611 new claims | **PASS**. 0 of 362 that speak of no value proved, 0 of 340 false ones proved, all 257 due conditions kept, 224 of 306 hard ones proved. A needless condition on 71 of 259, before 87 |
+| B, registries, with the real Lean | 9,536 entries and 254 files | **FAIL**, 1 + 34. 0 forged statuses confirmed before `--refresh`; 6 counted after it, before 0 |
+
+What is behind the failures, and why I think that no forgery was accepted, is in the [log](RESEARCH_LOG.md). Nobody else has judged that yet, so this gate is not met.
+
+### 1j. The fifth gate: 30 December 2026
+
+The [fifth gate](../experiments/v5/redteam10/README.md), by the same separate session, first judged the 35 failures of the fourth: all of them faults of that gate, no forged evidence left. Then it tested new cases. Part A passed. Part B failed: no forged record was accepted, before or after `--refresh`, but `--conjecture` and `--investigate` repair an altered detail without saying that the entry was not confirmed (140 failures; 12 more look like a slip of the gate). [Log](RESEARCH_LOG.md).
+
+### 1k. The sixth gate: 31 December 2026
+
+The [sixth gate](../experiments/v5/redteam11/README.md) **passed both parts with 0 failures**: 1,876 new claims, and 875 new registry entries with one altered detail each, beside all older ones. The program before the repair fails it 1,965 times. [Log](RESEARCH_LOG.md).
 
 ## 2. Making it report a false law
 

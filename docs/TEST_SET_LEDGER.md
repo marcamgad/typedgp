@@ -22,6 +22,10 @@
 | Claims that say nothing, first and second set | 7,890 + 7,890 | step C1.4, second part | spent on 28 December 2026 |
 | Planted bugs, 60 | 60 | step C1.6, written by a separate session | spent on 29 December 2026 |
 | Forged and outdated registries, three sets | 8,878 entries and 149 files; 105 files; 265 entries | W49, written by a separate session | spent on 29 and 30 December 2026 |
+| Claims with hard values, always-defined sides and near misses; registry entries | 1,611 + 393 | W50, W51, W53, W56, written by a separate session | spent on 30 December 2026 |
+| The fifth gate: claims with hard values and always-defined sides; registry entries, and files for the commands | 1,959 + 1,044 | W51, W46, W48, written by a separate session | spent on 30 December 2026 |
+| The sixth gate: claims with hard values and always-defined sides; registry entries with one altered detail | 1,876 + 875 | W51, W46, written by a separate session | spent on 31 December 2026 |
+| Tables without a law, and laws under four conditions | 80 + 350 runs, seeds 990001 and up | W33 | spent on 30 December 2026 |
 | Enormous numbers and work, three sets | 7,583 + 8,142 + 11,169 | step C1.5; the first was also used to develop the second repair | spent on 28 and 29 December 2026 |
 
 **No unused set exists.** Rules for the next ones: made by someone else or by a frozen generator, hashed and published before the first run, run once, entered here. The V3 seeds already used are in

@@ -51,8 +51,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["abs(exp(x)) > 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 2105,
+          "held": 87
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 < |(Real.exp x)| → x = (Real.log |(Real.exp x)|)",
+          "tactic": "norm_num",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -271,9 +294,33 @@
       },
       "origin": "identity and inequality search, version 4 phase 4 (sides up to 4 nodes, inequalities up to 6 together, seed 1)",
       "related": [],
-      "status": "conjectured",
-      "formalisation": "tried in Lean, not proved",
+      "status": "formally verified",
+      "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), |x| = |(|x|)|",
+          "tactic": "norm_num",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -306,8 +353,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["exp(x)^-1 > 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 1273,
+          "held": 87
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), (Real.exp x) ≠ 0 → 0 < ((Real.exp x) ^ (-1 : ℤ)) → (-x) = (Real.log ((Real.exp x) ^ (-1 : ℤ)))",
+          "tactic": "norm_num",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -3371,8 +3441,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["cos(sin(x)) > 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1580
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 < (Real.cos (Real.sin x)) → (Real.log (Real.cos (Real.sin x))) ≤ (0 : ℝ)",
+          "tactic": "facts from the hypotheses",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -3449,8 +3542,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["cos(sin(x)) >= 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1584
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ (Real.cos (Real.sin x)) → (Real.sqrt (Real.cos (Real.sin x))) ≤ (1 : ℝ)",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -4816,8 +4932,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["cos(sin(x)) >= 0", "sqrt(cos(sin(x))) /= 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1584
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ (Real.cos (Real.sin x)) → (Real.sqrt (Real.cos (Real.sin x))) ≠ 0 → (1 : ℝ) ≤ ((Real.sqrt (Real.cos (Real.sin x))) ^ (-1 : ℤ))",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -5287,8 +5426,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["2 - cos(x) >= 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1593
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ ((2 : ℝ) - (Real.cos x)) → (1 : ℝ) ≤ (Real.sqrt ((2 : ℝ) - (Real.cos x)))",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -9227,8 +9389,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["sqrt(exp(x^2)) /= 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 2996
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ (Real.exp (x ^ 2)) → (Real.sqrt (Real.exp (x ^ 2))) ≠ 0 → ((Real.sqrt (Real.exp (x ^ 2))) ^ (-1 : ℤ)) ≤ (1 : ℝ)",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -9266,8 +9451,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["sqrt(exp(abs(x))) /= 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 3000
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ (Real.exp |x|) → (Real.sqrt (Real.exp |x|)) ≠ 0 → ((Real.sqrt (Real.exp |x|)) ^ (-1 : ℤ)) ≤ (1 : ℝ)",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -9443,8 +9651,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["cos(sin(x)^2) > 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1471
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 < (Real.cos ((Real.sin x) ^ 2)) → (Real.log (Real.cos ((Real.sin x) ^ 2))) ≤ (0 : ℝ)",
+          "tactic": "facts from the hypotheses",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -9483,8 +9714,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["cos(sin(x)) >= 0", "sqrt(cos(sin(x))) > 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1580
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ (Real.cos (Real.sin x)) → 0 < (Real.sqrt (Real.cos (Real.sin x))) → (Real.log (Real.sqrt (Real.cos (Real.sin x)))) ≤ (0 : ℝ)",
+          "tactic": "facts from the hypotheses",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",
@@ -9562,8 +9816,31 @@
       "related": [],
       "status": "formally verified",
       "formalisation": "proved in Lean with Mathlib v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
-      "warnings": ["cos(sin(x)^2) >= 0"],
       "history": [
+        {
+          "from": "observed",
+          "to": "conjectured",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "search",
+          "budget": 3000,
+          "seed": 1,
+          "tried": 3000,
+          "admissible": 3000,
+          "held": 1475
+        },
+        {
+          "from": "conjectured",
+          "to": "formally verified",
+          "tool": "typedgp 0.4.0.0, rules 2",
+          "kind": "lean",
+          "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+          "mathlib": "v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "statement": "∀ (x : ℝ), 0 ≤ (Real.cos ((Real.sin x) ^ 2)) → (Real.sqrt (Real.cos ((Real.sin x) ^ 2))) ≤ (1 : ℝ)",
+          "tactic": "simp with known facts",
+          "axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      ],
+      "earlier_not_confirmed": [
         {
           "from": "observed",
           "to": "conjectured",

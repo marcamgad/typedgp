@@ -1000,7 +1000,7 @@ There are 65 modules in the library.
 | `Physics`, `Regimes`, `Systems` | problems for the optional parts |
 
 Outside the library: `app/Main.hs` is the `typedgp` command, `bench/Main.hs`
-is `typedgp-bench`, and `test/` holds 2091 assertions run by a hand-written
+is `typedgp-bench`, and `test/` holds 2339 assertions run by a hand-written
 runner.
 
 **Where to start reading:** `Expr.hs`, then `Eval.hs`, then `Population.hs`

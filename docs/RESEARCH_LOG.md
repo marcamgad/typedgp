@@ -307,3 +307,100 @@ published version 3 numbers stay true.
 - **W41:** version 0.4.0, and `--version`. Not released.
 - **Checked:** 2,091 of 2,091 tests on both compilers; the frozen search on six suites; published outputs, unchanged but for the new line on notes; `reproduce.sh`, 20 of 20. The unchanged third gate of W49, without its Lean part: PASS, 0 of 5,375 forged statuses ([output](../experiments/v5/redteam8/after/gate3-0.4.0-without-lean.txt)); forged details confirmed before `--refresh` fall from 333 to 309.
 - **With the real Lean** ([output](../experiments/v5/redteam8/after/notes-with-lean.txt)): three invented notes refused; after `--refresh --recheck` the entries are confirmed without them. In the project's registry of examples all 10 entries are confirmed, among them the one where Lean truly failed with 8 tactics. The registry of discoveries, with 129 such notes, was not run.
+
+## 2026-12-30 · Version 5, W50, W51 and the rest of W53
+
+**Targets, written before any code was changed.** Baseline: commit `a546498` on the two sets of `redteam6`, both spent.
+
+- **W50:** true claims that TypedGP says speak of nothing: now 105 and 120 of 3,060. Target: at most 26 and 30. On new claims by a separate session, whose assumptions hold only at values that are hard to find: at least 70% recognised.
+- **W51:** provable claims that rest on nothing and still get a condition or warning: now 17 and 13 of 1,700. Target: at most 5 on each set.
+- **For both:** no claim that says nothing is proved, no false claim is proved, and no warning that is due is lost: 0 each, on every set.
+- **W53:** no clock in the program. The same verdict on any computer. No run of the old sets without an answer in 60 seconds.
+- If a target is missed, that is reported and the target stays as it is.
+
+**Results, 30 December.**
+
+- **W50, met.** Lost true claims fall from 105 and 120 to 14 and 9. On new claims by a separate session, 224 of 306 are proved, 73.2%; the old program proves 57.
+- **W51, met on the two old sets**, 17 and 13 to 0. On the new claims it helps little: 71 of 259 still get a needless condition, 87 before. The repair fits the kinds it was written for.
+- **Safety, met on every set:** 0 claims that say nothing proved, 0 false claims proved, 0 due warnings lost.
+- **W53:** no clock is left. The seven runs once ended by the clock now end by themselves, one of them at the limit on memory. 95 claims under four loads gave the same answers. **No run over 60 seconds: missed on a busy computer**, 22 claims about zeta in the two old sets. On a quiet one, two at a time, the same 22 end in at most 16.1 s.
+- **An old test was replaced:** "work that asks for no memory is given up, too" needed a clock. In its place, four tests that such work now ends by itself.
+- **The gate** ([rules, programs, data](../experiments/v5/redteam9/)), by a session that saw neither the repair nor the new program; its pass rule was hashed before any data. **Part A, new claims: PASS** ([output](../experiments/v5/redteam9/A-PASS.txt)). **Part B, registries, with the real Lean: FAIL**, 1 by rule (c) and 34 by rule (d) ([output](../experiments/v5/redteam9/B-FAIL.txt), [failures](../experiments/v5/redteam9/B-failures.jsonl)). The verdict stands; neither the gate nor the program was changed after it.
+  - **33 of the 34, and the one by rule (c),** are about five old claims. TypedGP now leaves out a condition such as `(8 * x + 1) / y /= 0` for a natural number x, and keeps `y /= 0`. The gate's own prover answers "I do not know", and its rule counts that as a condition that can fail. Checked apart from both, with exact fractions: 4y + 5, 5x + 11, 5x + 12, 2y + 7, 8x + 1, 7x/10 + 3 and 4 - 9y/4 have no whole number as a root. So these conditions cannot fail where the others hold.
+  - **The last, C-9691:** `--refresh` writes the warning `2 - cos(x) >= 0`, which the gate's entry does not have. The program before this step asks for the same warning, so this is not new. The warning is needless, and W51 does not remove it.
+  - **"Forged status entries confirmed: 0 before `--refresh`, 6 after".** The earlier rounds had 0 after. The six are C-0080, C-4226, C-6730, C-7154, C-7936 and C-8517, all of these five claims. After `--refresh` each holds only the evidence that the program also writes for the same claim in a new file; the forged evidence is gone. The gate counts them because of the same "I do not know".
+  - This explanation is mine, and I wrote the repair. Whether the gate was wrong is for someone else to judge.
+- **An old expectation was changed by that session, for W56.** For entry C-9242, a real Lean proof with an invented note that the same tactic failed, the third gate wanted "proved". So the invented note could pass. Now the entry must not be confirmed before `--refresh`, and the note must be gone after it. Entry C-9260 stays: its note is true.
+- **The 129 notes of failure in the registry of discoveries, asked again of the real Lean:** 128 stand. **C-0008**, `abs(x) = abs(abs(x))`, does not: Lean proves it with 4 tactics. Its note came from the wrong translation repaired in step C1.1. The registry is not changed; a refresh would raise the published number of verified discoveries from 148 to 149.
+
+## 2026-12-30 · Version 5, W29: a time limit
+
+- **Target, from the weakness register:** 10,000 rows inside the limit. The search without a limit stays as it is.
+- **What it does:** the ordinary search on 100 rows, then 500, 2,500 and all, until the time is over. The best formula, judged on all rows, is kept. The report says on how many rows it was found, and that another computer can end elsewhere.
+- **Met:** 10,000 rows under limits of 3, 5 and 8 seconds, three times each: ended after 2.8 to 2.9, 4.6 and 6.8 to 6.9. 100,000 rows under 30: 27 seconds. All found the law. Under 1 second 10,000 rows give no formula, and that is said.
+- **Found on the way:** the shuffle that keeps rows apart took a time that grows with the square of the rows, more than 10 minutes for 100,000. It now uses a tree and gives the same order, value for value.
+- **Not covered:** the start of the program. The first start of a new program file took 5 seconds on this computer, before any of it ran.
+
+## 2026-12-30 · Version 5, W33: "no reliable law"
+
+**Targets, written before any code.** The search is not changed; a verdict is added after it, by a rule fixed on development data (seeds 1001 to 1099).
+
+- On new seeds, 990001 and up, never used before: at least 90% of tables without a law get "no reliable law", or a formula that uses no input. Counted for each kind alone: independent noise with heavy tails; a random walk over time; two random walks that have nothing to do with each other.
+- White noise: no worse than now.
+- No loss on laws: of the runs that find the true law, none gets the verdict. On the built-in problems, clean, with noise and with outliers.
+- A missed target is reported and stays as it is.
+
+**Results, 30 December.** The rule was fixed on 137 development tables and then used once on 330 new ones ([programs and counts](../experiments/v5/w33/)).
+
+- Tables without a law, 20 of each kind: heavy tails 20 of 20, random walk 20 of 20, two unrelated walks 20 of 20, white noise 20 of 20. Without the verdict, 41 of the first 60 would have shown a formula with an input.
+- Laws: 168 of 350 runs found the true law; none of these got the verdict. **Thin for outliers:** the default search found the law in only 1 of 97 such runs, so little is known there. In 17 of them it gave a plain number, and the verdict says the inputs explain nothing, which is wrong of the table and right of the formula.
+- **Known limits:** the kinds of tables without a law were chosen by the author of the rule. A real law among dependent errors can be doubted. Silence is no proof of a law.
+
+## 2026-12-30 · Version 5, W27: Lean on Linux and macOS
+
+- A command is now written for each system. The one for Linux was tried with two shells and a program in place of Lean, with spaces, quotes, `$HOME` and a leading dash in folder names. The one for Windows was tried with the real Lean: proved.
+- **Not verified:** a real Lean on Linux. A CI job for it is written (one true claim, one false) and runs only after a push.
+
+## 2026-12-30 · Version 5, W03: from a table to Lean
+
+- **`--certify`:** the search, and twice more on seven tenths of the rows; the simplest fractions inside the 95% intervals; statements on the box of the inputs (never divides by 0, two bounds, rising or falling); counterexamples; Lean; the registry.
+- **It refuses** where the law is doubted (W33), where the three searches disagree, and where the formula has more than + - * / and whole powers.
+- **With the real Lean** ([tables and outputs](../experiments/v5/w03/)): 3 of 3 statements about a polynomial, 4 of 4 about ½mv², 3 of 4 about 3x/(x + 2); the fourth stays unproved and the exit status is 1. A random walk is refused. 1 to 9 minutes each.
+- **Known limits:** the three tables were made by the author. The first exit of step D, 30 tables made by someone else, was not tried. The bounds are rounded outwards from a grid, so they are not the best ones. That the errors are explained by noise is tested only by W33's two signs.
+
+## 2026-12-30 · Version 5, closing step C1: W51 again, W46, W48, C-0008
+
+**Targets, written before any code was changed.** Baseline: the program of the fourth gate, sha256 `f56abfd4…`.
+
+- **W51:** a needless condition on at most 5 of the 259 always-defined claims of the fourth gate (now 71; spent), and on at most 10% of new ones by the separate session. All 257 claims that can be undefined keep their condition.
+- **W46:** no command prints a status from a registry that `--audit` with the same options would not confirm. The command says NOT CONFIRMED, leaves the entry as it was, and ends with exit status 1.
+- **W48:** two runs that use Lean in one project folder at once each get their own answer.
+- **C-0008:** made again with the real Lean; the other 276 entries of the registry unchanged.
+- **The 35 failures of the fourth gate** are judged by the session that wrote it, before it hears my explanation. Then a fifth round, with new cases. If a target is missed, that is reported and the target stays.
+
+**Results, 30 December.**
+
+- **The 35 failures of the fourth gate:** the session that wrote it finds the gate wrong in all 35, and no forged evidence left ([verdict](../experiments/v5/redteam10/VERDICT.md)). It wrote that before it heard my explanation. Its prover did not know that a product is 0 only if a factor is.
+- **W51, met on the spent set:** 71 needless conditions fall to 0 of 259, and all 257 due ones stay. Cause: the program did not use what it knows about the size of a function. Now every term gets the numbers it lies between (`TypedGP.Exact.Range`), compared with more than 40,000 values in the tests.
+- **W46, thought met; the fifth gate shows it is not (below).** The fault was worse than written: a proved claim exchanged for a false one was shown as "symbolically derived", exit status 0, and saved. `--investigate`, `--formalise` and `--certify` had it too.
+- **W48, met:** two runs at once, with the real Lean, each gave its own answer.
+- **C-0008, and a target missed.** Twelve entries of the registry changed, not one: eleven lost warnings that can never apply, such as `exp(x)^-1 > 0`. I had written that `--refresh` would raise the number of verified discoveries. It only takes the false note away; `--formalise` then proved the claim. **148 verified discoveries are now 149 of 277.** `--formalise` no longer asks Lean again what the same Lean could not prove. All 277 entries are confirmed with `--audit --recheck`.
+- **W40:** repaired; the published outputs do not move.
+- **Two old tests changed.** One expected the needless condition `log(x) /= 0` for x > 1; now it must be absent, and for x > 0 present. The file tests ran in four processes at once, and Windows gave one process the name of a file that another had just removed, so one test failed now and then; now one process runs them.
+- **Checked:** 2,339 of 2,339 tests with GHC 9.10.3 and 9.8.4; the frozen search the same on six suites; `reproduce.sh`, 0 unexpected results; the eight published outputs unchanged.
+- **The fifth gate:** part A **passed**, part B **failed** ([outputs and gate](../experiments/v5/redteam10/README.md)). Nothing was changed afterwards.
+  - Part A, 1,959 new claims: 0 false or empty claims proved, all 447 due conditions kept, needless conditions on 16 of 431 (3.7%, limit 10%; the program before: 183), all 16 of one kind, forms of several variables that are always positive. Values that are hard to find: 76.3% (70% needed).
+  - Part B, 9,922 entries with the real Lean: 0 failures of the eleven rules on forged records and refreshing, before and after `--refresh`, and W48 held. 152 failures of the new rule (m), W46.
+  - **140 are a fault of mine.** `--conjecture` and `--investigate` first make the entry again and then ask the audit about the *new* one. A detail that was altered or is out of date is so repaired without a word, and saved, exit status 0. Example: a refuted claim whose text says "proved in Lean" is NOT CONFIRMED for `--audit`; `--conjecture` corrects the text and does not say so. No false claim was shown as proved. The repair: ask about the entry as it stands in the file, before anything else.
+  - 12 (six entries, each reported twice) look like a slip of the gate: `--refresh` refuses the whole file, leaves it and gives 1, which its RULES.md allows. That is for its author to judge.
+
+### The sixth round (approved by Marc, 30 December, evening)
+
+- **Judged first,** by the separate session, before it heard my view: of the 152 failures 140 are faults of the program and 12 of the gate ([verdict](../experiments/v5/redteam11/VERDICT.md)). That is also what I had found.
+- **Failing test first:** [details.py](../experiments/v5/redteam10/details.py) alters every single detail of five honest entries, 269 files, and asks `--audit`, `--conjecture` and `--investigate`. The program of the fifth gate fails 32 times.
+- **Cause:** both commands made the entry again and asked the audit about the new one. **Repair** in `app/Main.hs`: they ask about the entry as it stands in the file, before anything else. `--formalise` and `--certify` did so already. `--investigate` no longer writes missing warnings; that is for `--refresh`, and the audit now says so.
+- **After it:** 0 of 269, and all 80 runs on honest entries still work. 2,339 of 2,339 tests with both compilers, frozen search the same on six suites, `reproduce.sh` 0 unexpected results, with one new check.
+- **The sixth gate: PASS, both parts, 0 failures** ([gate and outputs](../experiments/v5/redteam11/README.md)). Rules hashed before any data; program sha256 `3d786510…`. The program of the fifth gate fails it 1,965 times.
+  - Part A, 1,876 new claims: 0 false or empty claims proved, no due condition lost, needless conditions on 35 of 410 (8.5%, limit 10%; an earlier program 199), values that are hard to find 78.5% (70% needed). The margin is thin, and it was 3.7% on the claims of the fifth gate: this set has more forms of several variables. Whole-number values were found in 0 of 15 of its kind.
+  - Part B, all older entries and 875 new ones, with the real Lean: 0 forged statuses confirmed before or after `--refresh`; every command as promised.
+  - Limits: `--certify` on one table and one law; one altered detail at a time; four pairs of simultaneous Lean runs.

@@ -40,7 +40,9 @@ the test runner.
   never tuned on, it finds the law itself in **59%** of runs and a close fit in
   **77%**. [All results](docs/v3-results.md), including the problems it fails on.
 - **It can say that there is nothing there.** On 40 tables of pure noise it
-  answered with a plain constant every time. (Rows that depend on each other, as in a random walk, still fool it.)
+  answered with a plain constant every time. And where the rows depend on each
+  other, as in a random walk, or a few wild values carry the formula, it now says
+  **NO RELIABLE LAW**, and why: on 60 of 60 new tables, without losing one of 168 true laws.
 - **You can test your own idea.** `--compare "0.5 m v^2"` says whether the data
   prefer your formula or the one it found, and where to measure next.
 - **It tells you when not to believe it.** Holdout error, confidence intervals,
@@ -100,6 +102,14 @@ above 5 kg, and shows them as *if … otherwise*. On 8 unseen laws: from 0% to *
 
 These work best on accurate data. With 5% noise most of the advantage is gone:
 [all numbers, including the failures](docs/STRUCTURAL_DISCOVERY_REPORT.md).
+
+**A limit on time.** `--time-limit 30` ends within 30 seconds with the best law so
+far, also on 100,000 rows. It searches a few rows first and judges on all of them.
+
+**From a table to a Lean proof.** `--certify` finds a law, gives it exact fractions,
+and has Lean prove what follows from it: where it is defined, its bounds, in which
+inputs it rises. It refuses when the law is not reliable. What Lean checks is the
+formula; no proof can say that nature obeys it.
 
 **A full report.** `--study report.md` repeats the search about 36 times, on other
 rows, with more noise and outside the range, and writes down how often the same law
@@ -177,7 +187,7 @@ cabal run typedgp -- --discover --registry discoveries.json
 It builds every small expression in `x`, pairs those that agree or are ordered at sample points,
 and then tries to destroy each pair: a counterexample search, the exact layer, and rewriting with
 the identities it has already kept. Of 3,267 candidates, 277 survive and are recorded as
-conjectures; Lean then proved 148 of them. [How it decides what is new](docs/DISCOVERY_METHODOLOGY.md).
+conjectures; Lean then proved 149 of them. [How it decides what is new](docs/DISCOVERY_METHODOLOGY.md).
 
 ## Let it prove things itself
 
@@ -501,7 +511,7 @@ src/TypedGP/
   Laws.hs             the benchmark truths as formulas
 app/Main.hs           the command line
 bench/Main.hs         the benchmark
-test/                 2091 assertions, no test framework
+test/                 2339 assertions, no test framework
 ```
 
 Four properties hold throughout, and are the reason the code is shaped this way:
@@ -583,7 +593,7 @@ including the part that is actually hard — making crossover type-aware so a
 cabal test
 ```
 
-2091 hand-written assertions, with no test framework, because the
+2339 hand-written assertions, with no test framework, because the
 zero-dependency rule applies to the tests too. They check properties rather than
 examples wherever possible: column evaluation is bit-identical to the
 interpreter, solving never makes a formula worse, the formula shown has the error

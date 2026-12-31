@@ -59,8 +59,9 @@ adding the assumption `x /= 1` makes it disappear.
 A claim can say nothing: its assumptions can never hold together (`x > 1, x < 0`), or a side is never
 defined (`sum(k = 0 .. n, 1/k)`). Such a claim is **not decided**, with that reason. Before anything is
 called proved, TypedGP looks for a value the claim speaks of: exactly, for one variable and the four
-operations, otherwise among 3000 values. If none is found the answer is also *not decided*, so a true
-claim about `exp(x) = 2` stays open. A sum without terms counts as 0 and a product as 1; a proof that
+operations; among 3000 values; and by solving the assumptions backwards, so `exp(x) = 2` gives `log(2)`.
+Over the real numbers a root enclosed by a change of sign is enough. If none is found the answer is also
+*not decided*, so some true claims stay open (W50 in the [register](WEAKNESS_REGISTER.md)). A sum without terms counts as 0 and a product as 1; a proof that
 may rest on this says so.
 
 ## 3. The three answers

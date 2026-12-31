@@ -40,8 +40,17 @@ Also repaired: false proofs through exponents of 2^64 and more (W52, in the defe
 Gate met: 50 of 60 new bugs caught, 92.5% of expressions run. Open: the ten bugs that pass (W55).
 
 **Written for W49.** `src/TypedGP/Exact/Registry.hs`, `app/Main.hs`: evidence names its rules, "NOT CONFIRMED (out of date)", `--refresh`. `test/RefreshSpec.hs`, `RulesSpec.hs`, `RulesText.hs`. `experiments/v5/redteam8/`: three gates, results.
-The third gate passed, Lean included, after two that failed. The gate of `redteam4` keeps printing FAIL for the 120 old entries. Not committed.
+The third gate passed, Lean included, after two that failed. The gate of `redteam4` keeps printing FAIL for the 120 old entries. Committed as `a546498`, not pushed.
 
-**Small defects, 30 December.** W55, W56, W57, W41, half of W53; see the [log](RESEARCH_LOG.md). `test/GuardEdges.hs`. Not committed. **Next:** W50, W51 and the rest of W53 together, since all change what checks record; no evidence with rules number 2 is published, so the number can stay.
+**Small defects, 30 December.** W55, W56, W57, W41, half of W53; see the [log](RESEARCH_LOG.md). `test/GuardEdges.hs`. Committed in `a546498`.
 
-**Single next step:** Marc accepts W49 or not. Then W55 (tests only), then release 0.4.0. Only when Marc says so.
+**30 December, second part.** W50, W51, W53 (`src/TypedGP/Exact/Witness.hs` new, `Standing.hs`, `Term.hs`, `Limits.hs`), W27 (`Lean.hs`, a CI job), W29 (`src/TypedGP/Timed.hs`), W33 (`Reliable.hs`), W03 (`Chain.hs`, `--certify`).
+`experiments/v5/redteam9/`, `w33/`, `w03/`. Not committed. **Not verified:** a real Lean on Linux. **Open:** W46, C-0008 in `experiments/discoveries.json` (out of date), W51 on new kinds of claims.
+
+**The fourth gate: part A passed, part B FAILED** (1 + 34, five old claims and C-9691; [log](RESEARCH_LOG.md)). Neither gate nor program was changed after it.
+
+**30 December, evening. W51, W46, W48, W40, C-0008** (`src/TypedGP/Exact/Range.hs` new). **The fifth gate** (`experiments/v5/redteam10/`): part A passed, **part B FAILED**, 152 of the new rule (m). Cause: `runConjecture` and `runInvestigate` in `app/Main.hs` call `doubted` on the entry they have just made again, not on the one in the file. Nothing was changed after the gate. **Next:** a failing test, then ask about the old entry first, in both; then a new round. Not committed. The data of the fifth gate are spent.
+
+**31 December.** That is repaired (`runConjecture`, `runInvestigate`), and **the sixth gate passed both parts** (`experiments/v5/redteam11/`, data spent). Not committed. Still never run: a real Lean on Linux.
+
+**Single next step:** Marc decides who judges the 35 failures. Then a new round, then release 0.4.0. Only when Marc says so. Then step B, real data.

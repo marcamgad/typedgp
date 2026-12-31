@@ -41,7 +41,10 @@ The plan of record puts step B before step C. **Swapped, approved on 28 December
 | C1.4 | bounds with subtraction; conditions inside sums; impossible assumptions labelled | F3, F4 examples; a table of every difference between Lean's functions and TypedGP's, one test each. **Bounds: repaired on 28 December 2026** ([report](RED_TEAM_REPORT.md), 1c). **The rest: repaired on 28 December 2026** (1f) |
 | C1.5 | limits on the size of numbers | F7 examples answered in 1 s. **Done, 29 December 2026: met in the third round.** The first failed; after the second an older gate showed a fault of the repair (W54) ([report](RED_TEAM_REPORT.md), 1g) |
 | C1.6 | tests for the 15 surviving bugs | 80% or more of a **new** list of bugs caught; 90% of expressions run. **Done, 29 December 2026: met in the first round**, 50 of 60 (83%) and 92.5% ([audit](V5_AUDIT.md), section 5) |
-| W49 | registries made under older rules | 0 forgeries accepted, before or after `--refresh`. **Met on 30 December 2026, in the third round**, after two gates that failed ([report](RED_TEAM_REPORT.md), 1h); waiting for acceptance |
+| W49 | registries made under older rules | 0 forgeries accepted, before or after `--refresh`. **Met on 30 December 2026, in the third round**, after two gates that failed ([report](RED_TEAM_REPORT.md), 1h). Committed |
+| W50, W51, W53 | values that are hard to find; needless conditions; no clock | the targets in the [log](RESEARCH_LOG.md). Met on claims, but for the 60 seconds on a busy computer. **The fourth gate failed on registries**, 30 December 2026: not settled |
+| W51 again, W46, W48, W40 | needless conditions on new claims; commands and altered entries; two Lean runs; huge constants | Met. The fifth gate failed part B by W46; after the repair **the sixth gate passed both parts** on 31 December 2026 ([log](RESEARCH_LOG.md)) |
+| W27, W29, W33, W03 | Lean on Linux; `--time-limit`; NO RELIABLE LAW; `--certify` | written on 30 December 2026, results in the [log](RESEARCH_LOG.md). Lean on Linux never run; no table by someone else tried with `--certify` |
 
 **Must not change:** the frozen search (`same.sh` identical on six suites). Published numbers may change: after C1 every proof, Lean, refutation and zeta result is run again and
 reported old against new.

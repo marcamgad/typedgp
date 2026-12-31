@@ -53,11 +53,11 @@ C-0001  forall x y : real. x >= 0, y >= 0 => (x + y) / 2 >= sqrt(x * y)
 
 | Option | Does |
 |---|---|
-| `--conjecture CLAIM` | records the claim, or finds it if it is already there, and investigates it |
+| `--conjecture CLAIM` | records the claim, or finds it if it is already there, and investigates it. An entry that the audit would not confirm is left as it is and shown as NOT CONFIRMED, exit status 1 |
 | `--registry FILE` | which file; default `conjectures.json` |
 | `--origin TEXT`, `--related TEXT` | where the claim came from; known results it relates to (repeatable) |
 | `--budget N`, `--seed S` | how many values the search tries, and which |
-| `--investigate` | investigates again every entry that is not proved or refuted |
+| `--investigate` | investigates again every entry that is not proved or refuted; says NOT CONFIRMED as above. Entries with a Lean proof need `--recheck` for that |
 | `--audit` | makes every check again; exit status 1 on any problem, on a missing file, and if there are Lean proofs; a registry without entries has nothing to check and passes |
 | `--audit --recheck` | the same, and runs Lean again on every recorded Lean proof and every note that Lean failed |
 | `--refresh` | for every entry the audit does not confirm, makes the checks again; the status follows from the new ones alone; exit status 1 if any entry is still not confirmed |
@@ -121,7 +121,7 @@ A counterexample for a proved claim, or a proof for a refuted one, would mean Ty
 It leaves the status alone and is recorded as a contradiction, which the audit reports.
 
 **Warnings.** A proved entry lists what its proof rests on in the field `warnings`: places where a side is not defined, and sums that may have no terms. The field is there only if there is something to
-list; the audit compares it with what the statement calls for. `--investigate` adds it to files made before 28 December 2026. A claim for which no value is known that satisfies its assumptions, with both
+list; the audit compares it with what the statement calls for. `--refresh` adds it to files made before 28 December 2026. A claim for which no value is known that satisfies its assumptions, with both
 sides defined, is never recorded as proved, also not when Lean proves its statement.
 
 ## 5. The counterexample search
