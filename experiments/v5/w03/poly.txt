@@ -1,0 +1,20 @@
+1. The search, on all rows and twice on seven tenths of them
+   0.7523 * (x * x) + 1.994 * x + 1.4945
+   220.1613 * sin(0.0841 * x - 1.4645) + 220.4193
+   0.7498 * (x * x) + 2.0016 * x + 1.4896
+2. The law with exact fractions
+   (3/4) * (x * x) + 2 * x + (3/2)
+   0.7523059869271363 became (3/4), the simplest between 0.7438519709037308 and 0.7607600029505419
+   1.9941441207120285 became 2, the simplest between 1.959102146970819 and 2.029186094453238
+   1.4944299542813129 became (3/2), the simplest between 1.4654385155617107 and 1.523421393000915
+   error on the rows 0.045486, before 0.044908
+3. Statements about it, with a search for counterexamples
+4. Lean
+   C-0001  it is never below: formally verified
+      forall x : real. x >= (1/10), x <= 4 => (3/4) * (x * x) + 2 * x + (3/2) >= 1
+   C-0002  it is never above: formally verified
+      forall x : real. x >= (1/10), x <= 4 => (3/4) * (x * x) + 2 * x + (3/2) <= 22
+   C-0003  it never falls as x rises: formally verified
+      forall x a : real. x >= (1/10), x <= a, a <= 4 => (3/4) * (x * x) + 2 * x + (3/2) <= (3/4) * (a * a) + 2 * a + (3/2)
+3 of 3 statements were proved in Lean. Saved in poly.json.
+Lean checked these consequences of the fitted formula. The data do not prove that nature obeys the formula.

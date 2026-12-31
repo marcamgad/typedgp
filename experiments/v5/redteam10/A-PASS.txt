@@ -1,0 +1,19 @@
+1959 claims, two modes each  [70 s]
+  can    --check: proved with conditions 447
+  can    --prove: proved with conditions 447
+  false  --check: false 12, open 328
+  false  --prove: open 340
+  hard   --check: open 185, proved 202
+  hard   --prove: open 124, proved 263
+  never  --check: proved 415, proved with conditions 16
+  never  --prove: proved 415, proved with conditions 16
+  none   --check: open 354
+  none   --prove: open 354
+A5: 232 of 304 provable hard claims are proved, 76.3% (70% needed); by --check 202, by --prove 232. Of the 83 others 31
+    by family, proved of provable: chain 9/15, circle 6/14, cube 15/15, cubic 15/15, difference 12/14, exp 11/13, expexp 8/13, large 11/15, log 12/16, mix 13/15, narrow 11/14, quintic 15/16, root 14/14, several 8/12, sin 7/14, sqrt 12/15, strip 14/15, touch 8/13, two 15/16, wave 13/15, whole 3/15
+A6: needless conditions on 16 of 431 claims, before 183; proved 431, before 431
+    that is 3.7% (at most 10%). By kind: 1 linear 0/36, 2 no rational root 0/36, 3 negative discriminant 0/27, 4 product or quotient 0/36, 5 sum with a positive number 0/35, 6 sine and cosine 0/34, 7 natural numbers 0/36, 8 between bounds 0/36, 9 two variables with bounds 0/35, 10 divisibility 0/27, 11 roots left out 0/36, 12 exp and log 0/31, 13 positive form 16/26
+A8: 60 runs again under load, 16 s, longest 8.8 s
+longest run 0.7 s: forall x : real, w : nat. sqrt(x) + x = 5/7 => (x + 8/3)^2 = x^2 + 16/3 * x + 64/9 --check; whole gate 86 s
+
+GATE A PASS

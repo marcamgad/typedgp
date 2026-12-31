@@ -1,0 +1,29 @@
+# development, seeds 1001-1010 and 1001-1002
+137 lines, 137 judged
+kind: tables, doubted, law found, law found and doubted; by dependence, few rows, no input
+clean: [16,0,15,0,0,0,0]
+heavy: [10,10,0,0,0,4,6]
+noise20: [16,0,3,0,0,0,0]
+noise20-in-order: [11,0,2,0,0,0,0]
+noisy: [16,0,14,0,0,0,0]
+noisy-in-order: [11,0,10,0,0,0,0]
+outliers: [16,1,7,0,0,0,1]
+outliers-in-order: [11,0,6,0,0,0,0]
+two: [10,10,0,0,4,0,6]
+walk: [10,10,0,0,10,0,0]
+white: [10,10,0,0,0,0,10]
+
+# final, seeds 990001-990020 and 990001-990008, run once, rule fixed before
+430 lines, 430 judged
+kind: tables, doubted, law found, law found and doubted; by dependence, few rows, no input
+clean: [59,0,55,0,0,0,0]
+heavy: [20,20,0,0,0,9,11]
+noise20: [59,0,16,0,0,0,0]
+noise20-in-order: [38,0,10,0,0,0,0]
+noisy: [59,0,52,0,0,0,0]
+noisy-in-order: [38,0,34,0,0,0,0]
+outliers: [59,10,1,0,0,1,9]
+outliers-in-order: [38,7,0,0,0,0,7]
+two: [20,20,0,0,12,0,8]
+walk: [20,20,0,0,20,0,0]
+white: [20,20,0,0,0,0,20]

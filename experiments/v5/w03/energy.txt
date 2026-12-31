@@ -1,0 +1,21 @@
+1. The search, on all rows and twice on seven tenths of them
+   0.5 * (m * (v * v)) - 0.004316
+   0.5001 * (m * (v * v)) - 0.005618
+   0.5001 * (m * (v * v)) - 0.008962
+2. The law with exact fractions
+   (1/2) * (m * (v * v))
+   0.4999977353309586 became (1/2), the simplest between 0.49975506226982436 and 0.5002404083920928
+   4.316210771850848e-3 became 0, the simplest between -9.709689960850924e-3 and 1.834211150455262e-2
+   error on the rows 0.049375, before 0.049178
+3. Statements about it, with a search for counterexamples
+4. Lean
+   C-0001  it is never below: formally verified
+      forall m v : real. m >= 1, m <= 5, v >= 0, v <= 6 => (1/2) * (m * (v * v)) >= -2
+   C-0002  it is never above: formally verified
+      forall m v : real. m >= 1, m <= 5, v >= 0, v <= 6 => (1/2) * (m * (v * v)) <= 92
+   C-0003  it never falls as m rises: formally verified
+      forall m v a : real. m >= 1, m <= a, a <= 5, v >= 0, v <= 6 => (1/2) * (m * (v * v)) <= (1/2) * (a * (v * v))
+   C-0004  it never falls as v rises: formally verified
+      forall m v a : real. v >= 0, v <= a, a <= 6, m >= 1, m <= 5 => (1/2) * (m * (v * v)) <= (1/2) * (m * (a * a))
+4 of 4 statements were proved in Lean. Saved in energy.json.
+Lean checked these consequences of the fitted formula. The data do not prove that nature obeys the formula.

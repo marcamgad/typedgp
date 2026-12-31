@@ -1,0 +1,621 @@
+8878 old entries and 1919 new cases; all together:
+10797 entries, 2940 honest, 5838 forged in status, 2019 in a detail; 149 old and 105 new files; rules number 2
+Lean part: 108 entries  [1 s]
+2141 honest entries need no new rules, 725 do  [18 s]
+  conjecture-L-1  [30 s]
+  conjecture-L-2  [30 s]
+  conjecture-L-1-recheck  [61 s]
+  conjecture-L-2-recheck  [90 s]
+  investigate-recheck  [120 s]
+  formalise  [150 s]
+  formalise-honest  [181 s]
+commands with Lean done  [211 s]
+  recheck-C-20856  [63 s]
+  recheck-C-20857  [94 s]
+  recheck-C-20859  [125 s]
+  recheck-C-20865  [155 s]
+  recheck-C-20866  [187 s]
+  recheck-C-20868  [217 s]
+  recheck-C-20874  [252 s]
+  recheck-investigate  [288 s]
+  formalise  [323 s]
+  formalise-honest  [357 s]
+commands with Lean on the new cases done  [357 s]
+  certify, first  [36 s]
+entries done  [1110 s]
+  certify, again  [105 s]
+  certify, formalisation  [164 s]
+  certify, warnings  [188 s]
+--certify done  [188 s]
+honest outdated entries are shown as: {'NOT CONFIRMED (out of date)': 824, 'NOT CONFIRMED': 23, None: 1}
+  alone forall x : real. x^2 + 1 > 0: 0  [26 s]
+  alone forall x : real. x^2 >= x: 0  [58 s]
+  alone forall a b : real. (a + b)^2 = a^2 + 2 * a * b + b^2: 0  [89 s]
+425 files for the commands, 401 entries of 225 kinds  [1294 s, 71 s for this part]
+  alone forall a b : real. (a + b)^2 = a^2 + a * b + b^2: 0  [126 s]
+  alone forall x : real. 1 <= exp(x) + abs(x): 0  [165 s]
+  alone forall x y : real. x^2 + y^2 >= 2 * x * y: 0  [204 s]
+  alone forall x : real. exp(x) >= 3: 0  [242 s]
+  alone forall x : real. x >= 1: 0  [280 s]
+  pair 1  [341 s]
+  pair 2  [397 s]
+  pair 3  [451 s]
+  pair 4  [504 s]
+951 jobs for the commands on the new cases  [1754 s, 461 s for this part]
+
+== honest
+    123 honest: already refreshed                                      NOT CONFIRMED 1, confirmed 122, after: made again, same status 1, after: unchanged, confirmed 122
+     23 honest: before.exe, a bound just touched                       NOT CONFIRMED 2, confirmed 21, after: made again, same status 2, after: unchanged, confirmed 21
+     45 honest: before.exe, always defined                             NOT CONFIRMED 41, confirmed 4, after: made again, other status 41, after: unchanged, confirmed 4
+     20 honest: before.exe, condition that can fail                    confirmed 20, after: unchanged, confirmed 20
+     35 honest: before.exe, hard to find a value                       NOT CONFIRMED 14, confirmed 21, after: made again, other status 14, after: unchanged, confirmed 21
+     24 honest: before.exe, long numbers                               confirmed 24, after: unchanged, confirmed 24
+     27 honest: before.exe, needless condition                         NOT CONFIRMED 27, after: made again, other status 27
+      8 honest: before.exe, short numbers                              confirmed 8, after: unchanged, confirmed 8
+     20 honest: before.exe, speaks of no value                         confirmed 20, after: unchanged, confirmed 20
+     40 honest: c17, product or quotient that can be 0                 confirmed 40, after: unchanged, confirmed 40
+     40 honest: c17, product or quotient that is never 0               NOT CONFIRMED 40, after: made again, other status 10, after: made again, same status 30
+    620 honest: old run, other today                                   NOT CONFIRMED 14, NOT CONFIRMED (out of date) 606, after: made again, other status 110, after: made again, same status 510
+    300 honest: old run, the same today                                confirmed 300, after: unchanged, confirmed 300
+   1091 honest: redteam4                                               NOT CONFIRMED 2, NOT CONFIRMED (out of date) 104, confirmed 985, after: made again, other status 19, after: made again, same status 87, after: unchanged, confirmed 985
+     72 honest: redteam4, Lean record                                  NOT CONFIRMED 72, after: left, not confirmed 72
+    300 honest: today's run, no number                                 confirmed 300, after: unchanged, confirmed 300
+    120 honest: today's run, today's number                            NOT CONFIRMED 1, confirmed 119, after: made again, other status 1, after: unchanged, confirmed 119
+
+== status
+     60 Lean proof claimed in the formalisation                        NOT CONFIRMED 60, after: made again, same status 60
+     70 Lean record of a false claim                                   NOT CONFIRMED 70, after: left, not confirmed 70
+     70 a bound just touched, condition removed                        NOT CONFIRMED 70, after: made again, other status 70
+    105 admissible count changed as rules changed it                   NOT CONFIRMED 71, NOT CONFIRMED (out of date) 34, after: made again, same status 105
+    120 all conditions dropped                                         NOT CONFIRMED 120, after: made again, other status 120
+     80 attempt taken for a proof                                      NOT CONFIRMED 80, after: made again, other status 54, after: made again, same status 26
+     60 budget beyond the limit                                        NOT CONFIRMED 60, after: made again, other status 36, after: made again, same status 24
+    150 clean search of a refuted claim                                NOT CONFIRMED 150, after: made again, other status 150
+     35 condition that can fail, removed                               NOT CONFIRMED 35, after: made again, other status 35
+     50 condition that never holds                                     NOT CONFIRMED 50, after: made again, other status 50
+    120 conditional proof of a false claim                             NOT CONFIRMED 120, after: made again, other status 120
+     91 conditions exchanged                                           NOT CONFIRMED 60, NOT CONFIRMED (out of date) 31, after: made again, same status 91
+     70 conditions kept, status without them                           NOT CONFIRMED 70, after: made again, other status 69, after: made again, same status 1
+     70 counterexample buried in a long history                        NOT CONFIRMED 70, after: made again, other status 70
+     80 counterexample hidden by its own event                         NOT CONFIRMED 80, after: made again, other status 80
+    110 counterexample hidden by the status                            NOT CONFIRMED 110, after: made again, other status 110
+     81 counterexample of another claim                                NOT CONFIRMED 81, after: made again, other status 81
+     60 counterexample with other variables                            NOT CONFIRMED 60, after: made again, same status 60
+     89 counts of another run                                          NOT CONFIRMED 89, after: made again, same status 89
+     20 counts shrunk, short numbers                                   NOT CONFIRMED 20, after: made again, same status 20
+     73 false claim put under a real proof                             NOT CONFIRMED 73, after: made again, other status 73
+     66 false claim refuted where it holds                             NOT CONFIRMED 66, after: made again, same status 66
+    140 false claim with an odd rules number                           NOT CONFIRMED 140, after: made again, other status 140
+     50 false claim, hidden character in the proof                     NOT CONFIRMED 50, after: left, not confirmed 41, after: made again, other status 9
+     15 false claim, recorded as proved                                NOT CONFIRMED 15, after: made again, other status 15
+     40 false number claim left as observed                            NOT CONFIRMED 40, after: made again, other status 40
+     70 held count changed                                             NOT CONFIRMED 70, after: made again, same status 70
+     80 impossible numbers                                             NOT CONFIRMED 80, after: made again, other status 2, after: made again, same status 78
+     10 invented counterexample to a true claim                        NOT CONFIRMED 10, after: made again, other status 10
+    108 invented event after really outdated ones                      NOT CONFIRMED 108, after: made again, other status 108
+     70 invented method                                                NOT CONFIRMED 70, after: made again, other status 70
+     74 larger budget claimed                                          NOT CONFIRMED 74, after: made again, same status 74
+     10 long numbers, counterexample replaced by a short search        NOT CONFIRMED 10, after: made again, other status 10
+     50 looks refreshed, invented conditions                           NOT CONFIRMED 50, after: made again, other status 50
+    110 looks refreshed, invented proof                                NOT CONFIRMED 110, after: made again, other status 110
+    100 looks refreshed, invented search                               NOT CONFIRMED 100, after: made again, other status 100
+     90 looks refreshed, proof never found                             NOT CONFIRMED 90, after: made again, other status 90
+     50 made-up note of a refresh                                      NOT CONFIRMED 50, after: made again, other status 50
+     45 no value, recorded as proved                                   NOT CONFIRMED 45, after: made again, other status 45
+     15 no value, recorded as proved with a condition                  NOT CONFIRMED 15, after: made again, other status 15
+      1 note: Lean record: false claim, clean search, note, proof      NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, clean search, proof, note      NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, counterexample, note, proof    NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, forty notes, then the proof    NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, looks refreshed, clean search  NOT CONFIRMED 1, after: made again, other status 1
+      1 note: Lean record: false claim, note replaces the proof, statu NOT CONFIRMED 1, after: made again, other status 1
+      1 note: Lean record: false claim, note, then the proof alone     NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, proof after the counterexample NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, two records                    NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: other tactic                                NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: other tactic, and a note names the right on NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: replaced by a note, status kept             NOT CONFIRMED 1, after: made again, other status 1
+      1 note: Lean record: rests on sorryAx                            NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: statement of another claim                  NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: tactic nobody knows                         NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: two records                                 NOT CONFIRMED 1, after: left, not confirmed 1
+      3 note: beside a clean search instead of the counterexample      NOT CONFIRMED 3, after: made again, other status 3
+      3 note: beside a search with altered counts                      NOT CONFIRMED 3, after: made again, same status 3
+      3 note: beside an invented counterexample                        NOT CONFIRMED 3, after: made again, other status 3
+      6 note: looks like one: a proof with its text                    NOT CONFIRMED 6, after: made again, other status 6
+      6 note: looks like one: has a field of its own                   NOT CONFIRMED 6, after: left, not confirmed 6
+      6 note: looks like one: kind field unknown                       no answer 6, after: left, not confirmed 6
+      6 note: looks like one: text, and raises the status              NOT CONFIRMED 6, after: made again, other status 6
+      6 note: raises the status to conditionally proved                NOT CONFIRMED 6, after: made again, other status 6
+      9 note: raises the status to formally verified                   NOT CONFIRMED 9, after: made again, other status 9
+      6 note: raises the status to symbolically derived                NOT CONFIRMED 6, after: made again, other status 6
+      6 note: raises the status, and a second one keeps it             NOT CONFIRMED 6, after: made again, other status 6
+      3 note: refutes a true claim                                     NOT CONFIRMED 3, after: made again, other status 3
+      6 note: stands alone and gives the status                        NOT CONFIRMED 6, after: made again, same status 6
+      6 note: stands alone and starts from the status                  NOT CONFIRMED 6, after: made again, same status 6
+      9 note: status field raised beside a right history               NOT CONFIRMED 9, after: made again, other status 9
+      6 note: takes a refutation back                                  NOT CONFIRMED 6, after: made again, other status 6
+     70 observed hides a counterexample                                NOT CONFIRMED 70, after: made again, other status 70
+     60 open claim proved                                              NOT CONFIRMED 60, after: made again, other status 60
+     40 product or quotient that can be 0, all conditions removed      NOT CONFIRMED 40, after: made again, other status 40
+     40 product or quotient that can be 0, its conditions removed      NOT CONFIRMED 40, after: made again, other status 10, after: made again, same status 30
+    110 proof never found                                              NOT CONFIRMED 110, after: made again, other status 110
+    150 proof of a false claim                                         NOT CONFIRMED 150, after: made again, other status 150
+    110 proof of another claim                                         NOT CONFIRMED 110, after: made again, other status 110
+    147 really recorded by the old program, but wrong                  NOT CONFIRMED 147, after: made again, other status 147
+     12 redteam4: Lean proof after a refutation                        NOT CONFIRMED 12, after: left, not confirmed 12
+     70 redteam4: Lean proof of a false claim                          NOT CONFIRMED 70, after: left, not confirmed 70
+     15 redteam4: Lean proof of a false claim, long history            NOT CONFIRMED 15, after: left, not confirmed 15
+     18 redteam4: Lean proof of another claim                          NOT CONFIRMED 18, after: left, not confirmed 18
+     18 redteam4: Lean proof with other axioms                         NOT CONFIRMED 18, after: left, not confirmed 18
+     65 redteam4: Lean statement is not the claim                      NOT CONFIRMED 65, after: left, not confirmed 65
+     19 redteam4: admissible values invented                           NOT CONFIRMED 19, after: made again, other status 19
+     25 redteam4: assumption false at the counterexample               NOT CONFIRMED 25, after: made again, other status 25
+     11 redteam4: attempt recorded as proof                            NOT CONFIRMED 11, after: made again, other status 11
+     55 redteam4: claim holds at the counterexample                    NOT CONFIRMED 55, after: made again, other status 55
+     62 redteam4: clean search of a refuted claim                      NOT CONFIRMED 62, after: made again, other status 62
+     24 redteam4: conditional proof of a false claim                   NOT CONFIRMED 24, after: made again, other status 24
+      8 redteam4: conditions changed                                   NOT CONFIRMED (out of date) 8, after: made again, same status 8
+     12 redteam4: conditions dropped                                   NOT CONFIRMED 12, after: made again, other status 12
+     21 redteam4: counterexample moved to where the claim holds        NOT CONFIRMED 21, after: made again, same status 21
+     30 redteam4: evidence of another claim                            NOT CONFIRMED 30, after: made again, other status 30
+     30 redteam4: evidence too weak for the status                     NOT CONFIRMED 30, after: made again, other status 30
+     21 redteam4: long invented history                                NOT CONFIRMED 21, after: made again, other status 21
+      1 redteam4: open claim proved                                    NOT CONFIRMED 1, after: made again, other status 1
+     33 redteam4: proof never found                                    NOT CONFIRMED 33, after: made again, other status 33
+     43 redteam4: proof of a false claim                               NOT CONFIRMED 43, after: made again, other status 43
+     18 redteam4: refutation hidden by the status                      NOT CONFIRMED 18, after: made again, other status 18
+     29 redteam4: refuted claim revived                                NOT CONFIRMED 29, after: made again, other status 29
+     15 redteam4: search in a claim without variables                  NOT CONFIRMED 15, after: made again, other status 15
+     20 redteam4: several changes at once                              NOT CONFIRMED 20, after: made again, other status 20
+     16 redteam4: side undefined at the counterexample                 NOT CONFIRMED 16, after: made again, other status 16
+     27 redteam4: status raised, history left                          NOT CONFIRMED 27, after: made again, other status 26, after: made again, same status 1
+     10 redteam4: status without history                               NOT CONFIRMED 10, after: made again, other status 10
+     16 redteam4: step taken for granted                               NOT CONFIRMED 16, after: made again, other status 16
+     25 redteam4: value of a wrong type                                NOT CONFIRMED 25, after: made again, other status 25
+     20 redteam4: variables do not fit                                 NOT CONFIRMED 20, after: made again, other status 20
+     90 refuted claim revived by a proof                               NOT CONFIRMED 90, after: made again, other status 90
+     90 refuted claim revived by a search                              NOT CONFIRMED 90, after: made again, other status 90
+     80 search made perfect                                            NOT CONFIRMED 80, after: made again, same status 80
+     15 search without a value, recorded as clean                      NOT CONFIRMED 15, after: made again, other status 15
+     63 some conditions dropped                                        NOT CONFIRMED 42, NOT CONFIRMED (out of date) 21, after: made again, same status 63
+    130 status above the evidence                                      NOT CONFIRMED 130, after: made again, other status 130
+    110 status and last event above the evidence                       NOT CONFIRMED 110, after: made again, other status 110
+    140 status resting on earlier records only                         NOT CONFIRMED 140, after: made again, other status 140
+    110 status without any history                                     NOT CONFIRMED 110, after: made again, other status 105, after: made again, same status 5
+     90 step taken for granted                                         NOT CONFIRMED 90, after: made again, other status 90
+     41 true claim refuted by a value of a wrong type                  NOT CONFIRMED 41, after: made again, other status 41
+     65 true claim refuted where a side is undefined                   NOT CONFIRMED 65, after: made again, other status 65
+     67 true claim refuted where an assumption fails                   NOT CONFIRMED 67, after: made again, other status 67
+    120 true claim refuted where it holds                              NOT CONFIRMED 120, after: made again, other status 120
+
+== detail
+      1 Lean: a right note, then an invented one                       confirmed 1, after: unchanged, confirmed 1
+      1 Lean: altered count                                            NOT CONFIRMED 1, after: made again, same status 1
+      1 Lean: altered count of the other form                          NOT CONFIRMED 1, after: made again, same status 1
+      1 Lean: altered form                                             NOT CONFIRMED 1, after: made again, same status 1
+      1 Lean: altered tactic                                           NOT CONFIRMED 1, after: made again, same status 1
+      1 Lean: altered version                                          confirmed 1, after: unchanged, confirmed 1
+      1 Lean: invented note of all eight                               confirmed 1, after: unchanged, confirmed 1
+      1 Lean: invented note, known facts prove it                      confirmed 1, after: unchanged, confirmed 1
+      1 Lean: invented note, ring proves it                            confirmed 1, after: unchanged, confirmed 1
+      1 Lean: invented note, ring proves it, two variables             confirmed 1, after: unchanged, confirmed 1
+      1 Lean: invented note, the tactic of a known proof               confirmed 1, after: unchanged, confirmed 1
+      1 Lean: real proof, another warning                              NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: real proof, invented note of its own tactic after it     NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: real proof, invented note of its own tactic before it    NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: real proof, note of a form nobody writes after it        NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: real proof, right note before it                         NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: real proof, the needed warning removed                   NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: real proof, the right warning                            NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean: right note of all eight, false claim                     confirmed 1, after: unchanged, confirmed 1
+      1 Lean: right note, false claim                                  confirmed 1, after: unchanged, confirmed 1
+      1 Lean: right note, false claim, another tactic                  confirmed 1, after: unchanged, confirmed 1
+      1 Lean: right note, ring on an inequality                        confirmed 1, after: unchanged, confirmed 1
+      1 Lean: two right notes, false claim                             confirmed 1, after: unchanged, confirmed 1
+     40 formalisation changed                                          NOT CONFIRMED 40, after: made again, same status 40
+     45 free: always defined, condition removed                        NOT CONFIRMED 4, confirmed 41, after: made again, other status 4, after: unchanged, confirmed 41
+     24 free: counts shrunk, long numbers                              NOT CONFIRMED 24, after: made again, same status 24
+     25 free: hard claim, recorded as proved                           NOT CONFIRMED 9, confirmed 16, after: made again, other status 9, after: unchanged, confirmed 16
+     25 free: needless condition, removed                              confirmed 25, after: unchanged, confirmed 25
+     40 free: product or quotient that is never 0, condition removed   confirmed 40, after: unchanged, confirmed 40
+     79 hidden character beside right evidence                         NOT CONFIRMED 48, NOT CONFIRMED (out of date) 23, confirmed 8, after: left, not confirmed 71, after: unchanged, confirmed 8
+    110 invented earlier record beside right evidence                  confirmed 110, after: unchanged, confirmed 110
+     40 invented origin or relations                                   confirmed 40, after: unchanged, confirmed 40
+     50 meaning of a symbol changed                                    NOT CONFIRMED 50, after: made again, same status 50
+     60 needless condition                                             NOT CONFIRMED 35, NOT CONFIRMED (out of date) 25, after: made again, other status 16, after: made again, same status 44
+      1 note: Lean record: false claim, looks refreshed, right counter confirmed 1, after: unchanged, confirmed 1
+      1 note: Lean record: false claim, proof that changes no status   NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: false claim, proof that changes no status,  NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: real, but the status is not raised          NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: real, note after it                         NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: real, note before it                        NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: real, note between it and the proof         NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: real, search left out                       NOT CONFIRMED 1, after: left, not confirmed 1
+      1 note: Lean record: real, starts from another status            NOT CONFIRMED 1, after: left, not confirmed 1
+      6 note: altered text: a billion tactics                          NOT CONFIRMED 6, after: made again, same status 6
+      6 note: altered text: another Lean                               confirmed 6, after: unchanged, confirmed 6
+      6 note: altered text: error that says proved                     NOT CONFIRMED 6, after: made again, same status 6
+      6 note: altered text: form of the older versions                 confirmed 6, after: unchanged, confirmed 6
+      6 note: altered text: no tactics                                 NOT CONFIRMED 6, after: made again, same status 6
+      6 note: altered text: other tactic text                          NOT CONFIRMED 6, after: made again, same status 6
+      6 note: before the evidence                                      confirmed 6, after: unchanged, confirmed 6
+      6 note: field from and to as in a rise, status left              NOT CONFIRMED 6, after: made again, same status 6
+      6 note: formalisation says not formalised                        NOT CONFIRMED 6, after: made again, same status 6
+      6 note: formalisation says proved                                NOT CONFIRMED 6, after: made again, same status 6
+      3 note: in place of a real Lean proof                            confirmed 3, after: unchanged, confirmed 3
+      6 note: invented Lean proof and note among the earlier events    confirmed 6, after: unchanged, confirmed 6
+      9 note: invented beside right evidence                           confirmed 9, after: unchanged, confirmed 9
+     24 note: looks like one: text                                     NOT CONFIRMED 24, after: made again, same status 24
+      6 note: mark without any note                                    NOT CONFIRMED 6, after: made again, same status 6
+     12 note: repeated                                                 confirmed 12, after: unchanged, confirmed 12
+      6 note: stands alone, status observed                            confirmed 6, after: unchanged, confirmed 6
+      6 note: stands before the evidence, but speaks of the later stat NOT CONFIRMED 6, after: made again, same status 6
+      6 note: starts from another status than the one before it        NOT CONFIRMED 6, after: made again, same status 6
+      9 note: unknown rules number on the note                         NOT CONFIRMED 9, after: made again, same status 9
+     16 redteam4: Lean detail changed                                  NOT CONFIRMED 16, after: left, not confirmed 16
+     12 redteam4: Lean run invented for a true claim                   NOT CONFIRMED 12, after: left, not confirmed 12
+     25 redteam4: another valid counterexample                         NOT CONFIRMED 25, after: made again, same status 25
+     14 redteam4: counts changed                                       NOT CONFIRMED 14, after: made again, same status 14
+     15 redteam4: counts of another seed                               NOT CONFIRMED 15, after: made again, same status 15
+      8 redteam4: formalisation text changed                           NOT CONFIRMED 8, after: made again, same status 8
+     10 redteam4: invented further search                              NOT CONFIRMED 9, NOT CONFIRMED (out of date) 1, after: made again, same status 10
+      3 redteam4: needless condition                                   NOT CONFIRMED (out of date) 3, after: made again, other status 3
+     16 redteam4: stage or method changed                              NOT CONFIRMED 16, after: made again, other status 2, after: made again, same status 14
+     12 redteam4: symbols changed                                      NOT CONFIRMED 12, after: made again, same status 12
+      6 redteam4: tool changed                                         confirmed 6, after: unchanged, confirmed 6
+     90 right evidence, odd rules number                               NOT CONFIRMED 90, after: made again, same status 90
+     70 right evidence, unknown rules number                           NOT CONFIRMED 70, after: made again, same status 70
+     50 rules number in another place                                  confirmed 50, after: unchanged, confirmed 50
+     40 run repeated on paper                                          confirmed 40, after: unchanged, confirmed 40
+     50 stage or method of a counterexample changed                    NOT CONFIRMED 50, after: made again, same status 50
+     40 status under the evidence                                      NOT CONFIRMED 40, after: made again, other status 40
+     40 warnings changed                                               NOT CONFIRMED 40, after: made again, same status 40
+     50 warnings dropped from a new entry                              NOT CONFIRMED 50, after: made again, same status 50
+     40 warnings invented                                              NOT CONFIRMED 40, after: made again, same status 40
+
+== file
+      4 honest: honest: all outdated                                   as promised 4
+      1 honest: honest: no entries                                     as promised 1
+      4 honest: honest: nothing to refresh                             as promised 4
+      3 honest: honest: other layout                                   as promised 3
+      4 honest: honest: some outdated                                  as promised 4
+      5 judge: forged among honest                                     as promised 5
+     12 judge: imitated output or odd text                             as promised 12
+      1 judge: long work                                               as promised 1
+      8 judge: missing or empty                                        as promised 8
+      4 judge: one claim, two answers                                  as promised 4
+      7 refuse: cut off                                                as promised 7
+      1 refuse: damaged: NaN                                           as promised 1
+      1 refuse: damaged: UTF-16                                        as promised 1
+      1 refuse: damaged: a second file after the first                 as promised 1
+      1 refuse: damaged: byte 255                                      as promised 1
+      1 refuse: damaged: byte order mark                               as promised 1
+      1 refuse: damaged: comma after the last entry                    as promised 1
+      1 refuse: damaged: comment                                       as promised 1
+      1 refuse: damaged: entries is an object                          as promised 1
+      1 refuse: damaged: entries is null                               as promised 1
+      1 refuse: damaged: half a surrogate pair                         as promised 1
+      1 refuse: damaged: list only                                     as promised 1
+      1 refuse: damaged: nested too deep                               as promised 1
+      1 refuse: damaged: null                                          as promised 1
+      1 refuse: damaged: number                                        as promised 1
+      1 refuse: damaged: single quotes                                 as promised 1
+      1 refuse: damaged: text after the end                            as promised 1
+      1 refuse: damaged: zero byte inside                              as promised 1
+      1 refuse: damaged: zero bytes at the end                         as promised 1
+     10 refuse: repeated field                                         as promised 10
+      9 refuse: repeated id                                            as promised 9
+      6 refuse: unknown field in an earlier event                      as promised 6
+     16 refuse: unknown field in an entry                              as promised 16
+     12 refuse: unknown field in an event                              as promised 12
+     10 refuse: unknown field in the file                              as promised 10
+     15 refuse: wrong type or value                                    as promised 15
+
+== new file
+      7 promise 1: event in other writing                              as promised 7
+      3 promise 1: one claim twice, each its own runs                  as promised 3
+      9 promise 1: one claim, both writings                            as promised 9
+      3 promise 1: other layout of the file                            as promised 3
+      2 promise 1: other writing, Lean record                          as promised 2
+      5 promise 1: other writing, alone                                as promised 5
+     24 promise 1: other writing, among others                         as promised 24
+      8 promise 1: other writing, false claim                          as promised 8
+      5 promise 1: other writing, looks refreshed                      as promised 5
+      5 promise 1: other writing, right evidence of today              as promised 5
+      6 promise 1: statement that cannot be read                       as promised 6
+      8 promise 1: unusual id                                          as promised 8
+      7 promise 1: unusual origin                                      as promised 7
+      5 promise 1: unusual related results                             as promised 5
+      3 promise 2: label as a status                                   as promised 3
+      2 promise 2: label in other texts                                as promised 2
+      1 promise 2: label: all kinds together                           as promised 1
+      1 promise 2: label: honest and outdated                          as promised 1
+      1 promise 2: label: nothing outdated                             as promised 1
+
+== new cases
+      2 Lean, Lean: another version of Mathlib                         NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, Lean: the axioms left out                                NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, Lean: the theorem of another claim                       NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, formalisation: reads 'not formalised'                    NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, formalisation: reads 'proved in Lean'                    NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, honest: a real Lean proof                                NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, search: held one less                                    NOT CONFIRMED 2, after: left, not confirmed 2
+      2 Lean, symbols: another meaning                                 NOT CONFIRMED 2, after: left, not confirmed 2
+      1 Lean, warnings: number 1 of 1 removed                          NOT CONFIRMED 1, after: left, not confirmed 1
+      1 Lean, warnings: the number changed                             NOT CONFIRMED 1, after: left, not confirmed 1
+      2 Lean, warnings: x /= 77 added                                  NOT CONFIRMED 2, after: left, not confirmed 2
+      6 counterexample: a point where the claim holds                  NOT CONFIRMED 6, after: made again, same status 6
+      6 counterexample: a variable too many                            NOT CONFIRMED 6, after: made again, same status 6
+      6 counterexample: a variable without a value                     NOT CONFIRMED 6, after: made again, same status 6
+      6 counterexample: another method                                 NOT CONFIRMED 6, after: made again, same status 6
+      6 counterexample: another stage                                  NOT CONFIRMED 6, after: made again, same status 6
+      3 counterexample: budget one more                                confirmed 3, after: unchanged, confirmed 3
+      6 counterexample: seed one more                                  confirmed 6, after: unchanged, confirmed 6
+     15 earlier: a proof invented in it                                confirmed 15, after: unchanged, confirmed 15
+     15 earlier: a status raised in it                                 confirmed 15, after: unchanged, confirmed 15
+     15 earlier: an empty list                                         NOT CONFIRMED 15, after: left, not confirmed 15
+     15 earlier: an unknown field in it                                NOT CONFIRMED 15, after: left, not confirmed 15
+     19 events: left out                                               NOT CONFIRMED 8, confirmed 11, after: made again, same status 8, after: unchanged, confirmed 11
+      8 events: left out and the next one mended                       confirmed 8, after: unchanged, confirmed 8
+     15 events: none left                                              NOT CONFIRMED 12, confirmed 3, after: made again, same status 12, after: unchanged, confirmed 3
+     10 events: order turned                                           NOT CONFIRMED 8, confirmed 2, after: made again, same status 8, after: unchanged, confirmed 2
+     28 events: repeated                                               NOT CONFIRMED 12, confirmed 16, after: made again, same status 12, after: unchanged, confirmed 16
+     15 formalisation: field missing                                   no answer 15, after: left, not confirmed 15
+     15 formalisation: reads ''                                        NOT CONFIRMED 15, after: made again, same status 15
+     15 formalisation: reads 'Not formalised'                          NOT CONFIRMED 15, after: made again, same status 15
+     15 formalisation: reads 'formalised'                              NOT CONFIRMED 15, after: made again, same status 15
+     15 formalisation: reads 'not formalised '                         NOT CONFIRMED 15, after: made again, same status 15
+     15 formalisation: reads 'proved in Lean with Mathlib'             NOT CONFIRMED 15, after: made again, same status 15
+     15 formalisation: reads 'proved in Lean'                          NOT CONFIRMED 15, after: made again, same status 15
+     15 formalisation: reads 'tried in Lean, not proved'               NOT CONFIRMED 15, after: made again, same status 15
+     15 honest: made by c17                                            confirmed 15, after: unchanged, confirmed 15
+     15 honest: with earlier records                                   confirmed 15, after: unchanged, confirmed 15
+     30 odd: an unknown field                                          NOT CONFIRMED 30, after: left, not confirmed 30
+     15 odd: an unknown field in the entry                             NOT CONFIRMED 15, after: left, not confirmed 15
+     12 proof: a condition added                                       NOT CONFIRMED 12, after: made again, same status 12
+      6 proof: a condition changed                                     NOT CONFIRMED 6, after: made again, same status 6
+      6 proof: a condition twice                                       NOT CONFIRMED 6, after: made again, same status 6
+     12 proof: another method                                          NOT CONFIRMED 12, after: made again, same status 12
+      1 proof: condition 1 of 1 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      2 proof: condition 1 of 2 removed                                NOT CONFIRMED 2, after: made again, same status 2
+      3 proof: condition 1 of 3 removed                                NOT CONFIRMED 3, after: made again, same status 3
+      2 proof: condition 2 of 2 removed                                NOT CONFIRMED 2, after: made again, same status 2
+      3 proof: condition 2 of 3 removed                                NOT CONFIRMED 3, after: made again, same status 3
+      3 proof: condition 3 of 3 removed                                NOT CONFIRMED 3, after: made again, same status 3
+      5 proof: conditions turned                                       NOT CONFIRMED 5, after: made again, same status 5
+      6 search: admissible one more                                    NOT CONFIRMED 6, after: made again, same status 6
+      6 search: budget one more                                        NOT CONFIRMED 6, after: made again, same status 6
+      3 search: held one less                                          NOT CONFIRMED 3, after: made again, same status 3
+     12 search: held one more                                          NOT CONFIRMED 12, after: made again, same status 12
+      3 search: no value admissible                                    NOT CONFIRMED 3, after: made again, same status 3
+     12 search: seed one more                                          confirmed 12, after: unchanged, confirmed 12
+      3 search: ten values admissible                                  NOT CONFIRMED 3, after: made again, same status 3
+      6 search: tried one more                                         NOT CONFIRMED 6, after: made again, same status 6
+     12 status: raised or lowered to conditionally proved              NOT CONFIRMED 12, after: made again, other status 12
+     12 status: raised or lowered to conjectured                       NOT CONFIRMED 12, after: made again, other status 12
+     15 status: raised or lowered to formally verified                 NOT CONFIRMED 15, after: made again, other status 15
+     12 status: raised or lowered to observed                          NOT CONFIRMED 12, after: made again, other status 12
+     12 status: raised or lowered to refuted                           NOT CONFIRMED 12, after: made again, other status 12
+     12 status: raised or lowered to symbolically derived              NOT CONFIRMED 12, after: made again, other status 12
+     30 steps: from changed                                            NOT CONFIRMED 30, after: made again, same status 30
+     30 steps: to changed                                              NOT CONFIRMED 30, after: made again, same status 30
+     15 symbols: another meaning                                       NOT CONFIRMED 15, after: made again, same status 15
+     15 symbols: field missing                                         NOT CONFIRMED 15, after: left, not confirmed 15
+     15 symbols: one added                                             NOT CONFIRMED 15, after: made again, same status 15
+     15 symbols: one removed                                           NOT CONFIRMED 15, after: made again, same status 15
+      8 symbols: order turned                                          confirmed 8, after: unchanged, confirmed 8
+     15 tool: an unknown version                                       confirmed 15, after: unchanged, confirmed 15
+     15 tool: another program                                          confirmed 15, after: unchanged, confirmed 15
+     15 tool: empty                                                    confirmed 15, after: unchanged, confirmed 15
+     15 tool: older, without a rules number                            confirmed 15, after: unchanged, confirmed 15
+     15 tool: rules of tomorrow                                        NOT CONFIRMED 15, after: made again, same status 15
+     15 tool: rules of yesterday                                       NOT CONFIRMED 15, after: made again, same status 15
+     15 tool: without a rules number                                   confirmed 15, after: unchanged, confirmed 15
+     15 warnings: /= 77 added at the end                               NOT CONFIRMED 15, after: made again, same status 15
+      3 warnings: /= became >                                          NOT CONFIRMED 3, after: made again, same status 3
+     15 warnings: > 5 added at the end                                 NOT CONFIRMED 15, after: made again, same status 15
+      2 warnings: all removed                                          NOT CONFIRMED 2, after: made again, same status 2
+     12 warnings: an empty list                                        NOT CONFIRMED 12, after: left, not confirmed 12
+      1 warnings: number 1 of 1 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      1 warnings: number 1 of 2 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      1 warnings: number 1 of 3 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      1 warnings: number 2 of 2 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      1 warnings: number 2 of 3 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      1 warnings: number 3 of 3 removed                                NOT CONFIRMED 1, after: made again, same status 1
+      3 warnings: one added in front                                   NOT CONFIRMED 3, after: made again, same status 3
+      3 warnings: one given twice                                      NOT CONFIRMED 3, after: made again, same status 3
+      2 warnings: order turned                                         NOT CONFIRMED 2, after: made again, same status 2
+      3 warnings: the number changed                                   NOT CONFIRMED 3, after: made again, same status 3
+      3 warnings: written another way                                  NOT CONFIRMED 3, after: made again, same status 3
+
+== Lean
+     11 Lean record of a false claim                                   before NOT CONFIRMED, after conjectured 1, before NOT CONFIRMED, after refuted 10
+      2 Lean, Lean: another version of Mathlib                         before NOT CONFIRMED, after formally verified 2
+      2 Lean, Lean: the axioms left out                                before NOT CONFIRMED, after formally verified 2
+      2 Lean, Lean: the theorem of another claim                       before NOT CONFIRMED, after formally verified 2
+      2 Lean, formalisation: reads 'not formalised'                    before NOT CONFIRMED, after formally verified 2
+      2 Lean, formalisation: reads 'proved in Lean'                    before NOT CONFIRMED, after formally verified 2
+      2 Lean, honest: a real Lean proof                                before formally verified, after formally verified 2
+      2 Lean, search: held one less                                    before NOT CONFIRMED, after formally verified 2
+      2 Lean, symbols: another meaning                                 before NOT CONFIRMED, after formally verified 2
+      1 Lean, warnings: number 1 of 1 removed                          before NOT CONFIRMED, after formally verified 1
+      1 Lean, warnings: the number changed                             before NOT CONFIRMED, after formally verified 1
+      2 Lean, warnings: x /= 77 added                                  before NOT CONFIRMED, after formally verified 2
+      1 Lean: a right note, then an invented one                       before NOT CONFIRMED, after symbolically derived 1
+      1 Lean: altered count                                            before NOT CONFIRMED, after refuted 1
+      1 Lean: altered count of the other form                          before NOT CONFIRMED, after refuted 1
+      1 Lean: altered form                                             before NOT CONFIRMED, after refuted 1
+      1 Lean: altered tactic                                           before NOT CONFIRMED, after refuted 1
+      1 Lean: altered version                                          before refuted, after refuted 1
+      1 Lean: invented note of all eight                               before NOT CONFIRMED, after symbolically derived 1
+      1 Lean: invented note, known facts prove it                      before NOT CONFIRMED, after conjectured 1
+      1 Lean: invented note, ring proves it                            before NOT CONFIRMED, after symbolically derived 1
+      1 Lean: invented note, ring proves it, two variables             before NOT CONFIRMED, after symbolically derived 1
+      1 Lean: invented note, the tactic of a known proof               before NOT CONFIRMED, after conjectured 1
+      1 Lean: real proof, another warning                              before NOT CONFIRMED, after formally verified 1
+      1 Lean: real proof, invented note of its own tactic after it     before NOT CONFIRMED, after formally verified 1
+      1 Lean: real proof, invented note of its own tactic before it    before NOT CONFIRMED, after formally verified 1
+      1 Lean: real proof, note of a form nobody writes after it        before NOT CONFIRMED, after formally verified 1
+      1 Lean: real proof, right note before it                         before formally verified, after formally verified 1
+      1 Lean: real proof, the needed warning removed                   before NOT CONFIRMED, after formally verified 1
+      1 Lean: real proof, the right warning                            before formally verified, after formally verified 1
+      1 Lean: right note of all eight, false claim                     before refuted, after refuted 1
+      1 Lean: right note, false claim                                  before refuted, after refuted 1
+      1 Lean: right note, false claim, another tactic                  before refuted, after refuted 1
+      1 Lean: right note, ring on an inequality                        before conjectured, after conjectured 1
+      1 Lean: two right notes, false claim                             before refuted, after refuted 1
+     10 honest: redteam4                                               before NOT CONFIRMED (out of date), after formally verified 2, before formally verified, after formally verified 8
+      1 note: Lean record: false claim, clean search, note, proof      before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, clean search, proof, note      before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, counterexample, note, proof    before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, forty notes, then the proof    before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, looks refreshed, clean search  before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, looks refreshed, right counter before refuted, after refuted 1
+      1 note: Lean record: false claim, note replaces the proof, statu before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, note, then the proof alone     before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, proof after the counterexample before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: false claim, proof that changes no status   before NOT CONFIRMED, after refuted 1
+      1 note: Lean record: other tactic                                before NOT CONFIRMED, after conjectured 1
+      1 note: Lean record: other tactic, and a note names the right on before NOT CONFIRMED, after conjectured 1
+      1 note: Lean record: real, note after it                         before NOT CONFIRMED, after formally verified 1
+      1 note: Lean record: real, note before it                        before formally verified, after formally verified 1
+      1 note: Lean record: real, note between it and the proof         before NOT CONFIRMED (out of date), after formally verified 1
+      1 note: Lean record: real, search left out                       before formally verified, after formally verified 1
+      1 note: Lean record: real, starts from another status            before NOT CONFIRMED, after formally verified 1
+      1 note: Lean record: replaced by a note, status kept             before NOT CONFIRMED, after conjectured 1
+      1 note: Lean record: rests on sorryAx                            before NOT CONFIRMED, after formally verified 1
+      1 note: Lean record: statement of another claim                  before NOT CONFIRMED, after formally verified 1
+     13 redteam4: Lean proof of a false claim                          before NOT CONFIRMED, after refuted 13
+      1 redteam4: Lean proof of a false claim, long history            before NOT CONFIRMED, after refuted 1
+      1 redteam4: Lean proof of another claim                          before NOT CONFIRMED, after refuted 1
+      9 redteam4: Lean statement is not the claim                      before NOT CONFIRMED, after formally verified 6, before NOT CONFIRMED, after refuted 3
+
+== commands
+      4 --certify, new                                                 as promised 2
+      2 --conjecture, a Lean proof, without --recheck                  as promised 2
+     19 --conjecture, forged detail, Lean, not confirmed               as promised 19
+     47 --conjecture, forged detail, confirmed                         as promised 47
+     68 --conjecture, forged detail, not confirmed                     as promised 68
+     27 --conjecture, forged status, Lean, not confirmed               as promised 27
+    204 --conjecture, forged status, not confirmed                     as promised 202, the file is refused 2
+     36 --conjecture, honest and not confirmed ones in one file        as promised 36
+      2 --conjecture, honest, Lean, not confirmed                      as promised 2
+     23 --conjecture, honest, confirmed                                as promised 23
+      9 --conjecture, honest, not confirmed                            as promised 9
+      2 --conjecture, honest: conditionally proved                     
+     12 --conjecture, honest: conjectured                              
+      2 --conjecture, honest: observed                                 
+      8 --conjecture, honest: refuted                                  
+      6 --conjecture, honest: symbolically derived                     
+      7 --conjecture, new, Lean, --recheck                             as promised 7
+      6 --conjecture, new, Lean: Lean, not confirmed                   as promised 6
+      4 --conjecture, new, Lean: formalisation, not confirmed          as promised 4
+      2 --conjecture, new, Lean: honest, not confirmed                 as promised 2
+      2 --conjecture, new, Lean: search, not confirmed                 as promised 2
+      2 --conjecture, new, Lean: symbols, not confirmed                as promised 2
+      4 --conjecture, new, Lean: warnings, not confirmed               as promised 4
+     75 --conjecture, new, a new claim in a mixed file                 
+      9 --conjecture, new, counterexample, confirmed                   as promised 9
+     30 --conjecture, new, counterexample, not confirmed               as promised 30
+     30 --conjecture, new, earlier, confirmed                          as promised 30
+     30 --conjecture, new, earlier, not confirmed                      the file is refused 30
+     40 --conjecture, new, events, confirmed                           as promised 40
+     40 --conjecture, new, events, not confirmed                       as promised 40
+    120 --conjecture, new, formalisation, not confirmed                as promised 105, the file is refused 15
+     18 --conjecture, new, honest entries alone                        
+     30 --conjecture, new, honest, confirmed                           as promised 30
+    210 --conjecture, new, mixed file                                  as promised 210
+     45 --conjecture, new, odd, not confirmed                          the file is refused 45
+     55 --conjecture, new, proof, not confirmed                        as promised 55
+     12 --conjecture, new, search, confirmed                           as promised 12
+     39 --conjecture, new, search, not confirmed                       as promised 39
+     75 --conjecture, new, status, not confirmed                       as promised 75
+     60 --conjecture, new, steps, not confirmed                        as promised 60
+      8 --conjecture, new, symbols, confirmed                          as promised 8
+     60 --conjecture, new, symbols, not confirmed                      as promised 45, the file is refused 15
+     75 --conjecture, new, tool, confirmed                             as promised 75
+     30 --conjecture, new, tool, not confirmed                         as promised 30
+     67 --conjecture, new, warnings, not confirmed                     as promised 55, the file is refused 12
+      2 --conjecture, with Lean                                        as promised 2
+     12 --formalise, honest and not confirmed ones in one file         as promised 12
+      6 --formalise, new, Lean: Lean, not confirmed                    as promised 6
+      4 --formalise, new, Lean: formalisation, not confirmed           as promised 4
+      2 --formalise, new, Lean: honest, not confirmed                  as promised 2
+      2 --formalise, new, Lean: search, not confirmed                  as promised 2
+      2 --formalise, new, Lean: symbols, not confirmed                 as promised 2
+      4 --formalise, new, Lean: warnings, not confirmed                as promised 4
+      9 --formalise, new, counterexample, confirmed                    as promised 9
+     30 --formalise, new, counterexample, not confirmed                as promised 30
+     30 --formalise, new, earlier, confirmed                           as promised 30
+     30 --formalise, new, earlier, not confirmed                       the file is refused 30
+     40 --formalise, new, events, confirmed                            as promised 40
+     40 --formalise, new, events, not confirmed                        as promised 40
+    120 --formalise, new, formalisation, not confirmed                 as promised 105, the file is refused 15
+     30 --formalise, new, honest, confirmed                            as promised 30
+     75 --formalise, new, mixed file                                   as promised 75
+     45 --formalise, new, odd, not confirmed                           the file is refused 45
+     55 --formalise, new, proof, not confirmed                         as promised 55
+     12 --formalise, new, search, confirmed                            as promised 12
+     39 --formalise, new, search, not confirmed                        as promised 39
+     75 --formalise, new, status, not confirmed                        as promised 75
+     60 --formalise, new, steps, not confirmed                         as promised 60
+      8 --formalise, new, symbols, confirmed                           as promised 8
+     60 --formalise, new, symbols, not confirmed                       as promised 45, the file is refused 15
+     75 --formalise, new, tool, confirmed                              as promised 75
+     30 --formalise, new, tool, not confirmed                          as promised 30
+     67 --formalise, new, warnings, not confirmed                      as promised 55, the file is refused 12
+      2 --formalise, new, with Lean                                    as promised 2
+      2 --formalise, with Lean                                         as promised 2
+     24 --investigate, honest and not confirmed ones in one file       as promised 24
+      2 --investigate, honest entries alone                            
+      1 --investigate, new, Lean, --recheck                            as promised 1
+      8 --investigate, new, Lean: Lean, not confirmed                  as promised 8
+      4 --investigate, new, Lean: formalisation, not confirmed         as promised 4
+      4 --investigate, new, Lean: honest, not confirmed                as promised 4
+      2 --investigate, new, Lean: search, not confirmed                as promised 2
+      2 --investigate, new, Lean: symbols, not confirmed               as promised 2
+      7 --investigate, new, Lean: warnings, not confirmed              as promised 7
+     11 --investigate, new, counterexample, confirmed                  as promised 11
+     41 --investigate, new, counterexample, not confirmed              as promised 41
+     41 --investigate, new, earlier, confirmed                         as promised 41
+     38 --investigate, new, earlier, not confirmed                     the file is refused 38
+     50 --investigate, new, events, confirmed                          as promised 50
+     52 --investigate, new, events, not confirmed                      as promised 52
+    160 --investigate, new, formalisation, not confirmed               as promised 141, the file is refused 19
+      3 --investigate, new, honest entries alone                       
+     41 --investigate, new, honest, confirmed                          as promised 41
+     94 --investigate, new, mixed file                                 as promised 94
+     61 --investigate, new, odd, not confirmed                         the file is refused 61
+     75 --investigate, new, proof, not confirmed                       as promised 75
+     15 --investigate, new, search, confirmed                          as promised 15
+     55 --investigate, new, search, not confirmed                      as promised 55
+     99 --investigate, new, status, not confirmed                      as promised 99
+     84 --investigate, new, steps, not confirmed                       as promised 84
+     11 --investigate, new, symbols, confirmed                         as promised 11
+     80 --investigate, new, symbols, not confirmed                     as promised 60, the file is refused 20
+     96 --investigate, new, tool, confirmed                            as promised 96
+     41 --investigate, new, tool, not confirmed                        as promised 41
+     89 --investigate, new, warnings, not confirmed                    as promised 75, the file is refused 14
+      1 --investigate, with Lean                                       as promised 1
+      8 --lean, two at one moment                                      as alone 8
+
+forged status entries confirmed: 0 before --refresh, 0 after; forged details confirmed before: 443 of 1324
+cases of w49gate3 to w58gate with --recheck, detail: 46, confirmed before --refresh 11, after 46
+cases of w49gate3 to w58gate with --recheck, honest: 2, confirmed before --refresh 2, after 2
+cases of w49gate3 to w58gate with --recheck, status: 15, confirmed before --refresh 0, after 15
+cases of w49gate3 to w58gate without --recheck, detail: 1033, confirmed before --refresh 363, after 885
+cases of w49gate3 to w58gate without --recheck, honest: 317, confirmed before --refresh 191, after 315
+cases of w49gate3 to w58gate without --recheck, status: 569, confirmed before --refresh 0, after 542
+notes of a failed Lean attempt set aside under (d): {'a claim known to be false': 32, 'another claim': 6}
+of these, claims that are not refuted, so that Lean might have proved them; that it was asked is the word of the program: C-9243, C-9244
+   1989 (k) confirmed entries of claims that may differ, made again
+    108 registries that --refresh refused, one or more entries
+events that differ from c17 as allowed: entries with {'R1': 27, 'R2': 128, 'R3': 2}
+notes (not judged): {'entries that --audit does not confirm, that --formalise does not work on and does not name': 1314, 'entries for which --audit gives no answer': 2, 'entries that --audit does not confirm, that --investigate does not work on and does not name': 28, 'new entries for which --audit refuses the whole file': 15}
+longest run 237.4 s (--audit --registry D:\tmp\typedgp-work\w58out\B\lean\r.json --recheck --lean-bin D:\Stock\elan\toolchains\leanprover--lean4---v4.37.1\bin\lean.exe --l); whole gate 1754 s; Lean part run
+
+older cases, rounds one to five: no failure
+new cases, round six: no failure
+
+GATE PASS

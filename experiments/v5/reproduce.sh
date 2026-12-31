@@ -32,7 +32,7 @@ if [ -s "$out/cores1.txt" ] && cmp -s "$out/cores1.txt" "$out/cores4.txt"; then 
 if [ "$1" != quick ]; then
   for k in 1 2 3 4; do "$tests" $k 4 +RTS -N2 > "$out/test$k.txt" 2>&1 & done; wait
   passed=$(awk '/assertions passed/{p+=$1} END{print p+0}' "$out"/test?.txt); total=$(awk '/assertions passed/{t+=$3} END{print t+0}' "$out"/test?.txt)
-  if [ "$passed" = 2091 ] && [ "$total" = 2091 ]; then say ok "tests: 2091 of 2091"; else say FAIL "tests: $passed of $total, expected 2091 of 2091"; bad=$((bad+1)); fi
+  if [ "$passed" = 2339 ] && [ "$total" = 2339 ]; then say ok "tests: 2339 of 2339"; else say FAIL "tests: $passed of $total, expected 2339 of 2339"; bad=$((bad+1)); fi
   "$bench" --zeros-check > "$out/zeros.txt" 2>&1 & "$bench" --riemann > "$out/riemann.txt" 2>&1 & wait
   want "zeta: 100 zeros, count complete"            zeros.txt "complete (count equals enclosures): True"
   want "known results: 18 of 18"                    riemann.txt "checked in full: 18 of 18"
@@ -40,10 +40,23 @@ fi
 "$cli" --audit --registry experiments/v5/forged.json > "$out/forged.txt" 2>&1
 want "a forged Lean record is refused"            forged.txt "C-0001: a Lean proof was not checked again"
 "$cli" --audit --registry experiments/discoveries.json > "$out/discoveries.txt" 2>&1
-want "the 129 discoveries without Lean confirmed" discoveries.txt "148 of 277 entries are not confirmed"
+want "the 128 discoveries without Lean confirmed" discoveries.txt "149 of 277 entries are not confirmed"
 printf '{"entries": [], "note": "caf\351"}' > "$out/damaged.json"; cp "$out/damaged.json" "$out/damaged-copy.json"
 "$cli" --conjecture "1 = 1" --registry "$out/damaged.json" > "$out/damaged.txt" 2>&1
 if [ $? = 1 ] && cmp -s "$out/damaged.json" "$out/damaged-copy.json"; then say ok "a damaged registry is left as it is"; else say FAIL "a damaged registry is left as it is"; bad=$((bad+1)); fi
+f="$out/altered.json"; rm -f "$f"; "$cli" --conjecture "1 + 1 = 2" --registry "$f" > /dev/null 2>&1; sed 's/1 + 1 = 2/1 + 1 = 3/' "$f" > "$out/altered2.json"; cp "$out/altered2.json" "$f"; silent=0
+for how in --conjecture --investigate --formalise; do
+  if [ $how = --conjecture ]; then "$cli" $how "1 + 1 = 3" --registry "$f"; else "$cli" $how --registry "$f"; fi > "$out/altered$how.txt" 2>&1
+  if [ $? = 1 ] && cmp -s "$f" "$out/altered2.json" && ! grep -q "symbolically derived" "$out/altered$how.txt"; then :; else silent=1; fi
+done
+if [ $silent = 0 ]; then say ok "an altered entry is not shown as proved"; else say FAIL "an altered entry is not shown as proved"; bad=$((bad+1)); fi
+f="$out/detail.json"; rm -f "$f"; "$cli" --conjecture "forall x : real. x^2 >= x" --registry "$f" > /dev/null 2>&1; sed 's/"not formalised"/"proved in Lean"/' "$f" > "$out/detail2.json"; silent=0
+for how in --conjecture --investigate; do
+  cp "$out/detail2.json" "$f"
+  if [ $how = --conjecture ]; then "$cli" $how "forall x : real. x^2 >= x" --registry "$f"; else "$cli" $how --registry "$f"; fi > "$out/detail$how.txt" 2>&1
+  if [ $? = 1 ] && cmp -s "$f" "$out/detail2.json" && grep -q "NOT CONFIRMED" "$out/detail$how.txt"; then :; else silent=1; fi
+done
+if [ $silent = 0 ]; then say ok "an altered detail is not repaired in silence"; else say FAIL "an altered detail is not repaired in silence"; bad=$((bad+1)); fi
 "$cli" --prove "forall n : nat. 2 * sum(k = 0 .. n, 1/k) = sum(k = 0 .. n, 1/k) + sum(k = 0 .. n, 1/k)" > "$out/undefined.txt" 2>&1
 want "sums that are never defined: not proved"     undefined.txt "Not decided:"
 "$cli" --prove "forall x : real. x > 1, x < 0 => x^2 < 0" > "$out/impossible.txt" 2>&1

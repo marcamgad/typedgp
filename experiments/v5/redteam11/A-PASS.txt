@@ -1,0 +1,19 @@
+1876 claims, two modes each  [69 s]
+  can    --check: proved with conditions 402
+  can    --prove: proved with conditions 402
+  false  --check: false 12, open 328
+  false  --prove: open 340
+  hard   --check: open 176, proved 197
+  hard   --prove: open 113, proved 260
+  never  --check: proved 375, proved with conditions 35
+  never  --prove: proved 375, proved with conditions 35
+  none   --check: open 351
+  none   --prove: open 351
+A5: 234 of 298 provable hard claims are proved, 78.5% (70% needed); by --check 197, by --prove 234. Of the 75 others 26
+    by family, proved of provable: chain 11/15, circle 8/12, cube 15/15, cubic 13/13, difference 15/15, exp 12/16, expexp 13/16, large 9/15, log 14/16, mix 14/16, narrow 13/14, quintic 14/14, root 14/15, several 10/14, sin 8/13, sqrt 7/13, strip 13/13, touch 10/12, two 12/14, wave 9/12, whole 0/15
+A6: needless conditions on 35 of 410 claims, before 199; proved 410, before 410
+    that is 8.5% (at most 10%). By kind: 1 linear 0/24, 2 no rational root 0/23, 3 negative discriminant 6/30, 4 product or quotient 0/36, 5 sum with a positive number 0/35, 6 sine and cosine 0/36, 7 natural numbers 0/35, 8 between bounds 0/35, 9 two variables with bounds 0/35, 10 divisibility 0/30, 11 roots left out 11/34, 12 exp and log 5/27, 13 positive form 13/30
+A8: 60 runs again under load, 98 s, longest 18.4 s
+longest run 0.8 s: forall n : nat, j : nat, k : nat, w : int. n = 281 * j + 91, n = 877 * k + 512, n > 877 => (k - 6) * (k + 6) = k^2 - 36 --check; whole gate 172 s
+
+GATE A PASS

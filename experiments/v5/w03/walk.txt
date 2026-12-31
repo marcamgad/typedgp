@@ -1,0 +1,6 @@
+1. The search, on all rows and twice on seven tenths of them
+   11.7618 * sin(x) - 9.6047 * sin(1.0842 * x - 0.5145) - 4.6627
+   (-0.4478) * x - 3.7395 * sin(0.6482 * x - 1.0846) - 1.6515
+   1.6554 * cos(x) + 3.2479 * sin(0.6529 * x + 1.421) - 4.0307
+REFUSED: The rows depend on each other: in the order of the table, what the formula leaves over moves slowly, and the formula does not explain the steps from one row to the next. A random walk looks like this. 
+Nothing was recorded and nothing proved.

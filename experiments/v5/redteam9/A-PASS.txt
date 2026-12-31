@@ -1,0 +1,18 @@
+1611 claims, two modes each  [56 s]
+  can    --check: proved with conditions 257
+  can    --prove: proved with conditions 257
+  false  --check: false 9, open 331
+  false  --prove: open 340
+  hard   --check: open 198, proved 195
+  hard   --prove: open 136, proved 257
+  never  --check: proved 188, proved with conditions 71
+  never  --prove: proved 188, proved with conditions 71
+  none   --check: open 362
+  none   --prove: open 362
+A5: 224 of 306 provable hard claims are proved, 73.2% (70% needed); by --check 195, by --prove 224. Of the 87 others 33
+    by family, proved of provable: chain 13/20, circle 9/18, cube 18/19, cubic 18/18, exp 16/20, large 13/22, log 17/22, mix 16/21, narrow 16/22, root 19/20, several 17/22, sin 15/20, touch 18/22, two 19/20, whole 0/20
+A6: needless conditions on 71 of 259 claims, before 87; proved 259, before 259
+A8: 60 runs again under load, 11 s, longest 4.7 s
+longest run 2.1 s: forall x : real. cos(x) = 12/13 => (x - 5) * (x + 5) = x^2 - 25 --prove; whole gate 67 s
+
+GATE A PASS

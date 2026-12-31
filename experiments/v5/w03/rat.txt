@@ -1,0 +1,22 @@
+1. The search, on all rows and twice on seven tenths of them
+   (-5.9757) / (x + 1.994) + 2.9973
+   1.4736 / (1 / x + 0.4926) + 0.01287
+   1.4841 / (1 / x + 0.4967) + 0.01222
+2. The law with exact fractions
+   -6 / (x + 2) + 3
+   -5.975326134596082 became -6, the simplest between -6.118790705829875 and -5.831861563362288
+   1.9938673435900751 became 2, the simplest between 1.947042928022311 and 2.0406917591578395
+   2.9972259799004393 became 3, the simplest between 2.981625642370278 and 3.0128263174306005
+   error on the rows 0.011271, before 0.011249
+3. Statements about it, with a search for counterexamples
+4. Lean
+   C-0001  the formula is defined: it never divides by 0: formally verified
+      forall x : real. x >= 0, x <= 8 => x + 2 > 0
+   C-0002  it is never below: formally verified
+      forall x : real. x >= 0, x <= 8 => -6 / (x + 2) + 3 >= (-1/10)
+   C-0003  it is never above: formally verified
+      forall x : real. x >= 0, x <= 8 => -6 / (x + 2) + 3 <= (5/2)
+   C-0004  it never falls as x rises: conjectured
+      forall x a : real. x >= 0, x <= a, a <= 8 => -6 / (x + 2) + 3 <= -6 / (a + 2) + 3
+3 of 4 statements were proved in Lean. Saved in rat.json.
+Lean checked the statements marked as formally verified, consequences of the fitted formula. The data do not prove that nature obeys the formula.
