@@ -1,75 +1,180 @@
-# Real data and outside programs: the plan
+# Real data: the judge, the splits and the rules for success
 
-*Draft of 27 December 2026. Deliverable K. **Not frozen:** it becomes binding when approved, hashed and committed, before any download is opened by a program.*
+**Approved by Marc Youssef on 31 December 2026**, after two rounds of changes. The first run on real data waits until all of [these conditions](#before-the-first-run-on-real-data) hold. Afterwards nothing here changes; a mistake found later is reported beside the result, not repaired in it.
 
-## Question
+**What has been looked at so far.** The files were downloaded and hashed. Of NIST, the headers (description, accepted model, number of rows) and a fingerprint of each table were read. Of SPARC, the column descriptions and the galaxies' names. No program has been run on the data, and nothing was plotted or fitted.
+**What cannot be undone.** These are famous data sets. The author of TypedGP's code knows the accepted laws, and so may the authors of the other programs. A result here is not a discovery.
 
-On measured data, how often does each program give a formula that predicts rows it has not seen, stays the same when the rows change, and is absent when there is no law?
+## The question
 
-## Data
+On measured data, does TypedGP predict rows it has not seen as well as PySR and Operon do, and does it stay silent when there is no law?
 
-| Group | Sets | Source and licence | Checked |
-|---|---|---|---|
-| Measured curves with an accepted model | **18** from NIST's nonlinear regression collection: Misra1a, Misra1b, Misra1c, Misra1d, Chwirut1, Chwirut2, DanWood, Kirby2, Hahn1, Nelson, Roszman1, ENSO, Thurber, BoxBOD, Rat42, Rat43, Eckerle4, Bennett5 | [NIST StRD](https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml), which marks them "Observed". **Copyright is reserved** ([NIST](https://www.nist.gov/open/license), read on 30 December 2026: standard reference data; this collection is number 140). Use here, but do not put the files in the repository | page opened |
-| Measured physics with theory | **3**: Kepler's third law, relativistic time dilation, Langmuir adsorption | [AI-Descartes](https://github.com/IBM/AI-Descartes), MIT | page opened |
-| Engineering, no simple law expected | **2**: Concrete strength (1,030 rows), Combined cycle power plant (9,568 rows) | [UCI 165](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength), [UCI 294](https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant), CC BY 4.0 | page opened |
-| Debated laws | galaxy rotation curves (SPARC); metabolic rate against body mass | SPARC: [Zenodo](https://zenodo.org/records/16284118), CC BY 4.0, page opened on 30 December 2026 | body mass **not confirmed**: source not chosen. Added only if source and licence are confirmed before freezing |
-| SRBench black-box | its 2025 selection of 24 sets | [SRBench](https://github.com/cavalab/srbench) (GPL-3.0), data from [PMLB](https://github.com/EpistasisLab/pmlb) (MIT) | pages opened; list to be copied |
-| **No law** | each of the 23 sets above with its target column shuffled, 3 shuffles; 20 random walks | made by a script with a fixed seed | |
+## The data
 
-23 confirmed sets, over the minimum of 20. Fields such as materials, electronics, biology, climate, astronomy and engineering are covered by NIST and the others; the field of each is copied from its file header at download, not from memory.
-For every file: address, date, licence and SHA-256.
+| Part | Tables | Units for statistics |
+|---|---|---|
+| **N. NIST**, measured curves with an accepted model | **12**: Bennett5, Chwirut1, Chwirut2, ENSO, Eckerle4, Hahn1, Kirby2, Misra1, Nelson, Rat43, Roszman1, Thurber | **11** studies. The two Chwirut tables come from one, and count as their mean |
+| **G. SPARC**, rotation of single galaxies | **all 60** galaxies with 20 rows or more, of 175 | **60**. One kind of object and one team: they say nothing about other fields |
+| **L. SPARC**, two debated laws | **2**: the acceleration seen against that of the visible matter; the flat rotation speed against the visible mass | none: described, not tested |
+| **Z. No law** | **56**: the 12 tables of N with their targets shuffled, 3 times each, and 20 random walks | 56 |
 
-## Programs
+**A correction to the earlier plan.** It counted 23 sets. But Misra1a, b, c and d hold *the same 14 measurements* with four models, and are one table here. BoxBOD, DanWood and Rat42 have 6, 6 and 9 rows, too few to hold any out. The other nine NIST tables were generated and not measured.
+The plan's AI-Descartes, UCI and SRBench sets are not part of this study: their download was not asked for.
 
-| Program | Setting |
+**The tables**
+- **N**: inputs and target as NIST gives them, in NIST's units. Nelson's target is the logarithm, as in its accepted model.
+- **G**: inputs radius, V_gas, V_disk, and V_bulge where it is not zero throughout; target V_observed. No row is left out for its quality.
+- **L1**: x = the acceleration from visible matter, y = log₁₀ of the observed one, both in 10⁻¹⁰ m/s². Visible matter: V_gas·|V_gas| + 0.5·V_disk² + 0.7·V_bulge². Rows where this is not above zero are left out and counted. Only galaxies of quality 1 or 2 inclined by 30° or more, and rows where V_observed is known to 10%, as in McGaugh, Lelli and Schombert (2016).
+- **L2**: x = log₁₀(0.5·L + 1.33·M_HI), y = log₁₀ V_flat, for the same galaxies where V_flat is given.
+- **Z**: random walks of 40, 80, 120, 160 and 200 rows, four of each, both columns walks, standard normal steps, seed 20270101. The shuffles use the same seed.
+
+| Source | Licence | Files |
+|---|---|---|
+| [NIST StRD, nonlinear regression](https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml) | copyright reserved: used on this computer only, never in the repository | 27, on 31 December 2026 |
+| [SPARC, Zenodo 16284118](https://zenodo.org/records/16284118), Lelli, McGaugh and Schombert (2016) | CC BY 4.0 | 4, on 31 December 2026; they match the checksums of Zenodo |
+
+SHA-256 of every file: [SHA256SUMS](../experiments/v5/realdata/SHA256SUMS).
+
+## The splits
+
+Code: [splits.py](../experiments/v5/realdata/splits.py). It never looks at the target.
+
+1. **One input (N, except Nelson) and G, along the radius:** the rows are sorted by the input and cut into **five blocks in one piece**. Each block is held out once. Never at random: neighbours on a curve resemble each other. Rows with the same input stay together.
+   - The three **inside** blocks test filling a gap. **They alone count for the main result.**
+   - The two **end** blocks test going beyond the data. They are reported apart.
+2. **Nelson:** by setting (time and temperature), five parts by hash; all count as inside.
+3. **L:** by galaxy, five parts by hash.
+4. **Z:** the same parts as for the table it was made from, and as 1 for the walks; only the third of the five is held out.
+
+A program sees the training rows and nothing else: no file name, no unit, inputs called x1, x2 and so on.
+
+## The programs
+
+| Program | Version | Setting |
+|---|---|---|
+| **TypedGP** | the commit that holds these rules, frozen search | defaults without `zeta` and `gamma`; repeated searches (`--consensus`) while time lasts, as in the comparison of version 4 |
+| **PySR** | 2.7.3 | its author's tuning page, as in the comparison of version 4 |
+| **Operon** | PyOperon 0.6.2, in Ubuntu under WSL on the same computer | the settings its documentation recommends |
+| **Expanded linear regression** | scikit-learn 1.9.1 | as below. **The stop rule is applied against it** |
+| **Gradient boosting** | scikit-learn 1.9.1 | `GradientBoostingRegressor`, defaults. No formula; what a black box reaches |
+| **Predict the mean** | | the mean of the training rows; the floor |
+| The accepted law | N: NIST's model, fitted again to the training rows. G: McGaugh, Lelli and Schombert (2016), nothing fitted | what knowing the answer is worth |
+
+**The expanded regression, exactly.** For each input x: x, x², x³; √x and log x if all its training values are positive; 1/x if they all have one sign. Then every product of two such terms of different inputs. Each term is scaled to mean 0 and spread 1. `LassoCV` with 200 penalties down to a millionth of the largest, 20,000 steps, and the penalty chosen by cross-validation over five blocks in one piece inside the training rows. It holds no `sin`, `exp` or `tanh`: it is what a careful person would try before any search.
+On made-up curves the library's own list of penalties made its error up to four times larger. That would have been an unfair gift to TypedGP, so the finer list is fixed here.
+
+**The same conditions for all**
+
+| | TypedGP, PySR, Operon | Regression, boosting, mean |
+|---|---|---|
+| Rows | the same training rows and held-out blocks | the same |
+| **Time** | N, L, Z: **300 seconds**. G: **60 seconds**. Wall time; loading and compiling are not counted | the same limit; they need seconds |
+| **Cores** | **one** thread each. Four jobs at a time on four cores, all programs in one mixed order | the same |
+| **Seeds** | **seed 1** for every program and block; one run each | seed 1 |
+| Operators | `+ - * / ^ sin cos exp log sqrt tanh abs` | as above |
+
+- TypedGP fills its time with further searches, which use the seeds after 1. PySR and Operon fill theirs by searching on. Nobody gets a second run.
+- An answer after 1.5 times the limit is no answer. The time really used is shown for every program.
+- The run script is tried on made-up and spent tables only. **After the first run on real data neither the rules nor any code changes.** A program that crashes has given no answer. If the script itself fails, the run stops, and that is reported.
+
+## The judge
+
+Code: [judge.py](../experiments/v5/realdata/judge.py). It reads formulas as text and does not know who wrote them.
+
+0. **All programs are judged alike**, the regression, the boosting and the mean included. Those give their values on the held-out rows in place of a formula; points 5 and 6 do not apply to them.
+1. **The main measure: the error on held-out rows.** For each table, one root mean square error over all rows of its inside blocks together.
+2. **No answer, or no value.** A formula that is missing or unreadable predicts the mean of the training rows. So does any row where it gives no finite number. Both are counted and shown.
+3. **Who is better on a table?** The one with the lower error. **Within 5% it is a tie.**
+4. **TypedGP's own warning.** The main result uses the formula it prints, with or without "NO RELIABLE LAW". A second line counts such an answer as the mean.
+5. **The accepted form** (N, one input; for description only). Every number in the answer is free, except whole exponents. In the accepted law the numbers written without a point, as the 1 in b₁(1 − e^(−b₂x)), are fixed. Then both ways round:
+
+| Verdict | Meaning |
 |---|---|
-| TypedGP | the version tagged after step C1, defaults without `zeta` and `gamma` |
-| PySR | its author's recommended settings, as in phase 8 |
-| Operon (PyOperon 0.6.2, MIT) | recommended settings of its documentation. No Windows version: it needs Linux, and its times are then not measured on the same system |
-| Linear regression on products, powers, logarithms and roots, with cross-validated penalty | scikit-learn |
-| Gradient boosting | scikit-learn, defaults; an upper bound without a formula |
-| Predict the mean | the floor |
-| Accepted model of NIST, refitted | the reference, where one exists |
+| SAME | each form can follow the other to one part in a million |
+| SAME + SMALL | the answer adds something, less than a tenth of the noise |
+| CONTAINS | the answer adds more than that |
+| DIFFERENT | the answer's form cannot follow the accepted law |
 
-300 seconds and one core each, four at a time. Loading and compiling are reported inside **and** outside the limit. Late or missing answers are failures. No setting is changed after a result is seen.
+   All four are shown for every program. Only SAME counts as finding the form. This replaces the old judge, which forgave TypedGP's usual extra terms (W35).
 
-## Splits
+6. **Size:** the number of symbols, by the same reader for all.
+7. **Silence** (part Z). Right: "NO RELIABLE LAW", or a formula without any input. The other programs, baselines included, cannot say so themselves. They get an outside rule, and TypedGP is shown under it as well: a formula counts as given only if, on the held-out block, its squared errors are below the mean's by two standard errors. Shuffled tables and random walks are shown apart.
+8. **False silence.** How often TypedGP says "NO RELIABLE LAW" on the blocks of N.
 
-- Rows of one curve depend on each other, so they are **never split at random**: five contiguous blocks, each held out once.
-- **Extrapolation:** the top fifth of the main input held out.
-- Kepler and Langmuir: by body or by experiment. Tables without groups or order (concrete, power plant, SRBench): random, 5 folds.
-- Repeated measurements at the same input always stay together.
+Self-test on made-up formulas with the usual flaws of each program: [selftest.py](../experiments/v5/realdata/selftest.py), [29 checks, none failed](../experiments/v5/realdata/selftest.txt).
 
-## Scores
+SHA-256, with Unix line ends:
 
-| Measure | Definition |
+| File | Hash |
 |---|---|
-| **Primary: held-out R²**, median over folds, ranked by data set | higher is better; below 0 counts as 0 |
-| Extrapolation | the same on the top fifth |
-| Stability | share of folds that give the same form, by the second judge |
-| Size | number of symbols, counted by one parser for all |
-| Accepted form | where one exists: same form by the symmetric judge frozen in step B1 |
-| **Abstention** | on data without a law: right if the program abstains or gives a constant; wrong otherwise. On data with one: abstaining scores as predicting the mean |
+| judge.py | `915d980cfcb962790cdecbf4d0dbcb8f6e0cc735956bd064b05703fed8cb5459` |
+| splits.py | `3d36b983dd8fb77961c45ae9fa577da22fcbad32306e24843b9b17eead6c4977` |
+| selftest.py | `9e208407f1477b1747d8c49d087a43d02e1e909e66e9427221c06a199c97c5f1` |
 
-Only TypedGP can say "no reliable law" by itself. The others get the same chance by one outside rule: a formula counts as given only if its cross-validated error inside the training rows beats the mean by two standard errors. TypedGP is scored with
-its own rule and with this one.
+## Reported separately
 
-## Statistics and success
+**NIST and SPARC are two studies, and stay two.** Each has its own tables, its own answer to S1, its own stop rule and its own sentence in any summary. There is no joint score, no joint average and no joint count of wins. A good result on one is never used to soften a bad one on the other.
 
-- The unit is the data set. Mean rank, bootstrap intervals over data sets, sign test against PySR and against Operon, Holm's correction over these two.
-- With 23 sets the test can only see large differences: a sign test needs about 17 wins of 23. Smaller differences will be reported as undecided.
-- **Good enough to continue:** not worse than PySR by more than one mean rank, and at least 90% abstention on data without a law.
-- **Stop rule:** worse than penalised linear regression on more than half the sets.
+| | NIST (N) | SPARC (G) |
+|---|---|---|
+| Units | 11 studies, several fields | 60 galaxies, one field |
+| Programs shown | all seven rows of the table above | the same |
+| For each program | the median, over the units, of its error divided by the mean's; wins, losses and ties of TypedGP against it | the same |
+| Apart | the end blocks; the accepted form | the end blocks |
 
-## Cost
+L and Z have tables of their own. The tables of Z made from NIST's say nothing about SPARC.
 
-23 sets × 6 fits (5 folds and 1 extrapolation) × 3 programs × 300 s, plus 89 tables without a law × 3 × 300 s: about 57 hours one at a time, **about 14 hours with four at a time**. SRBench adds 24 × 6 × 3 × 300 s, about 9 hours.
-Disk under 1 GB (an estimate). No money.
+## Before the first run on real data
 
-## To do before freezing
+All of this must hold, and be public on GitHub:
 
-1. Confirm NIST's terms and the number of rows in each file.
-2. Settle the two debated sets, or drop them.
-3. Write the symmetric judge and try it on typical flaws of every program, on spent problems.
-4. Permission to download the data and to install PyOperon.
+1. These rules, the judge and the splits, with the hashes above.
+2. **The run script and all code of the baselines**, tested on made-up or spent tables only. Their hashes are entered here:
+
+| File | Hash |
+|---|---|
+| the run script | *not written yet* |
+| the baselines | *not written yet* |
+
+3. **The attack on the table reader** by a separate session, with its verdict. One silently wrong number blocks the run.
+4. The tests on GitHub are green for the commit that is used.
+
+## Success
+
+**The main comparisons are four:** TypedGP against PySR and against Operon, on N and on G. Exact two-sided sign test over the units, ties left out, Holm's correction over the four, 5% in all: the only place where the two studies meet, and there it makes each of them stricter. Against the regression, the boosting, the mean and the accepted law the counts are shown without a test.
+
+| Result on a part, against one program | What will be said |
+|---|---|
+| significant, more wins | "better at filling gaps on these data" |
+| significant, more losses | "worse", in the README as well |
+| otherwise | "**no difference shown**", never "as good as" |
+
+**This test is weak on N:** it needs 10 wins of 11. On G it needs 41 of 60 at the first step of Holm's correction. A small difference will not be seen.
+
+| Question | Passed if |
+|---|---|
+| **S1. Good enough to go on** | answered for N and for G apart: the median over the units of TypedGP's error divided by the *better* rival's is at most 1.10, and no main comparison is significantly lost |
+| **S2. Silent without a law** | right on at least 51 of the 56 tables of Z (90%), by its own rule |
+| **S3. Not silent for no reason** | "NO RELIABLE LAW" on at most 6 of the 60 blocks of N |
+
+"The better rival" of a part is PySR or Operon: the one whose error, divided by that of predicting the mean, has the lower median over the units.
+
+**Stop rule, against the expanded linear regression.** A unit is lost only if the regression's error is **more than 5% lower** than TypedGP's, that is, below 0.95 times it (`lost` in judge.py). If TypedGP loses
+
+- **6 or more of the 11 studies of NIST, or**
+- **31 or more of the 60 galaxies of SPARC,**
+
+work on the search stops. One of the two is enough. Only the chain from data to proof, and the paper, go on. The formula TypedGP prints is used, also when it warns.
+
+**Reported whatever comes out:** every table, every formula, the ends, both lines of point 4, failures, times, and what each program does without a law. The parts are never merged into one number.
+
+## The cost
+
+12 × 5 runs of 300 s, 60 × 5 of 60 s, 2 × 5 and 56 × 1 of 300 s, each for three programs, four at a time: **about 12 hours** of this computer. The baselines add minutes. No money.
+
+## What this cannot show
+
+- That a formula is a law of nature.
+- Anything about fields other than these. N is small, and G is one kind of object.
+- A fair race of speed: Operon runs under Linux, and works through more formulas a second.
+- The blocks of one curve are not independent. That is why the unit is the table and not the block.

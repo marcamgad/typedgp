@@ -1,0 +1,30 @@
+ok   every row is held out once
+ok   equal inputs stay together
+ok   blocks do not overlap along the input
+ok   three blocks inside, two at the ends
+ok   groups stay together
+ok   the order depends on names only
+ok   form: the same, other numbers -> SAME
+ok   form: the same, written apart -> CONTAINS
+ok   form: written apart, equal numbers -> SAME
+ok   form: the 1 replaced -> CONTAINS
+ok   form: caret, brackets -> SAME
+ok   form: exp as a root -> SAME
+ok   form: a tiny extra offset -> SAME + SMALL
+ok   form: a tiny extra term -> SAME + SMALL
+ok   form: a large extra term -> CONTAINS
+ok   form: a fraction instead -> DIFFERENT
+ok   form: a polynomial -> DIFFERENT
+ok   form: a constant -> DIFFERENT
+ok   form: not readable -> DIFFERENT
+ok   form: no answer -> DIFFERENT
+ok   a whole exponent is part of the form
+ok   a fitted exponent is free
+ok   a row without a value counts as the mean
+ok   no formula counts as the mean
+ok   text is never executed
+ok   wins, losses, ties
+ok   comparing is symmetric
+ok   the stop rule counts only more than 5% lower
+ok   Holm
+0 failed
