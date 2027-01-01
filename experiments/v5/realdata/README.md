@@ -15,6 +15,8 @@ The rules, the judge and the thresholds: [REAL_DATA_STUDY.md](../../../docs/REAL
 | `RUN_HASHES.txt` | SHA-256 of all code, data and programs. An entry ending in `/*` is one hash over all files of a folder (`tree` in `run.py`) |
 | `RULES_SHA256` | the same for the rules |
 
+`typedgp.exe` was built from commit `144349e` with GHC 9.10.3 on Windows. Later changes to TypedGP do not touch it.
+
 Folders and programs are named as they stand on the author's computer, at the top of `run.py`. To repeat the study elsewhere, change them there; the results will then differ a little, because the time limits depend on the computer.
 
 ## What was downloaded and installed, 31 December 2026

@@ -34,7 +34,7 @@ if [ -s "$out/cores1.txt" ] && cmp -s "$out/cores1.txt" "$out/cores4.txt"; then 
 if [ "$1" != quick ]; then
   for k in 1 2 3 4; do "$tests" $k 4 +RTS -N2 > "$out/test$k.txt" 2>&1 & done; wait
   passed=$(awk '/assertions passed/{p+=$1} END{print p+0}' "$out"/test?.txt); total=$(awk '/assertions passed/{t+=$3} END{print t+0}' "$out"/test?.txt)
-  if [ "$passed" = 2427 ] && [ "$total" = 2427 ]; then say ok "tests: 2427 of 2427"; else say FAIL "tests: $passed of $total, expected 2427 of 2427"; bad=$((bad+1)); fi
+  if [ "$passed" = 2428 ] && [ "$total" = 2428 ]; then say ok "tests: 2428 of 2428"; else say FAIL "tests: $passed of $total, expected 2428 of 2428"; bad=$((bad+1)); fi
   "$bench" --zeros-check > "$out/zeros.txt" 2>&1 & "$bench" --riemann > "$out/riemann.txt" 2>&1 & wait
   want "zeta: 100 zeros, count complete"            zeros.txt "complete (count equals enclosures): True"
   want "known results: 18 of 18"                    riemann.txt "checked in full: 18 of 18"

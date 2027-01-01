@@ -579,16 +579,20 @@ askLean setup base = do
       | null (parseMessages text) -> pure (Left ("Lean did not run: " ++ take 400 (maybe "" id err)))
       | otherwise -> pure (Right (parseMessages text))
 
--- | Lean's version, as @lean --version@ prints it.
+-- | Lean's version, as @lean --version@ prints it; @unknown@ if it failed or
+-- said nothing. Its errors go to a file of their own: the shell's "not found"
+-- is no version.
 leanVersion :: LeanSetup -> IO String
 leanVersion setup = do
   _ <- shell (makeFolder hostShell (setupProject setup ++ "/work"))
   text <- fmap (either (const Nothing) id) $ whileAlone (setupProject setup ++ "/work/typedgp.lock") $ do
-    cleared <- clearAway [path]
+    cleared <- clearAway [path, setupProject setup ++ "/work/version.err"]
     if cleared /= Right () then pure Nothing else do
-      _ <- inProject setup ["--version"] "work/version.txt" Nothing
-      readUtf8 path
-  pure (maybe "unknown" (takeWhile (`notElem` "\r\n")) text)
+      code <- inProject setup ["--version"] "work/version.txt" (Just "work/version.err")
+      if code == 0 then readUtf8 path else pure Nothing
+  pure (case takeWhile (`notElem` "\r\n") <$> text of
+    Just line | not (null line) -> line
+    _ -> "unknown")
   where path = setupProject setup ++ "/work/version.txt"
 
 -- | Run lean with these arguments inside the project, with the search path

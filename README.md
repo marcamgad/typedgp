@@ -511,7 +511,7 @@ src/TypedGP/
   Laws.hs             the benchmark truths as formulas
 app/Main.hs           the command line
 bench/Main.hs         the benchmark
-test/                 2427 assertions, no test framework
+test/                 2428 assertions, no test framework
 ```
 
 Four properties hold throughout, and are the reason the code is shaped this way:
@@ -593,7 +593,7 @@ including the part that is actually hard — making crossover type-aware so a
 cabal test
 ```
 
-2427 hand-written assertions, with no test framework, because the
+2428 hand-written assertions, with no test framework, because the
 zero-dependency rule applies to the tests too. They check properties rather than
 examples wherever possible: column evaluation is bit-identical to the
 interpreter, solving never makes a formula worse, the formula shown has the error

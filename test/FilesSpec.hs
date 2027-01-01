@@ -98,7 +98,7 @@ withOldAnswers (told, ending) use = withBytes "" (\path -> do
       quoted = "\"" ++ [ if ch == '/' && windowsHere then '\\' else ch | ch <- path ] ++ ".lean\"" ++ told
       answers = [ (project ++ "/work/claim.json", proofOf "attempt1"), (project ++ "/work/claim.err", ""), (project ++ "/work/version.txt", "Lean (version 9.9.9)") ]
       run c = () <$ withCString c c_system
-      emptied = mapM (\f -> withCString f c_remove) ([project ++ "/work/claim.lean", project ++ "/work/typedgp.lock"] ++ map fst answers)
+      emptied = mapM (\f -> withCString f c_remove) ([project ++ "/work/claim.lean", project ++ "/work/version.err", project ++ "/work/typedgp.lock"] ++ map fst answers)
   run ("mkdir " ++ quoted ++ " && mkdir " ++ quoted ++ (if windowsHere then "\\work" else "/work"))
   bracket (mapM (\(f, t) -> writeFile f t) answers) (const (emptied >> elsewhere run path >> run ("rmdir " ++ quoted ++ (if windowsHere then "\\work" else "/work") ++ " && rmdir " ++ quoted)))
     (const (use (LeanSetup "no-such-lean" project))))
@@ -117,10 +117,16 @@ noEntry, plainFolder :: (String, String)
 noEntry = if os == "mingw32" then ("%^OS%", "%OS%") else ("", "")
 plainFolder = ("", "")
 
--- | With the file read-only, so that nothing can be written into it.
+-- | With the file read-only, so that nothing can be written into it. On Linux
+-- and macOS a file is removed by writing to its folder, so the folder is made
+-- read-only. That does not stop root, as in the containers of CI: there the
+-- file is replaced, and the answer must still not be the old one.
 readOnly :: FilePath -> IO a -> IO a
-readOnly path act = bracket (attrib "+r") (const (attrib "-r")) (const act)
-  where attrib o = withCString ("attrib " ++ o ++ " \"" ++ [ if ch == '/' then '\\' else ch | ch <- path ] ++ "\"") c_system
+readOnly path act = bracket (set "attrib +r " "chmod a-w ") (const (set "attrib -r " "chmod u+w ")) (const act)
+  where
+    set windowsWay posixWay = withCString (if os == "mingw32" then windowsWay ++ inQuotes [ if ch == '/' then '\\' else ch | ch <- path ] else posixWay ++ inQuotes folder) c_system
+    folder = reverse (drop 1 (dropWhile (/= '/') (reverse path)))
+    inQuotes s = "\"" ++ s ++ "\""
 
 -- | A false claim put to a Lean that cannot run: is it called proved?
 falseClaimProved :: LeanSetup -> IO Bool
@@ -221,5 +227,6 @@ tests = mapM (\(name, t) -> (,) name . either (const False :: IOException -> Boo
   , ("an old version is not Lean's when the shell reads its folder's name otherwise", withOldAnswers noEntry (fmap (== "unknown") . leanVersion))
   , ("an old version is not Lean's when its file cannot be written", withOldAnswers plainFolder (\s ->
       readOnly (setupProject s ++ "/work/version.txt") ((== "unknown") <$> leanVersion s)))
+  , ("an error is not Lean's version when Lean is missing", withOldAnswers plainFolder (fmap (== "unknown") . leanVersion))
   , ("a new identifier is new, whatever the numbers", pure (nextId [one { entryId = "C-9223372036854775807" }] == "C-9223372036854775808"))
   ]
