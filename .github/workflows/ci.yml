@@ -72,7 +72,7 @@ jobs:
 
       - name: Install Lean, the version in lean/lean-toolchain
         run: |
-          apt-get update && apt-get install -y curl git
+          curl --version && git --version   # both are in the image; Debian no longer serves updates for it
           curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
           sh elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
