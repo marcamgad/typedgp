@@ -1,0 +1,19 @@
+None       {'ok': 365, 'right-refusal': 1002, 'refused': 23} as expected {}
+collapse   {'refused': 120, 'right-refusal': 954, 'ok': 268, 'FAIL': 48} as expected {'colgap': 23, 'edgegap': 25}
+group      {'ok': 289, 'right-refusal': 988, 'FAIL': 90, 'refused': 23} as expected {'junkcell': 14, 'lostcell': 22, 'none': 14, 'swap': 15, 'sci': 25}
+abs        {'FAIL': 171, 'right-refusal': 996, 'ok': 200, 'refused': 23} as expected {'lostcell': 38, 'none': 46, 'sci': 46, 'swap': 35, 'junkcell': 6}
+round      {'FAIL': 155, 'right-refusal': 1002, 'ok': 210, 'refused': 23} as expected {'lostcell': 36, 'sci': 51, 'swap': 34, 'none': 34}
+place      {'ok': 315, 'right-refusal': 1002, 'refused': 23, 'FAIL': 50} as expected {'swap': 50}
+target     {'ok': 190, 'right-refusal': 1002, 'FAIL': 175, 'refused': 23} as expected {'none': 43, 'lostcell': 42, 'swap': 45, 'sci': 45}
+zero       {'FAIL': 282, 'right-refusal': 812, 'ok': 273, 'refused': 23} as expected {'lostcell': 92, 'edgegap': 100, 'colgap': 90}
+silent     {'FAIL': 92, 'right-refusal': 1002, 'ok': 273, 'refused': 23} as expected {'lostcell': 92}
+twice      {'FAIL': 365, 'right-refusal': 1002, 'refused': 23} as expected {'lostcell': 92, 'none': 95, 'sci': 101, 'swap': 67, '': 10}
+uniq       {'ok': 360, 'right-refusal': 1002, 'refused': 23, 'FAIL': 5} as expected {'': 5}
+index      {'ok': 360, 'right-refusal': 1002, 'refused': 23, 'FAIL': 5} as expected {'': 5}
+bycomment  {'ok': 388, 'right-refusal': 931, 'FAIL': 71} as expected {'namecomment': 71}
+strike     {'ok': 375, 'right-refusal': 977, 'refused': 13, 'FAIL': 25} as expected {'namecomment': 25}
+line       {'FAIL': 365, 'right-refusal': 1002, 'refused': 23} as expected {'lostcell': 92, 'none': 95, 'sci': 101, 'swap': 67, '': 10}
+said       {'FAIL': 365, 'right-refusal': 1002, 'refused': 23} as expected {'lostcell': 92, 'none': 95, 'sci': 101, 'swap': 67, '': 10}
+lastline   {'ok': 29, 'right-refusal': 1002, 'FAIL': 336, 'refused': 23} as expected {'none': 95, 'sci': 101, 'lostcell': 63, 'swap': 67, '': 10}
+lastsaid   {'FAIL': 365, 'right-refusal': 1002, 'refused': 23} as expected {'lostcell': 92, 'none': 95, 'sci': 101, 'swap': 67, '': 10}
+SELFTEST PASS

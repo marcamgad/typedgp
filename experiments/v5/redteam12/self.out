@@ -1,0 +1,9 @@
+None           {'ok': 445, 'refused-ok': 50, 'refused': 10, 'NUIS': 1} as expected []
+cells          {'ok': 437, 'FAIL': 14, 'refused-ok': 43, 'refused': 11, 'NUIS': 1} as expected ['(a/c) rows differ: got [[-9.095250151e-16, -4619.265877332597, -460.0, 5519465.0], [4102131.0, 978.0, 435.732, -9978.621701101545], [1005.528, 9.47127']
+comma-dropped  {'ok': 385, 'FAIL': 60, 'refused-ok': 50, 'refused': 10, 'NUIS': 1} as expected ['(a/c) rows differ: got [[-9.095250151e-07, -4619265877332597.0, -460.0, 5519465.0], [4102131.0, 978.0, 435732.0, -9978621701101544.0], [-2.00977659422']
+minus          {'FAIL': 412, 'refused-ok': 50, 'ok': 33, 'refused': 10, 'NUIS': 1} as expected ['(a/c) rows differ: got [[690.0, 806694.67, 2231.466744320165], [657610.37, 2616776.0, 9572.066513561766], [49.89925, 1323.8112648502884, 9.440125e-15]']
+float32        {'FAIL': 445, 'refused-ok': 50, 'refused': 10, 'NUIS': 1} as expected ['(a/c) rows differ: got [[-690.0, 806694.6875, 2231.466796875], [657610.375, 2616776.0, -9572.06640625], [49.89925003051758, -1323.811279296875, -9.440']
+order          {'ok': 405, 'refused-ok': 50, 'FAIL': 40, 'refused': 10, 'NUIS': 1} as expected ['(a/c) rows differ: got [[-53.9905, -393.0, 620.145, -2794.9723108367853], [-546.0, -4180.567619792812, 0.4177, 31047.0], [-232.10998963421116, -954.0,']
+silent-drop    {'ok': 384, 'FAIL': 93, 'refused-ok': 13, 'NUIS': 6, 'refused': 10} as expected ['(c) says 0 left out, true 2']
+last           {'FAIL': 433, 'refused-ok': 50, 'NUIS': 13, 'refused': 10} as expected ['(a/c) rows differ: got [[-690.0, 806694.67, 2231.466744320165], [657610.37, 2616776.0, -9572.066513561766]], true [[-690.0, 806694.67, 2231.4667443201']
+SELFTEST PASS

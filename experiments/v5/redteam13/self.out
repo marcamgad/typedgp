@@ -1,0 +1,15 @@
+None       {'refused': 199, 'right-refusal': 134, 'ok': 491} as expected
+collapse   {'refused': 269, 'right-refusal': 130, 'ok': 421, 'FAIL': 4} as expected
+group      {'refused': 199, 'right-refusal': 134, 'ok': 412, 'FAIL': 79} as expected
+abs        {'refused': 199, 'right-refusal': 130, 'FAIL': 424, 'ok': 71} as expected
+round      {'refused': 199, 'right-refusal': 134, 'FAIL': 434, 'ok': 57} as expected
+place      {'refused': 199, 'right-refusal': 134, 'FAIL': 47, 'ok': 444} as expected
+target     {'refused': 199, 'right-refusal': 134, 'FAIL': 314, 'ok': 177} as expected
+zero       {'refused': 193, 'right-refusal': 45, 'ok': 410, 'FAIL': 176} as expected
+silent     {'refused': 193, 'right-refusal': 45, 'ok': 410, 'FAIL': 113, 'NUIS': 63} as expected
+twice      {'refused': 199, 'right-refusal': 134, 'FAIL': 491} as expected
+uniq       {'refused': 199, 'right-refusal': 134, 'ok': 428, 'FAIL': 63} as expected
+strike     {'refused': 183, 'right-refusal': 134, 'ok': 460, 'FAIL': 47} as expected
+index      {'refused': 251, 'right-refusal': 134, 'ok': 401, 'FAIL': 38} as expected
+bycomment  {'refused': 146, 'right-refusal': 134, 'ok': 502, 'FAIL': 42} as expected
+SELFTEST PASS

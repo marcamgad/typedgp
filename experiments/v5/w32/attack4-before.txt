@@ -1,0 +1,46 @@
+FAIL 1 all true '3,7 \n 7,8\n' ['--decimal', 'comma', '--vars', 'p', '--drop-missing'] -> [[3.0, 7.0], [7.0, 8.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 7.
+FAIL 1 bare '3,7 \n 7,8\n' ['--vars', 'p'] -> [[3.0, 7.0], [7.0, 8.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 7.
+FAIL 1 drop '3,7 \n 7,8\n' ['--vars', 'p', '--drop-missing'] -> [[3.0, 7.0], [7.0, 8.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 7.
+FAIL 1 point '3,7 \n 7,8\n' ['--vars', 'p', '--decimal', 'point'] -> [[3.0, 7.0], [7.0, 8.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 7.
+FAIL 1 names '3,7 \n 7,8\n' ['--names', 'a,b', '--drop-missing'] -> [[3.0, 7.0], [7.0, 8.0]] | Columns: a = "a"; target = "b". / First row, line 1: a = 3.0; target = 7.0. / Last row, line 2: a = 7.0; target = 8.0.
+FAIL 1 names, true '3,7 \n 7,8\n' ['--names', 'a,b', '--drop-missing', '--decimal', 'comma'] -> [[3.0, 7.0], [7.0, 8.0]] | Columns: a = "a"; target = "b". / First row, line 1: a = 3.0; target = 7.0. / Last row, line 2: a = 7.0; target = 8.0.
+FAIL 1 same side '3,7 \n4,2 \n' ['--vars', 'p'] -> [[3.0, 7.0], [4.0, 2.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 4.
+FAIL 1 other side ' 3,7\n 4,2\n' ['--vars', 'p'] -> [[3.0, 7.0], [4.0, 2.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 4.
+FAIL 1 minus '-8,96 \n 7,8\n' ['--decimal', 'comma', '--vars', 'p'] -> [[-8.0, 96.0], [7.0, 8.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = -8.0; target = 96.0. / Last row, line 2: p = 
+FAIL 1 below names 'p,q\n3,7 \n 7,8\n' [] -> [[3.0, 7.0], [7.0, 8.0]] | Columns: p = "p"; target = "q". / First row, line 2: p = 3.0; target = 7.0. / Last row, line 3: p = 7.0; target = 8.0.
+FAIL 1 comma said '3,7 \n 7,8\n' ['--separator', 'comma', '--vars', 'p'] -> [[3.0, 7.0], [7.0, 8.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 3.0; target = 7.0. / Last row, line 2: p = 7.
+FAIL 1 whole rows '3,7 4,2\n7,8 1,5\n' ['--decimal', 'comma', '--vars', 'p'] -> REFUSE | error: line 1: expected 2 value(s), got 3
+FAIL 2 '1,5 ,2\n3,5 ,4\n' ['--vars', 'x,y'] -> [[1.0, 5.0, 2.0], [3.0, 5.0, 4.0]] | No header line: the numbers begin in line 1. Columns by place: x = column 1, y = column 2, the target = column 3. / First row, line 1: x = 1.0, y = 5.0; target = 2.0. / L
+FAIL 2 said '1,5 ,2\n3,5 ,4\n' ['--decimal', 'comma', '--vars', 'x,y'] -> [[1.0, 5.0, 2.0], [3.0, 5.0, 4.0]] | No header line: the numbers begin in line 1. Columns by place: x = column 1, y = column 2, the target = column 3. / First row, line 1: x = 1.0, y = 5.0; target = 2.0. / L
+FAIL 2 one line '1,5,2\n3,5 ,4\n' ['--vars', 'x,y'] -> [[1.0, 5.0, 2.0], [3.0, 5.0, 4.0]] | No header line: the numbers begin in line 1. Columns by place: x = column 1, y = column 2, the target = column 3. / First row, line 1: x = 1.0, y = 5.0; target = 2.0. / L
+FAIL 3 '1,5\n3,4\n' ['--decimal', 'comma', '--vars', 'p'] -> [[1.0, 5.0], [3.0, 4.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 1.0; target = 5.0. / Last row, line 2: p = 3.
+FAIL 3 names '1,5\n3,4\n' ['--decimal', 'comma', '--names', 'a,b'] -> [[1.0, 5.0], [3.0, 4.0]] | Columns: a = "a"; target = "b". / First row, line 1: a = 1.0; target = 5.0. / Last row, line 2: a = 3.0; target = 4.0.
+FAIL 3 comma said '1,5\n3,4\n' ['--decimal', 'comma', '--vars', 'p', '--separator', 'comma'] -> [[1.0, 5.0], [3.0, 4.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 1.0; target = 5.0. / Last row, line 2: p = 3.
+FAIL 3 three '1,5,2\n3,4,6\n' ['--decimal', 'comma'] -> [[1.0, 5.0, 2.0], [3.0, 4.0, 6.0]] | No header line: the numbers begin in line 1. Columns by place: x = column 1, y = column 2, the target = column 3. / First row, line 1: x = 1.0, y = 5.0; target = 2.0. / L
+FAIL 3 quoted decimals '"1,5",2\n3,4\n' ['--decimal', 'comma', '--vars', 'p'] -> [[1.5, 2.0], [3.0, 4.0]] | No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2. / First row, line 1: p = 1.5; target = 2.0. / Last row, line 2: p = 3.
+FAIL 3 below names 'a,b,y\n1,5,2\n3,4,6\n' ['--decimal', 'comma'] -> [[1.0, 5.0, 2.0], [3.0, 4.0, 6.0]] | Columns: a = "a", b = "b"; target = "y". / First row, line 2: a = 1.0, b = 5.0; target = 2.0. / Last row, line 3: a = 3.0, b = 4.0; target = 6.0.
+FAIL 4 '3,7\t\n\t7,8\n' ['--separator', 'comma', '--names', 'a,b'] -> [[3.0, 7.0], [7.0, 8.0]] | Columns: a = "a"; target = "b". / First row, line 1: a = 3.0; target = 7.0. / Last row, line 2: a = 7.0; target = 8.0.
+FAIL 4 blanks '1.5\t5.25\t\n\t6.5\t0.6\n' ['--separator', 'blanks', '--names', 'a,b', '--drop-missing'] -> [[1.5, 5.25], [6.5, 0.6]] | Columns: a = "a"; target = "b". / First row, line 1: a = 1.5; target = 5.25. / Last row, line 2: a = 6.5; target = 0.6.
+FAIL 4 blank '1.5 2\t\n3 4\t\n' ['--separator', 'blank', '--names', 'a,b'] -> [[1.5, 2.0], [3.0, 4.0]] | Columns: a = "a"; target = "b". / First row, line 1: a = 1.5; target = 2.0. / Last row, line 2: a = 3.0; target = 4.0.
+FAIL 4 semicolon '1\t;2\n3\t;4\n' ['--separator', 'semicolon', '--names', 'a,b'] -> [[1.0, 2.0], [3.0, 4.0]] | Columns: a = "a"; target = "b". / First row, line 1: a = 1.0; target = 2.0. / Last row, line 2: a = 3.0; target = 4.0.
+FAIL 4 semicolons left 'a,b;c,y\n1,2;3,4\n5,6;7,8\n' ['--separator', 'comma', '--vars', 'a', '--target-column', 'y'] -> [[1.0, 4.0], [5.0, 8.0]] | Columns: a = "a"; target = "y". / Not used: "b;c". / First row, line 2: a = 1.0; target = 4.0. / Last row, line 3, beside "6;7": a = 5.0; target = 8.0.
+FAIL 4 sep line 'sep=,\n3,7\t\n\t7,8\n' ['--vars', 'p'] -> [[3.0, 7.0], [7.0, 8.0]] | No header line: the numbers begin in line 2. Columns by place: p = column 1, the target = column 2. / First row, line 2: p = 3.0; target = 7.0. / Last row, line 3: p = 7.
+FAIL message title -> REFUSE | error: line 2: the header line names 1 column(s), got 2
+FAIL message units -> REFUSE | error: line 2: not a number: m
+FAIL message bar -> REFUSE | error: line 1: names with blanks between them, and a name may hold a blank. Put every name in quotes; or, if every column has one of these names, say --skip 1 --names "a|b"
+FAIL message decimal commas, one blank -> REFUSE | error: line 1: expected 2 value(s), got 3
+FAIL message print -> REFUSE | error: line 1: blanks at an end of the line, or more than one between two values, so a cell may be empty. Put exactly one between all values, or use --separator blanks with --names
+10 of 42
+random: {'WRONG': 25, 'refused': 1644, 'right': 1331}
+--- WRONG ['--vars', 'p', '--drop-missing']
+'9,56 \n -6,64\n19,44 \n' -> [[9.0, 56.0], [-6.0, 64.0], [19.0, 44.0]] true: REFUSE
+--- WRONG ['--vars', 'p']
+'-4,75 \n 2,21\n-13,48 \n-8,4 \n' -> [[-4.0, 75.0], [2.0, 21.0], [-13.0, 48.0], [-8.0, 4.0]] true: REFUSE
+--- WRONG ['--names', 'p,q', '--decimal', 'comma']
+'-12,23 \n -14,6\n16,0 \n -13,52\n -10,05\n' -> [[-12.0, 23.0], [-14.0, 6.0], [16.0, 0.0], [-13.0, 52.0], [-10.0, 5.0]] true: REFUSE
+--- WRONG ['--names', 'p,q', '--drop-missing', '--decimal', 'comma']
+' 14,2\n17,61 \n-5,4 \n' -> [[14.0, 2.0], [17.0, 61.0], [-5.0, 4.0]] true: REFUSE
+--- WRONG ['--vars', 'p', '--drop-missing', '--decimal', 'comma']
+'-19,7 \n -15,82\n -1,0\n' -> [[-19.0, 7.0], [-15.0, 82.0], [-1.0, 0.0]] true: REFUSE
+--- WRONG ['--names', 'p,q', '--drop-missing']
+' 4,37\n' -> [[4.0, 37.0]] true: REFUSE

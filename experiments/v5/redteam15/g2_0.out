@@ -1,0 +1,2 @@
+gen4:4000:2 new.exe 2000 cases {'ok': 913, 'refused': 714, 'right-refusal': 373} 64 s
+GATE PASS

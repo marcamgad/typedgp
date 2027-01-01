@@ -1,0 +1,20 @@
+DATA
+  --data FILE          Load training data instead of the synthetic problem.
+                       One example per line, target value last. Commas, tabs,
+                       semicolons or spaces between. '#' starts a comment at the
+                       start of a line or after a blank.
+                       A header line is read, and names the columns.
+  --vars a,b,c         Input variable names (default: those of the header line,
+                       or x,y). With a header they choose the columns by name,
+                       and all of them must stand there.
+  --target-column N    The header's name for the target, if it is not the last
+                       column or if the table has more columns than you use.
+  --drop-missing       Leave out rows with a missing value (empty, NA, NaN) and
+                       say how many. Without it such a table is refused.
+  --samples N          Synthetic examples to generate (default: 60).
+  --sample-range LO:HI Range synthetic inputs are drawn from (default: -3:3).
+  --noise A            Add deterministic pseudo-noise of amplitude A to the
+                       synthetic targets (default: 0). Needed to make
+                       overfitting observable at all.
+  --dump-data          Print the dataset in the input format and exit.
+

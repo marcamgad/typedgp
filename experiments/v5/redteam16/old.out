@@ -1,0 +1,6 @@
+traps:500:11 old.exe 500 cases {'FAIL': 1, 'refused': 296, 'right-refusal': 203} 11 s
+GATE FAIL
+thou:60:1 old.exe 224 cases {'FAIL': 6, 'refused': 218} 4 s
+GATE FAIL
+tiny:300:2 old.exe 300 cases {'refused': 89, 'right-refusal': 211} 5 s
+GATE PASS

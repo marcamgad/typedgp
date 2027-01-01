@@ -1,0 +1,2 @@
+tiny:3000:2 new.exe 1500 cases {'ok': 254, 'refused': 273, 'right-refusal': 973} 41 s
+GATE PASS

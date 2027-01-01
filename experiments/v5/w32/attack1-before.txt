@@ -1,0 +1,45 @@
+FAIL F1 'a,b,y\n1,2,3\n#N/A,5,6\n7,8,9\n' -> [[1.0, 2.0, 3.0], [7.0, 8.0, 9.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F1 drop 'a,b,y\n1,2,3\n#N/A,5,6\n7,8,9\n' -> [[1.0, 2.0, 3.0], [7.0, 8.0, 9.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F1 div 'a;b;y\n#DIV/0!;5;6\n7;8;9\n' -> [[7.0, 8.0, 9.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F1 id 'a,b\n1,2\n#3,4\n5,6\n' -> [[1.0, 2.0], [5.0, 6.0]] | Columns: a = "a"; target = "b".
+FAIL F2 'a,b,y\n1,2,1.#QNAN\n4,5,6\n' -> [[1.0, 2.0, 1.0], [4.0, 5.0, 6.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F2b '1 2 -1.#IND\n4 5 6\n' -> [[1.0, 2.0, -1.0], [4.0, 5.0, 6.0]] | 
+FAIL F2c '1 2 1.#INF\n4 5 6\n' -> [[1.0, 2.0, 1.0], [4.0, 5.0, 6.0]] | 
+FAIL F2 drop 'a,b,y\n1,2,1.#QNAN\n4,5,6\n' -> [[1.0, 2.0, 1.0], [4.0, 5.0, 6.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F3 '# y x z\n1 2 3\n4 5 6\n' -> [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]] | 
+FAIL F3b '# y x z\n1 2 3\n4 5 6\n' -> [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]] | 
+FAIL F3c '#,x,y\n1,10,20\n2,30,40\n' -> [[1.0, 10.0, 20.0], [2.0, 30.0, 40.0]] | 
+FAIL F4 '"2019","2020","2021"\n0.5,0.6,0.7\n0.8,0.9,0.1\n' -> [[2019.0, 2020.0, 2021.0], [0.5, 0.6, 0.7], [0.8, 0.9, 0.1]] | 
+FAIL F4b '0,1,2\n0.51,0.62,0.73\n0.84,0.95,0.16\n' -> [[0.0, 1.0, 2.0], [0.51, 0.62, 0.73], [0.84, 0.95, 0.16]] | 
+FAIL F5 'a;y\n12.500;1,5\n8.000;2,5\n' -> [[12.5, 1.5], [8.0, 2.5]] | Columns: a = "a"; target = "y".
+FAIL F5 mirror 'a;y\n12.500;2\n8.000;3\n' -> [[12.5, 2.0], [8.0, 3.0]] | Columns: a = "a"; target = "y".
+FAIL F6 '1\t2,5\n3\t4,5\n' -> [[1.0, 2.0, 5.0], [3.0, 4.0, 5.0]] | 
+FAIL F6 right '1\t2,5\n3\t4,5\n' -> REFUSE | error: line 1: expected 2 value(s), got 3
+FAIL F6b '1,5 2\n3,5 4\n' -> [[1.0, 5.0, 2.0], [3.0, 5.0, 4.0]] | 
+FAIL F6c '1 234,5,6\n' -> [[1.0, 234.0, 5.0, 6.0]] | 
+FAIL F7 '1\t\t3\t4\n5\t6\t\t7\n' -> [[1.0, 3.0, 4.0], [5.0, 6.0, 7.0]] | 
+FAIL F7 drop '1\t\t3\n5\t6\t7\n' -> REFUSE | error: line 1: expected 3 value(s), got 2
+FAIL F8 ',x,2020\n0,1.5,10\n1,2.5,20\n' -> [[0.0, 1.5, 10.0], [1.0, 2.5, 20.0]] | Left out 1 of 3 rows with a missing value; the first is line 1.
+FAIL F9 '-nan -nan -nan\n1 2 3\n4 5 6\n' -> [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]] | Columns: nan = "-nan", nan_2 = "-nan"; target = "-nan".
+FAIL F9 drop '-nan -nan -nan\n1 2 3\n4 5 6\n' -> [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]] | Columns: nan = "-nan", nan_2 = "-nan"; target = "-nan".
+FAIL F10 'a,b,y\n1,"1" 5,3\n' -> [[1.0, 15.0, 3.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F10b 'a,b,y\n1,"5"6,3\n' -> [[1.0, 56.0, 3.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F11 'a,b,y\n1,--5,3\n' -> [[1.0, 5.0, 3.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL F12 'a,b,y,note\n1,2,3,"x\n4,5,6,y"\n7,8,9,z\n' -> [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]] | Columns: a = "a", b = "b"; target = "y". / Not used: "note".
+FAIL N1 CR 'a,b,y\r1,2,3\r4,5,6\r' -> REFUSE | error: line 1: expected 3 value(s), got 9. If this is a header line, no name in it may begin like a number
+FAIL N4 'a\tb\ty\n1,5\t2,5\t3,5\n' -> REFUSE | error: line 2: not a number: 1,5
+FAIL N5 sep= 'sep=;\na;b;y\n1;2;3\n' -> REFUSE | error: line 2: the header line names 2 column(s), but this line has 3
+FAIL N7 Fortran 'a,b,y\n1,1.5D+02,3\n' -> REFUSE | error: line 2: not a number: 1.5D+02
+FAIL N9 'a,b,y\n1," 5",3\n' -> REFUSE | error: line 2: not a number:  5
+FAIL N10 'a, m\tb, m\ty, J\n1\t2\t3\n' -> REFUSE | error: line 2: the header line names 4 column(s), but this line has 1
+FAIL N13 Ctrl-Z '1 2 3\n4 5 6\n\x1a' -> REFUSE | error: line 3: expected 3 value(s), got 1
+FAIL N14 'a,b,y\n,,\n' -> [] | Columns: a = "a", b = "b"; target = "y". / Left out 1 of 1 rows with a missing value; the first is line 2.
+FAIL N15 empty '' -> [] | 
+FAIL no-break space, no header '1\xa0234 5\n' -> [[1.0, 234.0, 5.0]] | 
+FAIL space lines and 3,5 '1 2\n3,5\n' -> [[1.0, 2.0], [3.0, 5.0]] | 
+FAIL separator changes '1\t2\n3,5\n' -> [[1.0, 2.0], [3.0, 5.0]] | 
+FAIL word beside a gap 'a,b,y\nTotal,,9\n1,2,3\n' -> [[1.0, 2.0, 3.0]] | Columns: a = "a", b = "b"; target = "y". / Left out 1 of 2 rows with a missing value; the first is line 2.
+FAIL total line 'k,b,y\np,2,3\nq,4,5\nTotal,6,8\n' -> [[2.0, 3.0], [4.0, 5.0], [6.0, 8.0]] | Columns: b = "b"; target = "y". / Not used: "k".
+FAIL tabs under spaces 'a b y\n1\t\t3 4\n' -> [[1.0, 3.0, 4.0]] | Columns: a = "a", b = "b"; target = "y".
+FAIL #3 is no comment '1 2 #3\n4 5 #6\n' -> [[1.0, 2.0], [4.0, 5.0]] | 
+4 of 48

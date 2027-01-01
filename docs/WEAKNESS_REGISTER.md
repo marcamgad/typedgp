@@ -43,7 +43,7 @@
 | **W29** | High | no time limit; 1,000 rows took 94 s, 10,000 over 150 s | V | **repaired**, 30 December 2026: `--time-limit S`. A few rows first, then more, then all; judged on all rows | met: 10,000 rows in 4.6 s under a limit of 5, 100,000 in 27 s under 30. Without the option there is still no limit |
 | **W30** | Medium | a short claim can run for ever (F7), or use up the memory: `exp` of an enormous number stopped four test programs on 28 December 2026 | V | limit on size, then "undecided". **Repaired**, 29 December 2026: sizes are estimated before anything is worked out, and work is counted | met in the third round: both examples 0.1 s, 0 of 22,338 runs without an answer ([report](RED_TEAM_REPORT.md), 1g) |
 | **W31** | High | nobody outside can check that version 3 was frozen before its blind test: versions 2 to 4 are one commit | V | commit protocols before runs, with a date a third party holds | next protocol public before its results |
-| **W32** | Medium | a CSV with a header line is refused | V | read headers, separators, missing values | five common files load |
+| **W32** | Medium | a CSV with a header line is refused. Worse, found on the way: an **empty cell was dropped without a word**, so that a row with one cell too many was read shifted; and a byte order mark, as Excel writes it, made a real file unreadable under Windows | V | read headers, separators, missing values | five common files load. **Partly**, 31 December 2026: `Data/Table.hs`. An independent attack found 12 ways to a silently wrong table: **FAIL**. They were repaired; a second attack found 4 new kinds and a small one, and after their repair a third found 6; a strict format took the place of the tolerant reader, and a fourth attack still found 4 kinds and, after their repair, a fifth found `12.500` between tabs read as 12.5: **FAIL** five times. Committed with three [known faults](#open-faults-of-the-table-reader), so that the program of the real-data study is public. **Open; it blocks the release**, not the study (Marc, 1 January 2027) |
 | **W33** | Medium | invents a law on random walks (20 of 20) and with heavy tails (5 of 20); the README mentions only pure noise | V | **repaired**, 30 December 2026: the verdict "NO RELIABLE LAW", with its reason, after an unchanged search | met on new seeds: 60 of 60, and 0 of 168 laws found lost ([results](../experiments/v5/w33/results.txt)). Not in `--study`, `--consensus`, `--trials` and the other modes |
 | **W34** | Medium | the experiment registry starts at version 3 | V | add versions 1 and 2, or say so | |
 | **W35** | High | the ranking against PySR depends on a judge written by TypedGP's author, which forgives TypedGP's usual flaw | V | one symmetric rule, frozen before the next comparison | rule tested on typical flaws of every program |
@@ -71,3 +71,15 @@
 | **W57** | Low | the documentation says a failed Lean proof is recorded "with Lean's last error"; the notes written by `--refresh --recheck` name only the tactic. No status is affected | V, 29 December 2026, found by the session that judged the second gate | **repaired**, 30 December 2026: the sentence | text and program agree |
 
 **Open and Critical: W01, W03, W04.**
+
+### Open faults of the table reader
+
+Part of W32, found by the [fifth attack](../experiments/v5/redteam16/VERDICT.md) on 1 January 2027. None is repaired.
+
+| | Fault | Silent? | Blocks |
+|---|---|---|---|
+| a | `12.500` between tabs, single blanks or `|` is read as 12.5, where a program with German number format means 12500. Between semicolons it is refused. Between commas 12.5 is read on purpose | **yes, a wrong number** | **the release** |
+| b | an empty first row between tabs or blanks vanishes and is not counted. No number is wrong | yes | the release |
+| c | `--separator blanks` with one name too few, a false statement, is accepted for one printed table with gaps | yes, after a false statement | the release |
+
+**They do not block the real-data study** (Marc, 1 January 2027): its files are written by its own script with commas, and what TypedGP reads from each is compared with the source, number by number ([check.py](../experiments/v5/realdata/check.py)). Until (a) is repaired: with thousands marks in a file, compare the first and last row that TypedGP prints with the file, or say `--decimal comma`, which refuses them.

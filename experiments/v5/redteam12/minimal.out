@@ -1,0 +1,104 @@
+== F1 b'a,b,y\n1,2,3\n#N/A,5,6\n7,8,9\n' 
+   new 0 out: # a b target / 1.0 2.0 3.0 / 7.0 8.0 9.0 | err: Columns: a = "a", b = "b"; target = "y".
+   old 1 out: error: line 1: not a number: a | err: 
+== F2 b'a,b,y\n1,2,1.#QNAN\n4,5,6\n' 
+   new 0 out: # a b target / 1.0 2.0 1.0 / 4.0 5.0 6.0 | err: Columns: a = "a", b = "b"; target = "y".
+   old 1 out: error: line 1: not a number: a | err: 
+== F2b b'1 2 -1.#IND\n4 5 6\n' 
+   new 0 out: # x y target / 1.0 2.0 -1.0 / 4.0 5.0 6.0 | err: 
+   old 1 out: error: line 1: not a number: -1. | err: 
+== F3 b'# y x z\n1 2 3\n4 5 6\n' --vars x,z
+   new 0 out: # x z target / 1.0 2.0 3.0 / 4.0 5.0 6.0 | err: 
+   old 0 out: # x z target / 1.0 2.0 3.0 / 4.0 5.0 6.0 | err: 
+== F3b b'# y x z\n1 2 3\n4 5 6\n' 
+   new 0 out: # x y target / 1.0 2.0 3.0 / 4.0 5.0 6.0 | err: 
+   old 0 out: # x y target / 1.0 2.0 3.0 / 4.0 5.0 6.0 | err: 
+== F3c b'#,x,y\n1,10,20\n2,30,40\n' 
+   new 0 out: # x y target / 1.0 10.0 20.0 / 2.0 30.0 40.0 | err: 
+   old 0 out: # x y target / 1.0 10.0 20.0 / 2.0 30.0 40.0 | err: 
+== F4 b'"2019","2020","2021"\n0.5,0.6,0.7\n0.8,0.9,0.1\n' 
+   new 0 out: # x y target / 2019.0 2020.0 2021.0 / 0.5 0.6 0.7 / 0.8 0.9 0.1 | err: 
+   old 1 out: error: line 1: not a number: "2019" | err: 
+== F4b b'0,1,2\n0.51,0.62,0.73\n0.84,0.95,0.16\n' 
+   new 0 out: # x y target / 0.0 1.0 2.0 / 0.51 0.62 0.73 / 0.84 0.95 0.16 | err: 
+   old 0 out: # x y target / 0.0 1.0 2.0 / 0.51 0.62 0.73 / 0.84 0.95 0.16 | err: 
+== F5 b'a;y\n12.500;1,5\n8.000;2,5\n' 
+   new 0 out: # a target / 12.5 1.5 / 8.0 2.5 | err: Columns: a = "a"; target = "y".
+   old 1 out: error: line 1: expected 3 value(s), got 1 | err: 
+== F6 b'1\t2,5\n3\t4,5\n' 
+   new 0 out: # x y target / 1.0 2.0 5.0 / 3.0 4.0 5.0 | err: 
+   old 0 out: # x y target / 1.0 2.0 5.0 / 3.0 4.0 5.0 | err: 
+== F6b b'1,5 2\n3,5 4\n' 
+   new 0 out: # x y target / 1.0 5.0 2.0 / 3.0 5.0 4.0 | err: 
+   old 0 out: # x y target / 1.0 5.0 2.0 / 3.0 5.0 4.0 | err: 
+== F7 b'1\t\t3\t4\n5\t6\t\t7\n' 
+   new 0 out: # x y target / 1.0 3.0 4.0 / 5.0 6.0 7.0 | err: 
+   old 0 out: # x y target / 1.0 3.0 4.0 / 5.0 6.0 7.0 | err: 
+== F7b b'1\t\t3\t4\n5\t6\t\t7\n' --drop-missing
+   new 0 out: # x y target / 1.0 3.0 4.0 / 5.0 6.0 7.0 | err: 
+   old 1 out: error: --drop-missing: unknown option, or its value is missing /  / typedgp - symbolic regression by genetic programming /  / USAGE /   typedgp [OPTIONS] /  /   With no options, runs the built-in synthetic benc | err: 
+== F8 b',x,2020\n0,1.5,10\n1,2.5,20\n' --drop-missing
+   new 0 out: # x y target / 0.0 1.5 10.0 / 1.0 2.5 20.0 | err: Left out 1 of 3 rows with a missing value; the first is line 1.
+   old 1 out: error: --drop-missing: unknown option, or its value is missing /  / typedgp - symbolic regression by genetic programming /  / USAGE /   typedgp [OPTIONS] /  /   With no options, runs the built-in synthetic benc | err: 
+== F9 b'-nan -nan -nan\n1 2 3\n4 5 6\n' 
+   new 0 out: # nan nan_2 target / 1.0 2.0 3.0 / 4.0 5.0 6.0 | err: Columns: nan = "-nan", nan_2 = "-nan"; target = "-nan".
+   old 1 out: error: line 1: not a number: -nan | err: 
+== F9b b'-nan -nan -nan\n1 2 3\n4 5 6\n' --drop-missing
+   new 0 out: # nan nan_2 target / 1.0 2.0 3.0 / 4.0 5.0 6.0 | err: Columns: nan = "-nan", nan_2 = "-nan"; target = "-nan".
+   old 1 out: error: --drop-missing: unknown option, or its value is missing /  / typedgp - symbolic regression by genetic programming /  / USAGE /   typedgp [OPTIONS] /  /   With no options, runs the built-in synthetic benc | err: 
+== F10 b'a,b,y\n1,"1" 5,3\n' 
+   new 0 out: # a b target / 1.0 15.0 3.0 | err: Columns: a = "a", b = "b"; target = "y".
+   old 1 out: error: line 1: not a number: a | err: 
+== F10b b'a,b,y\n1,"5"6,3\n' 
+   new 0 out: # a b target / 1.0 56.0 3.0 | err: Columns: a = "a", b = "b"; target = "y".
+   old 1 out: error: line 1: not a number: a | err: 
+== F11 b'a,b,y\n1,--5,3\n' 
+   new 0 out: # a b target / 1.0 5.0 3.0 | err: Columns: a = "a", b = "b"; target = "y".
+   old 1 out: error: line 1: not a number: a | err: 
+== F12 b'a,b,y,note\n1,2,3,"x\n4,5,6,y"\n7,8,9,z\n' --vars a,b --target-column y
+   new 0 out: # a b target / 1.0 2.0 3.0 / 4.0 5.0 6.0 / 7.0 8.0 9.0 | err: Columns: a = "a", b = "b"; target = "y". / Not used: "note".
+   old 1 out: error: unknown option: --target-column /  / typedgp - symbolic regression by genetic programming /  / USAGE /   typedgp [OPTIONS] /  /   With no options, runs the built-in synthetic benchmark 2x + sin(y). /   E | err: 
+== N1 b'a,b,y\r1,2,3\r4,5,6\r' 
+   new 1 out: error: line 1: expected 3 value(s), got 9. If this is a header line, no name in it may begin like a number | err: 
+== N2 b'\xff\xfea\x00,\x00b\x00,\x00y\x00\n\x001\x00,\x002\x00,\x003\x00\n\x00' 
+   new 1 out: error: p/m.dat is written in UTF-16; save it as UTF-8 | err: 
+== N3 b'a,b,y\nm,s,kg\n1,2,3\n' 
+   new 1 out: error: line 2: not a number: m | err: 
+== N4 b'a\tb\ty\n1,5\t2,5\t3,5\n' 
+   new 1 out: error: line 2: not a number: 1,5 | err: 
+== N5 b'sep=;\na;b;y\n1;2;3\n' 
+   new 1 out: error: line 2: the header line names 2 column(s), but this line has 3 | err: 
+== N6 b'a;b;y\n1.234,5;2;3\n' 
+   new 1 out: error: line 2: not a number: 1.234,5 | err: 
+== N7 b'a,b,y\n1,1.5D+02,3\n' 
+   new 1 out: error: line 2: not a number: 1.5D+02 | err: 
+== N8 b'"a" "b" "y"\n"1" 1 2 3\n' 
+   new 1 out: error: line 2: the header line names 3 column(s), but this line has 4 | err: 
+== N9 b'a,b,y\n1," 5",3\n' 
+   new 1 out: error: line 2: not a number:  5 | err: 
+== N10 b'a, m\tb, m\ty, J\n1\t2\t3\n' 
+   new 1 out: error: line 2: the header line names 4 column(s), but this line has 1 | err: 
+== N11 b'a,b,y\n1,-nan,3\n4,5,6\n' --drop-missing
+   new 1 out: error: line 2: not a number: -nan | err: 
+== N12 b'a,b,y\n1,#N/A,3\n4,5,6\n' --drop-missing
+   new 1 out: error: line 2: the header line names 3 column(s), but this line has 2 | err: 
+== N13 b'1 2 3\n4 5 6\n\x1a' 
+   new 1 out: error: line 3: expected 3 value(s), got 1 | err: 
+== N14 b'a,b,y\n,,\n' --drop-missing
+   new 0 out: # a b target | err: Columns: a = "a", b = "b"; target = "y". / Left out 1 of 1 rows with a missing value; the first is line 2.
+== N15 b'' 
+   new 0 out: # x y target | err: 
+== N16 b'x,2020,2021\n1,2,3\n' 
+   new 1 out: error: line 1: not a number: x. If this is a header line, no name in it may begin like a number | err: 
+== N17 b'a,b,y,note\n1,2,3,"two\nlines"\n4,5,6,c\n' --vars a,b --target-column y
+   new 1 out: error: line 3: the header line names 4 column(s), but this line has 1 | err: 
+== N18 b'a b y\n1,2,3\n' 
+   new 1 out: error: line 2: the header line names 3 column(s), but this line has 1 | err: 
+== N19 b'a|b|y\n1|2|3\n' 
+   new 1 out: error: no column is left for an input; the header line has: "a|b|y" | err: 
+== N20 b'a\tb\ty\n1 2 3\n' 
+   new 1 out: error: line 2: the header line names 3 column(s), but this line has 1 | err: 
+== N21 b'1,5\t2,5\t3,5\n' 
+   new 1 out: error: line 1: expected 3 value(s), got 6 | err: 
+== N22 b'a,b,y\n1,"1,5",3\n' 
+   new 1 out: error: line 2: not a number: 1,5 | err: 

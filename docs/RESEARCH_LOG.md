@@ -404,3 +404,97 @@ published version 3 numbers stay true.
   - Part A, 1,876 new claims: 0 false or empty claims proved, no due condition lost, needless conditions on 35 of 410 (8.5%, limit 10%; an earlier program 199), values that are hard to find 78.5% (70% needed). The margin is thin, and it was 3.7% on the claims of the fifth gate: this set has more forms of several variables. Whole-number values were found in 0 of 15 of its kind.
   - Part B, all older entries and 875 new ones, with the real Lean: 0 forged statuses confirmed before or after `--refresh`; every command as promised.
   - Limits: `--certify` on one table and one law; one altered detail at a time; four pairs of simultaneous Lean runs.
+
+## Step B, first part: tables with a header line (W32), 31 December 2026
+
+- **Failing test first:** [check.py](../experiments/v5/w32/check.py), 41 small files. The program before loads **0 of the 5** common kinds (Excel, semicolons with decimal commas, tabs, R, plain commas) and passes 7 of 41.
+- **Cause:** the reader knew only numbers between spaces and commas, and turned every comma into a space before it looked for cells. So `4,5.5,,6` was read as three good values: **a missing value could vanish unnoticed.** And the file was read in the encoding of Windows, where the byte order mark is three letters. The old test of that mark passed because it never went through a file.
+- **Repair:** a module of its own, `Data/Table.hs`. A cell stays a cell. Names in the header line choose the columns. What can be read in two ways is refused with a reason. `--target-column` and `--drop-missing` are new, and the program says on the error stream which column it used for what. `--ode` and `--pde` read tables in the same way.
+- **After it:** 5 of 5, and 41 of 41.
+- **Random tables** ([script](../experiments/v5/w32/random_tables.py), [output](../experiments/v5/w32/random_tables.txt)): 1,500 with a header, written in many styles, all read exactly or refused for a missing value; 800 without one, where no number differs from before.
+- **A step back, found by it and repaired:** my first version refused rows that end in a comma, which used to be read.
+- **Refused now, read before:** `(5)`, which was read as 5 and which bookkeepers use for -5; `0x10`; a row with an empty cell inside.
+- **Price:** a table of 100,000 rows takes about a tenth longer to read (10.3 s against 9.2 s, one measurement).
+- **Checked:** 2,366 of 2,366 tests with GHC 9.10.3 and 9.8.4; frozen search the same on six suites; `reproduce.sh`, 0 unexpected results; three shipped examples answer as before.
+- **Not checked by anyone else.** The cases and the reader have the same author. That was the weak point, as the next entry shows.
+
+### The table reader attacked by a separate session: FAIL, 31 December 2026
+
+- The rule, fixed beforehand by Marc: **any silently wrong number fails.** [Rules, gate and verdict](../experiments/v5/redteam12/VERDICT.md). Program sha256 `45f2f911...`.
+- **12 distinct failures**, 158 of 2,668 hand-made runs and 79 of 3,000 random ones. The gate catches all 7 planted mistakes. Replayed here, eight of them typed in again by hand: they are real.
+- Among them: a row that begins with `#N/A` vanishes; `1.#QNAN` in the last column is read as 1; `12.500` in a table with decimal commas is read as 12.5; `1<tab>2,5` without a header line is read as 1, 2, 5; empty cells between tabs collapse.
+- **Four are older than this work** and are in the published version too: a column line that begins with `#`, bare numbers as column names, decimal commas and empty cells between tabs without a header line.
+- **Why my checks missed them:** my random tables only held cells that my reader was made for.
+- Nothing repaired in that round, nothing committed.
+
+### Repair, and a second attack: FAIL again, 31 December 2026
+
+- **Cause of the first 12:** comments were cut off before the line was split into cells, each line chose its own separator, and a cell was read by a function that forgives much. The repair, approved by Marc: one separator for the whole file, cells before comments, a strict reader of numbers, a refusal where two readings are possible, and a note on how the table was read also without a header line.
+- **Tests first:** [48 small files](../experiments/v5/w32/attack1.py), 4 right before the repair ([output](../experiments/v5/w32/attack1-before.txt)). The list grew to 55 while I worked, and two expectations became stricter or were split; 55 of 55 after it.
+- **Checked before the attack:** 2,388 of 2,388 tests with GHC 9.10.3 and 9.8.4, 22 of them new; 41 of 41; 2,300 random tables without a wrong number; frozen search the same on six suites; `reproduce.sh`, 0 unexpected results.
+- **A mistake of mine, caught by an old test:** `NaN` was counted as a number with decimals, and a table refused for the wrong reason.
+- **Second attack, new cases, rules fixed first: FAIL.** [Verdict](../experiments/v5/redteam13/VERDICT.md). Program sha256 `2644d5b1...`. 84 of 2,642 hand-made runs and 283 of 3,000 random ones; 13 of 13 planted wrong readers caught. None of the first 12 came back. Four new kinds and one small one, the four replayed here:
+  - A: the names stand in a comment, and a line of units follows it: only the last comment is compared and shown (older too);
+  - B: a line `1;2;3` below the names becomes a row of data, and nothing says so (new with header lines);
+  - C: a printed table with row numbers without a name, and a blank in one name: the row numbers are read as x (new with header lines);
+  - D: an empty cell at the edge of columns that stand under each other (older too);
+  - E, small: thousands marks in an unused column are no evidence for the others.
+- **The documentation is wrong in one place:** it says that a `--vars` name missing from the header line is refused. If none of the names is there, the columns go by place, with a note.
+- **Why it failed twice:** each check knows the forms its author thought of. The next attempt needs general rules, not longer lists.
+- **Price:** 100,000 rows in columns between spaces take 6.9 s against 2.5 s (one measurement).
+- The stop rule applied. Nothing repaired in that round, nothing committed.
+
+### Four general rules, and a third attack: FAIL, 31 December 2026
+
+- **The rules, approved by Marc:** every name of `--vars` must stand in the header line; every comment counts; in tables between blanks every value must stand in its column; the first row is always shown with its names, and column numbers below the names are refused.
+- **Tests first:** [55 small files and 2,000 random printed tables](../experiments/v5/w32/attack2.py). Before: 17 of 55, and 160 tables read wrong ([output](../experiments/v5/w32/attack2-before.txt)). After: 61 of 61 (six added on the way) and none. The truth of the random tables was corrected twice: an empty column without a name, and a blank line, leave no trace.
+- **Older tests changed, because the rules forbid what they asked for:** names that go by place (one in `check.py`, one unit test), and two whose files used such names. A table with one gap wider than the others is now refused; an evenly spaced one was added.
+- **A mistake of mine, found by hand:** the first version refused the `--ode` example of the README. `reproduce.sh` now checks it.
+- **Checked before the attack:** 2,403 of 2,403 tests with GHC 9.10.3 and 9.8.4; frozen search the same on six suites; `reproduce.sh`, 0 unexpected results.
+- **Third attack: FAIL.** [Verdict](../experiments/v5/redteam14/VERDICT.md). Program sha256 `fe27b459...`. 84 real failures of 6 kinds in 7,511 new cases, 42 weak ones; in the two random designs 21 of 6,662. Nothing of rounds one and two came back; 15 of 15 planted wrong readers caught. One of each kind replayed here:
+  - decimal commas between tabs without a header line, one cell of two empty in every row: `3,7<tab>` is read as 3 and 7 (older too);
+  - a name with a blank or a sign, such as `flow rate`, is not recognised in a comment (older too);
+  - the second line of names that pandas writes, `0,1,0` below `a,a,b`, is a row unless all numbers below have decimals;
+  - one blank between the values and one cell of every row empty (older too);
+  - a separator at the end of every line switches off the check for column numbers;
+  - `12.500` is read as 12.5 beside `3,5 %` in an unused column.
+- **What three rounds show:** 12 kinds, then 4 and a small one, then 6, each time others. A reader that accepts many styles has to guess, and there is always one more way to guess wrong.
+- The stop rule applies. Nothing repaired after it, nothing committed.
+
+### A strict format instead of guessing, 31 December 2026
+
+- **Cause, after three rounds:** the reader recognised many styles, and each recognition is a guess. The repair, approved by Marc: it reads one small format by itself and refuses the rest. What another file means is said by the user, with four new options: `--separator`, `--decimal`, `--skip`, `--names`. UTF-16, as Excel writes "Unicode text", is read as well.
+- **Tests first:** [57 small files and 1,500 random tables in seven styles](../experiments/v5/w32/attack3.py), each random table read without the options and with them. Before: 24 of 57 ([output](../experiments/v5/w32/attack3-before.txt); the old program does not know the options). After: 57 of 57, no wrong number, and with the options every table that has one reading is read.
+- **Older expectations changed, because the strict format forbids them:** 6 of 42 in `check.py`, 6 of 55 in `attack1.py`, 6 of 61 in `attack2.py`, and 18 unit tests. They ask for a refusal now, and most have a twin that reads the same file with the options. In a few unit tests only the wording changed. Names between blanks without quotes, such as `m v E`, are refused as well; users will meet that.
+- **Found by running the first three attacks again, and repaired:** `1,5, 2` without a header line was read as three numbers; `1,5 kg?` in an unused column decided what `1,234` means; a `#` among the names became part of a name; column numbers `1,2,3` above mostly whole numbers became a row, although one whole column below had decimals.
+- **A mistake of mine, found by timing it:** one new check searched the whole table for every line. 100,000 rows with commas took more than 100 s. After the repair 5 to 7 s in eight styles, against 3 to 4 s before W32.
+- **Checked before the attack:** 2,420 of 2,420 tests with GHC 9.10.3 and 9.8.4; frozen search the same on six suites; `reproduce.sh`, 0 unexpected results. In the hand cases of the first three attacks 45 are still flagged, all of kinds that the third verdict had called weak or arguable, such as totals in other languages and names in full-width letters.
+- **No table yet:** `.xlsx`, JSON and Parquet are refused.
+- **Fourth attack: FAIL.** [Verdict](../experiments/v5/redteam15/VERDICT.md). Program sha256 `bf8e7f0f...`. 31,075 new cases, 414 wrong answers of 4 kinds; 392 are the first kind, made on purpose. In the general random designs 1 of 17,521. Nothing of the first three rounds came back; 17 of 17 planted wrong readers caught. All four replayed here:
+  - decimal commas between single blanks, one cell of two empty in every row: `3,7` and a blank is read as 3 and 7, also with `--decimal comma`, where everything the user said is true. Pandas writes such files;
+  - `1,5 ,2` is read as three numbers; only a blank after a comma was looked at;
+  - `--decimal comma` goes unused, without a word, where the only commas stand between digits and there is no header line;
+  - a false `--separator` is accepted where tabs are left over.
+- **One cause behind nearly all of it:** once a comma has been chosen as the separator, blanks and tabs that are left over, and a stated `--decimal comma`, are no longer looked at. The exception: `--separator blanks` counts tabs as blanks, so an empty cell between tabs vanishes.
+- The stop rule applied. Nothing repaired in that round, nothing committed.
+
+### The comma no longer wins alone, 31 December 2026
+
+- **The repair, approved by Marc:** blanks around commas count: they may follow every comma, and otherwise none may stand before a comma or at an end of a line. With `--decimal comma` a comma between digits separates nothing, unless `--separator comma` is said too. A stated separator that leaves tabs or semicolons over is refused. Refusals name the option for titles, units, `|` and decimal commas.
+- **Tests first:** [37 small files, 5 messages and 3,000 random tables](../experiments/v5/w32/attack4.py). Before: 10 of 42 and 25 random tables read wrong ([output](../experiments/v5/w32/attack4-before.txt)). After: 42 of 42 and none.
+- **New, because random files never met the last fault:** [every table](../experiments/v5/w32/every.py) of two rows and two columns with the cells empty, 3, 3.7, -2.5 and 1.234, in eight styles, with and without names, each with true statements about it. No wrong number in 110,572 cases; the run was stopped after 28 of 40 shuffled parts, so about 47,000 cases were not tried ([output](../experiments/v5/w32/every.txt)). The program before fails 7 of 3,949 in one part.
+- **A mistake of mine, seen because the old program passed:** the first version of that check always picked the same options.
+- **Checked before the attack:** 2,427 of 2,427 tests with GHC 9.10.3 and 9.8.4; frozen search the same on six suites; `reproduce.sh`, 0 unexpected results; the hand cases of all four attacks: 100 are flagged, all of kinds that the verdicts had put down as slips, arguable or weak. 100,000 rows take 7 to 8 s.
+- **Fifth attack, 1 January 2027: FAIL.** [Verdict](../experiments/v5/redteam16/VERDICT.md). Program sha256 `87bed087...`. 30,428 new cases; the four kinds of round four are gone, and nothing older came back in 17,687 cases. Three kinds, the first two replayed here:
+  - `12.500` between tabs, single blanks or `|` is read as 12.5, although the documentation promises a refusal. Between semicolons it is refused. A program with German number format means 12500. The published version and the program of round four do the same; that round did not see it;
+  - an empty first row between tabs or blanks vanishes without being counted; no number is wrong;
+  - light: `--separator blanks` with one name too few, which is a false statement, is accepted for one printed table with gaps.
+- **Cause of the first two:** a check that was written for one separator and not for the others.
+- The stop rule applies. Nothing repaired after it, nothing committed.
+
+## Step B, second part: the rules for real data, 31 December 2026
+
+- **Data and Operon are on the computer, and no program has seen the data.** Files, versions and hashes: [realdata](../experiments/v5/realdata/README.md).
+- **The plan was wrong about its size.** Misra1a, b, c and d are the same 14 measurements, and three NIST tables have fewer than 10 rows. 11 studies remain, too few alone. So all 60 SPARC galaxies with 20 rows or more are a second part.
+- **The judge** is new, symmetric, and tried on made-up formulas. Its self-test found a fault in it before anything was frozen: the 1 in b1*(1 - exp(-b2*x)) was free, so an extra offset would have been forgiven.
+- [The proposed rules](REAL_DATA_STUDY.md) wait for approval.

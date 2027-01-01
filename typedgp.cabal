@@ -54,6 +54,7 @@ library
     TypedGP.Consensus
     TypedGP.Constants
     TypedGP.Data.Dataset
+    TypedGP.Data.Table
     TypedGP.Differentiate
     TypedGP.DomainStats
     TypedGP.Dynamics

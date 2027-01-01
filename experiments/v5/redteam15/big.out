@@ -1,0 +1,12 @@
+comma exact 9.534668922424316 Last row, line 100001: a = 643.3897, b = 3102.0; target = -1.3407548881934136e-3.
+utf-16 exact 16.7301504611969 The commas inside numbers were read as decimal commas.
+blanks exact 10.057859420776367 Last row, line 100000: a = 643.3897, b = 3102.0; target = -1.3407548881934136e-3.
+tab comma exact 8.84778118133545 The commas inside numbers were read as decimal commas.
+blank exact 9.608792066574097 Last row, line 100000: a = 643.3897, b = 3102.0; target = -1.3407548881934136e-3.
+drop exact 8.889704704284668 Left out 10000 of 100000 rows with a missing value; the first is line 2.
+bad last rightly refused error: line 100001: the header line names 3 column(s), got 2 2.065241575241089
+bad comma rightly refused error: line 2: 797.501 has a point, but other cells have a comma; say --decimal point or --decimal comma 2.2481865882873535
+struck late rightly refused error: line 99997: a # at the start of a line below the first one; comments must stand above the table, and a row must n 1.1389038562774658
+text late rightly refused error: line 100001: not a number: Total 4.853883743286133
+index line rightly refused error: line 2 counts up in whole numbers, or holds codes with a zero in front. Are these names, or a row?; or, if every 4.713896036148071
+empty cell late rightly refused error: line 100000: b is missing; repair the row, or leave such rows out with --drop-missing 3.726400375366211

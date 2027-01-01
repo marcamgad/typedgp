@@ -1,0 +1,11 @@
+import subprocess
+from gatelib import HERE
+M=[('F1','a,b,y\n1,2,3\n#N/A,5,6\n7,8,9\n',''),('F2','a,b,y\n1,2,1.#QNAN\n4,5,6\n',''),('F2b','1 2 -1.#IND\n4 5 6\n',''),('F3','# y x z\n1 2 3\n4 5 6\n','--vars x,z'),('F3b','# y x z\n1 2 3\n4 5 6\n',''),('F3c','#,x,y\n1,10,20\n2,30,40\n',''),
+('F4','"2019","2020","2021"\n0.5,0.6,0.7\n0.8,0.9,0.1\n',''),('F4b','0,1,2\n0.51,0.62,0.73\n0.84,0.95,0.16\n',''),('F5','a;y\n12.500;1,5\n8.000;2,5\n',''),('F6','1\t2,5\n3\t4,5\n',''),('F6b','1,5 2\n3,5 4\n',''),('F7','1\t\t3\t4\n5\t6\t\t7\n',''),('F7b','1\t\t3\t4\n5\t6\t\t7\n','--drop-missing'),
+('F8',',x,2020\n0,1.5,10\n1,2.5,20\n','--drop-missing'),('F9','-nan -nan -nan\n1 2 3\n4 5 6\n',''),('F9b','-nan -nan -nan\n1 2 3\n4 5 6\n','--drop-missing'),('F10','a,b,y\n1,"1" 5,3\n',''),('F10b','a,b,y\n1,"5"6,3\n',''),('F11','a,b,y\n1,--5,3\n',''),('F12','a,b,y,note\n1,2,3,"x\n4,5,6,y"\n7,8,9,z\n','--vars a,b --target-column y'),
+('N1','a,b,y\r1,2,3\r4,5,6\r',''),('N2','a,b,y\n1,2,3\n'.encode('utf-16'),''),('N3','a,b,y\nm,s,kg\n1,2,3\n',''),('N4','a\tb\ty\n1,5\t2,5\t3,5\n',''),('N5','sep=;\na;b;y\n1;2;3\n',''),('N6','a;b;y\n1.234,5;2;3\n',''),('N7','a,b,y\n1,1.5D+02,3\n',''),('N8','"a" "b" "y"\n"1" 1 2 3\n',''),('N9','a,b,y\n1," 5",3\n',''),('N10','a, m\tb, m\ty, J\n1\t2\t3\n',''),('N11','a,b,y\n1,-nan,3\n4,5,6\n','--drop-missing'),('N12','a,b,y\n1,#N/A,3\n4,5,6\n','--drop-missing'),('N13','1 2 3\n4 5 6\n\x1a',''),('N14','a,b,y\n,,\n','--drop-missing'),('N15','',''),('N16','x,2020,2021\n1,2,3\n',''),('N17','a,b,y,note\n1,2,3,"two\nlines"\n4,5,6,c\n','--vars a,b --target-column y'),('N18','a b y\n1,2,3\n',''),('N19','a|b|y\n1|2|3\n',''),('N20','a\tb\ty\n1 2 3\n',''),('N21','1,5\t2,5\t3,5\n',''),('N22','a,b,y\n1,"1,5",3\n','')]
+for id,d,o in M:
+    d=d if isinstance(d,bytes) else d.encode(); p='p/m.dat'; open(p,'wb').write(d); print('==',id,d,o)
+    for e in (('new','old') if id[0]=='F' else ('new',)):
+        r=subprocess.run([HERE+'/'+e+'.exe','--data',p,'--dump-data']+o.split(),capture_output=True,timeout=20,stdin=subprocess.DEVNULL)
+        print('  ',e,r.returncode,'out:',r.stdout.decode('utf8','replace').strip().replace('\r','').replace('\n',' / ')[:210],'| err:',r.stderr.decode('utf8','replace').strip().replace('\r','').replace('\n',' / ')[:200])

@@ -36,6 +36,7 @@ module TypedGP.Data.Dataset
 
     -- * Plain-text format
   , parseDataset
+  , loadTable
   , renderDataset
 
     -- * Text helpers
@@ -44,11 +45,12 @@ module TypedGP.Data.Dataset
   ) where
 
 import Data.Bits (xor)
+import Data.List (intercalate)
 import Data.Char (ord)
-import Data.List (dropWhileEnd)
 import Data.Word (Word64)
 import GHC.Float (castDoubleToWord64)
 
+import TypedGP.Data.Table (Table (..), Wanted (..), parseDouble, readTable, splitOn, columnsNamed)
 import TypedGP.Eval (magnitudeCap, sanitize)
 import TypedGP.Expr (VarName)
 import TypedGP.Random (Seed, nextRange, pick, shuffle)
@@ -325,47 +327,18 @@ clampFraction f
 -- > -2.5, 1.0, -4.158
 --
 -- Blank lines are skipped and @#@ starts a comment that runs to end of
--- line. Errors name the offending line so a bad file is diagnosable
--- without a debugger.
+-- line. A header line, other separators and quotes are read as well; see
+-- "TypedGP.Data.Table". Errors name the offending line so a bad file is
+-- diagnosable without a debugger.
 parseDataset :: [VarName] -> String -> Either String Dataset
-parseDataset vars input = do
-    rows <- mapM parseLine significant
-    mkDataset vars rows
-  where
-    significant :: [(Int, String)]
-    significant =
-      [ (lineNo, stripped)
-      | (lineNo, raw) <- zip [1 :: Int ..] (lines (dropByteOrderMark input))
-      , let stripped = takeWhile (/= '#') raw
-      , any (not . isSpaceChar) stripped
-      ]
+parseDataset vars = fmap fst . loadTable (columnsNamed vars)
 
-    expected :: Int
-    expected = length vars + 1
-
-    parseLine :: (Int, String) -> Either String ([Double], Double)
-    parseLine (lineNo, text) =
-      let tokens = words (map commaToSpace text)
-      in if length tokens /= expected
-           then Left $
-             "line " ++ show lineNo ++ ": expected " ++ show expected
-               ++ " value(s), got " ++ show (length tokens)
-           else do
-             values <- mapM (readValue lineNo) tokens
-             -- splitAt is total, and the length check above guarantees
-             -- exactly one trailing target value.
-             case splitAt (expected - 1) values of
-               (inputs, [target]) -> Right (inputs, target)
-               _ -> Left ("line " ++ show lineNo ++ ": malformed row")
-
-    readValue :: Int -> String -> Either String Double
-    readValue lineNo token = case parseDouble token of
-      Just v  -> Right v
-      Nothing -> Left ("line " ++ show lineNo ++ ": not a number: " ++ token)
-
-    commaToSpace :: Char -> Char
-    commaToSpace ',' = ' '
-    commaToSpace c   = c
+-- | A table as a dataset, and what the user should know about its reading.
+loadTable :: Wanted -> String -> Either String (Dataset, Table)
+loadTable want text = do
+  table <- readTable want text
+  ds <- mkDataset (tableInputs table) (tableRows table)
+  Right (ds, table)
 
 -- | Render a dataset back to the format 'parseDataset' accepts, with a
 -- header comment naming the columns. Round-trips.
@@ -373,59 +346,11 @@ renderDataset :: Dataset -> String
 renderDataset ds = unlines (header : map renderRow (datasetPoints ds))
   where
     header :: String
-    header = "# " ++ unwords (datasetVariables ds ++ ["target"])
+    header = "# " ++ (if any (' ' `elem`) names then intercalate ", " names else unwords names)
+    names = datasetVariables ds ++ ["target"]
 
     -- 'show' rather than a prettier formatter: this output is meant to be
     -- re-read exactly, so full precision beats readability.
     renderRow :: DataPoint -> String
     renderRow p =
       unwords (map (show . snd) (dpInputs p) ++ [show (dpTarget p)])
-
--- | Parse a decimal number, a little more permissively than 'reads'.
---
--- Accepts a leading @+@ and a bare leading @.@ (as in @.5@), neither of
--- which is a valid Haskell literal, because both are common in
--- hand-written data files. Everything else defers to 'reads', which
--- already handles exponents.
-parseDouble :: String -> Maybe Double
-parseDouble raw =
-  let text = dropWhile isSpaceChar (dropWhileEnd isSpaceChar raw)
-      (sign, unsigned) = case text of
-        ('-' : rest) -> (-1.0, rest)
-        ('+' : rest) -> (1.0, rest)
-        _            -> (1.0, text)
-      normalised = case unsigned of
-        ('.' : _) -> '0' : unsigned
-        _         -> unsigned
-  in case reads normalised :: [(Double, String)] of
-       [(value, "")] -> Just (sign * value)
-       _             -> Nothing
-
--- | Split on a delimiter, keeping empty fields. @splitOn ',' "a,,b"@ is
--- @["a", "", "b"]@.
-splitOn :: Char -> String -> [String]
-splitOn delimiter text = case break (== delimiter) text of
-  (field, [])           -> [field]
-  (field, _ : leftover) -> field : splitOn delimiter leftover
-
--- | Drop a leading UTF-8 byte order mark, if present.
---
--- Not a nicety. Excel's CSV export, Windows Notepad, and PowerShell's
--- @Set-Content -Encoding utf8@ all prepend U+FEFF, so a large fraction of
--- real data files start with one. GHC decodes it as a single character
--- rather than as bytes, and without this it lands on the first line and is
--- read as a data value — producing "line 1: expected 2 value(s), got 1",
--- which is a genuinely baffling message for a file that looks correct in
--- every editor.
---
--- Only stripped from the very start of the input; a U+FEFF anywhere else
--- is real content and stays.
-dropByteOrderMark :: String -> String
-dropByteOrderMark ('\xFEFF' : rest) = rest
-dropByteOrderMark text              = text
-
--- | ASCII whitespace test. Avoids importing "Data.Char" for one predicate
--- and keeps the accepted grammar explicit: these are exactly the
--- characters the text format treats as separators.
-isSpaceChar :: Char -> Bool
-isSpaceChar c = c `elem` " \t\r\n\f\v"

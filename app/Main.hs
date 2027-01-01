@@ -15,10 +15,10 @@ module Main (main) where
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
 import Data.Maybe (isJust)
-import Control.Exception (evaluate)
+import Control.Exception (IOException, evaluate, try)
 import System.Timeout (timeout)
 import Data.Ratio (denominator, numerator)
-import Data.List (intercalate, isInfixOf, isPrefixOf, nub, sortOn)
+import Data.List (dropWhileEnd, intercalate, isInfixOf, isPrefixOf, nub, sortOn)
 import Data.Word (Word64)
 import GHC.Clock (getMonotonicTime)
 import Numeric (showFFloat)
@@ -26,9 +26,16 @@ import System.Environment (getArgs)
 import System.Exit (exitFailure, exitSuccess)
 import System.IO
   ( BufferMode (LineBuffering)
+  , IOMode (ReadMode)
+  , hGetContents
+  , openBinaryFile
+  , hPutStrLn
   , localeEncoding
+  , mkTextEncoding
+  , openFile
   , hSetBuffering
   , hSetEncoding
+  , stderr
   , stdout
   , utf8
   )
@@ -59,13 +66,14 @@ import TypedGP.Data.Dataset
   , datasetSize
   , datasetTargetSpread
   , kFoldSplits
-  , parseDataset
+  , loadTable
   , parseDouble
   , renderDataset
   , sampleDataset
   , splitDataset
   , splitOn
   )
+import TypedGP.Data.Table (Format (..), Table (..), Target (..), Wanted (..), asWritten, columnsNamed, decodeWide, separatorNamed)
 import TypedGP.Evolution
   ( EvolutionResult (..)
   , GenStats (..)
@@ -138,6 +146,12 @@ data Options = Options
   , optTimeLimit :: !(Maybe Double)
     -- ^ Seconds for one search; none by default.
   , optDataFile :: !(Maybe FilePath)
+  , optVarsNamed :: !Bool
+    -- ^ Whether @--vars@ was given. If not, a header line names the inputs.
+  , optTargetColumn :: !(Maybe String)
+  , optDropMissing :: !Bool
+  , optTable :: !Format
+    -- ^ What the user says about the data file.
   , optSamples :: !Int
   , optSampleRange :: !(Double, Double)
   , optNoise :: !Double
@@ -198,6 +212,10 @@ defaultOptions = Options
   , optSeed            = 1
   , optTimeLimit       = Nothing
   , optDataFile        = Nothing
+  , optVarsNamed       = False
+  , optTargetColumn    = Nothing
+  , optDropMissing     = False
+  , optTable           = asWritten
   , optSamples         = 60
   , optSampleRange     = (-3.0, 3.0)
   , optNoise           = 0.0
@@ -272,6 +290,7 @@ main = do
   -- "invalid character". Replacing today's em dashes would leave the next
   -- one to rediscover the bug; pinning the encoding removes the class.
   hSetEncoding stdout utf8
+  hSetEncoding stderr utf8
   -- Line buffering so per-generation progress appears as it happens, even
   -- when stdout is a pipe.
   hSetBuffering stdout LineBuffering
@@ -358,21 +377,26 @@ run checkpoint opts
       <$> timeout (ceiling (min 1.0e12 (1000000 * seconds))) (loadDataset opts >>= \r -> evaluate (either length (length . show . datasetTargetSpread) r) >> pure r)
   case loaded of
     Left problem -> failWith problem
-    Right dataset
+    -- A header line may have named the inputs.
+    Right dataset -> runOn checkpoint begun opts { optConfig = (optConfig opts) { cfgVariables = datasetVariables dataset } } dataset
+
+-- | What was asked for, on data that are read.
+runOn :: Maybe Checkpoint -> Double -> Options -> Dataset -> IO ()
+runOn checkpoint begun opts dataset
       | Just _ <- optTimeLimit opts
       , isJust checkpoint || isJust (optUnits opts) || isJust (optStudy opts) || isJust (optCompare opts) || optCertify opts || optNested opts || optCvFolds opts > 1 || optTrials opts > 1
-          || optConsensus opts > 1 || optCheckpointEvery opts > 0 || cfgBootstrapSamples (optConfig opts) > 0 ->
+          || optConsensus opts > 1 || optCheckpointEvery opts > 0 || cfgBootstrapSamples (optConfig opts) > 0 =
           failWith "--time-limit is for one plain search; it does not go with the options that search again or do more afterwards"
-      | optDumpData opts   -> putStr (renderDataset dataset)
-      | optCertify opts -> runCertify opts dataset
-      | Just units <- optUnits opts -> runWithUnits opts units dataset
-      | Just path <- optStudy opts -> runStudy opts path dataset
-      | optNested opts -> runNested opts dataset
-      | optCvFolds opts > 1 -> runCrossValidation opts dataset
-      | optTrials opts > 1  -> runTrials opts dataset
-      | optConsensus opts > 1 -> runConsensus opts dataset
-      | Just seconds <- optTimeLimit opts -> runTimed begun seconds opts dataset
-      | otherwise           -> runOnce checkpoint opts dataset
+      | optDumpData opts   = putStr (renderDataset dataset)
+      | optCertify opts = runCertify opts dataset
+      | Just units <- optUnits opts = runWithUnits opts units dataset
+      | Just path <- optStudy opts = runStudy opts path dataset
+      | optNested opts = runNested opts dataset
+      | optCvFolds opts > 1 = runCrossValidation opts dataset
+      | optTrials opts > 1  = runTrials opts dataset
+      | optConsensus opts > 1 = runConsensus opts dataset
+      | Just seconds <- optTimeLimit opts = runTimed begun seconds opts dataset
+      | otherwise           = runOnce checkpoint opts dataset
 
 -- | A claim, decided exactly where possible.
 runCheck :: Options -> String -> IO ()
@@ -723,11 +747,8 @@ runDynamics :: Options -> IO ()
 runDynamics opts = case optDataFile opts of
   Nothing -> failWith "--ode needs --data FILE with the time in the first column"
   Just path -> do
-    contents <- readFile path
-    let names = cfgVariables (optConfig opts)
-        table = parseDataset (take (length names - 1) names) contents
-        rows ds = [ map snd (dpInputs p) ++ [dpTarget p] | p <- datasetPoints ds ]
-    case table >>= mkSeries names . rows of
+    table <- readData opts path (asked opts) { wantTarget = LastInput }
+    case table >>= \(ds, t) -> mkSeries (tableInputs t ++ [tableTarget t]) (rowsOf ds) of
       Left problem -> failWith problem
       Right series -> case discoverDynamics series of
         Left problem -> failWith problem
@@ -738,11 +759,13 @@ runField :: Options -> IO ()
 runField opts = case optDataFile opts of
   Nothing -> failWith "--pde needs --data FILE with columns for the time, the place and the value"
   Just path -> do
-    contents <- readFile path
-    case parseDataset ["t", "x"] contents >>= mkField . rows >>= discoverField of
+    table <- readData opts path (if optVarsNamed opts then asked opts else (asked opts) { wantInputs = ["t", "x"], wantNamed = True })
+    case table >>= mkField . rowsOf . fst >>= discoverField of
       Left problem -> failWith problem
       Right law -> mapM_ putStrLn (renderField law)
-  where rows ds = [ map snd (dpInputs p) ++ [dpTarget p] | p <- datasetPoints ds ]
+
+rowsOf :: Dataset -> [[Double]]
+rowsOf ds = [ map snd (dpInputs p) ++ [dpTarget p] | p <- datasetPoints ds ]
 
 -- | The ordinary search and the one that knows the units, side by side.
 runWithUnits :: Options -> String -> Dataset -> IO ()
@@ -807,13 +830,46 @@ failWith problem = do
   putStrLn ("error: " ++ problem)
   exitFailure
 
+-- | What the options say about the columns of the table.
+asked :: Options -> Wanted
+asked opts = (columnsNamed (cfgVariables (optConfig opts)))
+  { wantNamed = optVarsNamed opts
+  , wantTarget = maybe LastOne Column (optTargetColumn opts)
+  , wantDropMissing = optDropMissing opts
+  , wantFormat = optTable opts }
+
+-- | Read a table, and say on the error stream how it was read, so that the
+-- answer itself stays as it is.
+--
+-- The file is read as UTF-8 whatever the system's own encoding is: under
+-- Windows that one turned a byte order mark into three letters. Bytes that
+-- are not UTF-8 survive as placeholders; they can only stand in names.
+readData :: Options -> FilePath -> Wanted -> IO (Either String (Dataset, Table))
+readData opts path want
+  | Just _ <- optTargetColumn opts, optOde = pure (Left "--target-column does not go with --ode: every column after the time is a state")
+  | otherwise = do
+  opened <- try (do { h <- openFile path ReadMode; mkTextEncoding "UTF-8//ROUNDTRIP" >>= hSetEncoding h; pure h })
+  case opened of
+    Left why -> pure (Left ("the table could not be opened: " ++ show (why :: IOException)))
+    Right h -> do
+      contents <- hGetContents h
+      -- Excel's "Unicode text" is written in UTF-16.
+      wide <- if take 2 contents `elem` ["\xDCFF\xDCFE", "\xDCFE\xDCFF"]
+        then Just . decodeWide <$> (openBinaryFile path ReadMode >>= hGetContents) else pure Nothing
+      let result = maybe (Right contents) id wide >>= loadTable want
+      case result of
+        Right (_, table) -> mapM_ (hPutStrLn stderr . readable) (tableNotes table)
+        Left _ -> pure ()
+      pure (either (Left . readable) Right result)
+  where
+    optOde = case wantTarget want of { LastInput -> True; _ -> False }
+    readable = map (\c -> if c >= '\xD800' && c <= '\xDFFF' then '?' else c)
+
 -- | Obtain training data: from a file if given, otherwise the synthetic
 -- benchmark.
 loadDataset :: Options -> IO (Either String Dataset)
 loadDataset opts = case optDataFile opts of
-  Just path -> do
-    contents <- readFile path
-    return (parseDataset variables contents)
+  Just path -> fmap fst <$> readData opts path (asked opts)
   Nothing
     | variables /= ["x", "y"] -> return (Left syntheticMismatch)
     | otherwise -> return (Right (syntheticDataset opts))
@@ -1322,6 +1378,7 @@ parseArgs = go defaultOptions
       "--pde"         -> go opts { optField = True } rest
       "--ode"         -> go opts { optDynamics = True } rest
       "--dump-data"   -> go opts { optDumpData = True } rest
+      "--drop-missing" -> go opts { optDropMissing = True } rest
       "--audit"       -> go opts { optAudit = True } rest
       "--investigate" -> go opts { optInvestigate = True } rest
       "--refresh"     -> go opts { optRefresh = True } rest
@@ -1425,6 +1482,17 @@ applyFlag flag value opts = case flag of
   "--checkpoint-file" -> Right opts { optCheckpointFile = value }
   "--resume"          -> Right opts { optResume = Just value }
   "--data"            -> Right opts { optDataFile = Just value }
+  "--target-column"   -> Right opts { optTargetColumn = Just value }
+  "--separator"       -> case separatorNamed value of
+    Just s  -> Right opts { optTable = (optTable opts) { formatSeparator = Just s } }
+    Nothing -> Left (flag ++ ": expected comma, semicolon, tab, blank, blanks or a single sign, got " ++ show value)
+  "--decimal"         -> case value of
+    "comma" -> Right opts { optTable = (optTable opts) { formatDecimalComma = Just True } }
+    "point" -> Right opts { optTable = (optTable opts) { formatDecimalComma = Just False } }
+    _       -> Left (flag ++ ": expected comma or point, got " ++ show value)
+  "--skip"            -> case readWord value of
+    Just n | n < 1000000 -> Right opts { optTable = (optTable opts) { formatSkip = fromIntegral n } }
+    _       -> Left (flag ++ ": expected a number of lines, got " ++ show value)
   "--seed"            -> case readWord value of
     Just w  -> Right opts { optSeed = w }
     Nothing -> Left (flag ++ ": expected a non-negative integer, got " ++ show value)
@@ -1433,7 +1501,12 @@ applyFlag flag value opts = case flag of
     Nothing -> Left (flag ++ ": expected text or json, got " ++ show value)
   "--vars"            -> case filter (not . null) (splitOn ',' value) of
     []   -> Left (flag ++ ": at least one variable name is required")
-    vars -> Right (overConfig (\c -> c { cfgVariables = vars }) opts)
+    vars -> Right (overConfig (\c -> c { cfgVariables = vars }) opts { optVarsNamed = True })
+  "--names"           -> case map (dropWhileEnd (== ' ') . dropWhile (== ' ')) (splitOn ',' value) of
+    ns | any null ns     -> Left (flag ++ ": a name is empty; name every column of the file, also those you do not use")
+       | nub ns /= ns    -> Left (flag ++ ": every column needs a name of its own")
+       | length ns < 2   -> Left (flag ++ ": at least two columns are needed")
+       | otherwise       -> Right opts { optTable = (optTable opts) { formatNames = ns } }
   "--metric"          -> case parseErrorMetric value of
     Just m  -> Right (overConfig (\c -> c { cfgErrorMetric = m }) opts)
     Nothing -> Left (flag ++ ": expected rmse, mse, mae or huber, got " ++ show value)
@@ -1529,9 +1602,25 @@ usage =
   , ""
   , "DATA"
   , "  --data FILE          Load training data instead of the synthetic problem."
-  , "                       One example per line, whitespace and/or comma"
-  , "                       separated, target value last. '#' starts a comment."
-  , "  --vars a,b,c         Input variable names (default: x,y)."
+  , "                       One example per line, target value last. Commas, tabs or"
+  , "                       semicolons between, or one blank if there is no header"
+  , "                       line. A header line is read, and names the columns."
+  , "                       Lines above the table that begin with # are comments."
+  , "                       Nothing is guessed: another file is refused, unless you"
+  , "                       say what it means with the next four options."
+  , "  --separator S        comma, semicolon, tab, blank, blanks (any run of them,"
+  , "                       needs --names) or a single sign such as |."
+  , "  --decimal S          point or comma."
+  , "  --skip N             Leave out the first N lines of the file."
+  , "  --names a,b,c        The names of all columns of the file, in order. Then every"
+  , "                       line is a row; use --skip for a header line."
+  , "  --vars a,b,c         Input variable names (default: those of the header line,"
+  , "                       or x,y). With a header they choose the columns by name,"
+  , "                       and all of them must stand there."
+  , "  --target-column N    The header's name for the target, if it is not the last"
+  , "                       column or if the table has more columns than you use."
+  , "  --drop-missing       Leave out rows with a missing value (empty, NA, NaN) and"
+  , "                       say how many. Without it such a table is refused."
   , "  --samples N          Synthetic examples to generate (default: 60)."
   , "  --sample-range LO:HI Range synthetic inputs are drawn from (default: -3:3)."
   , "  --noise A            Add deterministic pseudo-noise of amplitude A to the"

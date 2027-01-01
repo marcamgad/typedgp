@@ -1,0 +1,4 @@
+FAIL H-109 b'x (err),b,y\n1,2,3.5\n4,5,6\n' --vars x --target-column y | (d) must not be read silently; got [[1.0, 3.5], [4.0, 6.0]] | notes: Columns: x = "x (err)"; target = "y". / Not used: "b". / First row, line 2: x = 1.0; target = 3.5. / Last row, line 3: x = 4.0; target = 6.0. | another quantity under the name x
+FAIL H-115 b'x (std),b,y\n1,2,3.5\n4,5,6\n' --vars x --target-column y | (d) must not be read silently; got [[1.0, 3.5], [4.0, 6.0]] | notes: Columns: x = "x (std)"; target = "y". / Not used: "b". / First row, line 2: x = 1.0; target = 3.5. / Last row, line 3: x = 4.0; target = 6.0. | another quantity under the name x
+hand6 new.exe 331 cases {'FAIL': 2, 'excused': 23, 'ok': 175, 'refused': 29, 'right-refusal': 102} 10 s
+GATE FAIL

@@ -1,0 +1,17 @@
+None       {'right-refusal': 996, 'ok': 366, 'refused': 34} as expected {}
+collapse   {'right-refusal': 955, 'refused': 119, 'ok': 281, 'FAIL': 41} as expected {'colgap': 18, 'edgegap': 23}
+group      {'right-refusal': 993, 'FAIL': 82, 'ok': 287, 'refused': 34} as expected {'lostcell': 18, 'junkcell': 3, 'none': 18, 'sci': 23, 'swap': 20}
+abs        {'right-refusal': 985, 'ok': 190, 'refused': 34, 'FAIL': 187} as expected {'none': 50, 'sci': 53, 'swap': 39, 'lostcell': 34, 'junkcell': 11}
+round      {'right-refusal': 996, 'FAIL': 134, 'refused': 34, 'ok': 232} as expected {'lostcell': 26, 'none': 37, 'swap': 38, 'sci': 33}
+place      {'right-refusal': 996, 'ok': 310, 'refused': 34, 'FAIL': 56} as expected {'swap': 56}
+target     {'right-refusal': 996, 'ok': 189, 'refused': 34, 'FAIL': 177} as expected {'none': 54, 'sci': 47, 'swap': 47, 'lostcell': 29}
+zero       {'right-refusal': 828, 'FAIL': 248, 'ok': 286, 'refused': 34} as expected {'lostcell': 80, 'colgap': 90, 'edgegap': 78}
+silent     {'right-refusal': 996, 'FAIL': 80, 'ok': 286, 'refused': 34} as expected {'lostcell': 80}
+twice      {'right-refusal': 996, 'FAIL': 366, 'refused': 34} as expected {'lostcell': 80, 'none': 103, 'sci': 95, 'swap': 78, '': 10}
+uniq       {'right-refusal': 996, 'ok': 361, 'refused': 34, 'FAIL': 5} as expected {'': 5}
+index      {'right-refusal': 996, 'ok': 361, 'refused': 34, 'FAIL': 5} as expected {'': 5}
+bycomment  {'FAIL': 89, 'right-refusal': 907, 'ok': 395, 'refused': 5} as expected {'namecomment': 89}
+strike     {'FAIL': 28, 'right-refusal': 973, 'ok': 380, 'refused': 15} as expected {'namecomment': 23, '': 5}
+line       {'right-refusal': 996, 'FAIL': 366, 'refused': 34} as expected {'lostcell': 80, 'none': 103, 'sci': 95, 'swap': 78, '': 10}
+said       {'right-refusal': 996, 'FAIL': 366, 'refused': 34} as expected {'lostcell': 80, 'none': 103, 'sci': 95, 'swap': 78, '': 10}
+SELFTEST PASS

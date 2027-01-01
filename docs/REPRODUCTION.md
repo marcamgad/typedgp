@@ -33,7 +33,7 @@ bash experiments/v5/reproduce.sh quick    # without the tests and the two zeta r
 It builds, runs, and compares each result with the published one. The end of a good run:
 
 ```
-ok     tests: 2339 of 2339
+ok     tests: 2427 of 2427
 ok     zeta: 100 zeros, count complete
 ok     known results: 18 of 18
 ...

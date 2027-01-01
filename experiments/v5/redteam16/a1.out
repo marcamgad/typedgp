@@ -1,0 +1,3 @@
+FAIL g101-353 b'Measured on Monday\n\n   6.45209  723.0            \n            993.0   -0.019561\n -7.411188        -217.300312\n' --skip 2 --names q0,q1 --separator blanks --decimal point --drop-missing | (d) must not be read silently; got [[6.45209, 723.0], [993.0, -0.019561], [-7.411188, -217.300312], [1822.0, 2.220643]] | notes: Columns: q0 = "q0"; target = "q1". / Left out as asked: the first 2 line(s). / First row, line 3: q0 = 6.45209; target = 723.0. / Last row, line 9: q0 = 546.771938; target = 224.0. | false names sep='blanks' dec=. nan=7 w=3 tail
+gen4:2400:101 new.exe 2400 cases {'FAIL': 1, 'ok': 1165, 'refused': 805, 'right-refusal': 429} 87 s
+GATE FAIL

@@ -1,0 +1,2 @@
+real:1200:102 new.exe 1200 cases {'ok': 343, 'refused': 634, 'right-refusal': 223} 44 s
+GATE PASS

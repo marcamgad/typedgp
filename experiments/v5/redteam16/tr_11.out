@@ -1,0 +1,3 @@
+FAIL tr11-210 b'#n\tNo. 2\tE-kin\n-0,90 \t-480 \t11\n0,48 \t0 \t1146\n' --separator tab --decimal comma --drop-missing | (b) names told None, true ['#n', 'No. 2', 'E-kin'] | notes: No header line: the numbers begin in line 2. Columns by place: x = column 1, y = column 2, the target = column 3. / The comments say: "n	No. 2	E-kin". / First row, line 2: x = -0.9, y = -480.0; target = 11.0. / Last row, line 3: x = 0.48, y = 0.0; target = 1146.0. / The commas inside numbers were read as decimal commas. | sep='\t' dec=, head=names true options=sd blanks before tail
+traps:2800:11 new.exe 1400 cases {'FAIL': 1, 'ok': 332, 'refused': 518, 'right-refusal': 549} 48 s
+GATE FAIL

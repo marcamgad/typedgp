@@ -51,7 +51,7 @@ the test runner.
 - **It is deterministic.** The same command gives the same answer, on one core
   or eight. Two runs can be compared, and a difference means something.
 - **It builds in one step.** `build-depends: base` and nothing else.
-- **You can read it.** 79 modules, each explaining why it is the way it is.
+- **You can read it.** 89 modules, each explaining why it is the way it is.
   [How it works, in depth](docs/HOW-IT-WORKS.md) assumes no background.
 
 ## Try it
@@ -62,8 +62,8 @@ cd typedgp
 cabal run typedgp
 ```
 
-On your own data, one example per line with the target last. A header line must
-start with `#`:
+On your own data, saved from a spreadsheet as CSV. The names in the header line choose
+the columns; the last column, or `--target-column NAME`, is what to explain:
 
 ```bash
 cabal run typedgp -- --data mydata.csv --vars x,y --holdout 0.25
@@ -511,7 +511,7 @@ src/TypedGP/
   Laws.hs             the benchmark truths as formulas
 app/Main.hs           the command line
 bench/Main.hs         the benchmark
-test/                 2339 assertions, no test framework
+test/                 2427 assertions, no test framework
 ```
 
 Four properties hold throughout, and are the reason the code is shaped this way:
@@ -593,7 +593,7 @@ including the part that is actually hard — making crossover type-aware so a
 cabal test
 ```
 
-2339 hand-written assertions, with no test framework, because the
+2427 hand-written assertions, with no test framework, because the
 zero-dependency rule applies to the tests too. They check properties rather than
 examples wherever possible: column evaluation is bit-identical to the
 interpreter, solving never makes a formula worse, the formula shown has the error

@@ -1,0 +1,61 @@
+== A1 '# y [m]  x [s]  z [J]\n1 2 3.5\n4 5 6\n' --vars x,z
+   new 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 2. Columns by place: x = column 1, z = column 2, the target = column 3. The comment above them says: "y [m]  x [s]  z [J]"
+   old 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== A2 '# y x z\n# m s J\n1 2 3.5\n4 5 6\n' --vars x,z
+   new 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 3. Columns by place: x = column 1, z = column 2, the target = column 3. The comment above them says: "m s J"
+   old 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== A2b '# y x z\n# m s J\n1 2 3.5\n4 5 6\n' 
+   new 0 # x y target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 3. Columns by place: x = column 1, y = column 2, the target = column 3. The comment above them says: "m s J"
+   old 0 # x y target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== A3 '#Fields: y x z\n1 2 3.5\n4 5 6\n' --vars x,z
+   new 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 2. Columns by place: x = column 1, z = column 2, the target = column 3. The comment above them says: "Fields: y x z"
+   old 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== A4 '# col 1 = y\n# col 2 = x\n# col 3 = z\n1 2 3.5\n4 5 6\n' --vars x,z
+   new 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 4. Columns by place: x = column 1, z = column 2, the target = column 3. The comment above them says: "col 3 = z"
+   old 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== A5 '# Y X Z\n1 2 3.5\n4 5 6\n' --vars x,z
+   new 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 2. Columns by place: x = column 1, z = column 2, the target = column 3. The comment above them says: "Y X Z"
+   old 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== A6 '1 2 3.5\n# y x z\n4 5 6\n' --vars x,z
+   new 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: No header line: the numbers begin in line 1. Columns by place: x = column 1, z = column 2, the target = column 3. / Taken as comments, because of the sign #: 1 line(s) or ends of lines; the first is line 2.
+   old 0 # x z target / 1.0 2.0 3.5 / 4.0 5.0 6.0 | notes: 
+== B1 'a;b;y\n1;2;3\n0,51;0,62;0,73\n0,84;0,95;0,16\n' 
+   new 0 # a b target / 1.0 2.0 3.0 / 0.51 0.62 0.73 / 0.84 0.95 0.16 | notes: Columns: a = "a", b = "b"; target = "y". / The commas inside numbers were read as decimal commas.
+   old 1 error: line 1: expected 3 value(s), got 1
+== B2 'x,x,y\n0,1,0\n0.51,0.62,0.73\n' 
+   new 0 # x x_2 target / 0.0 1.0 0.0 / 0.51 0.62 0.73 | notes: Columns: x = "x", x_2 = "x"; target = "y".
+   old 1 error: line 1: not a number: x
+== C1 '   x  y [m]\n0  1.5    2.5\n1  3.5    4.5\n' 
+   new 0 # x y target / 0.0 1.5 2.5 / 1.0 3.5 4.5 | notes: Columns: x = "x", y = "y"; target = "[m]".
+   old 1 error: line 1: not a number: x
+== C2 '   flow rate    y\n0        1.5  2.5\n1        3.5  4.5\n' 
+   new 0 # flow rate target / 0.0 1.5 2.5 / 1.0 3.5 4.5 | notes: Columns: flow = "flow", rate = "rate"; target = "y".
+   old 1 error: line 1: not a number: flow
+== D1 '1.0  5.5\n2.0  6.5\n     7.5  0.3\n4.0  8.5\n' --vars p
+   new 0 # p target / 1.0 5.5 / 2.0 6.5 / 7.5 0.3 / 4.0 8.5 | notes: No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2.
+   old 0 # p target / 1.0 5.5 / 2.0 6.5 / 7.5 0.3 / 4.0 8.5 | notes: 
+== D2 '12.1  13.2\n      14.2  15.3\n' --vars p
+   new 0 # p target / 12.1 13.2 / 14.2 15.3 | notes: No header line: the numbers begin in line 1. Columns by place: p = column 1, the target = column 2.
+   old 0 # p target / 12.1 13.2 / 14.2 15.3 | notes: 
+== D3 '1  2  3\n   5  6  7\n8  9  1\n' 
+   new 0 # x y target / 1.0 2.0 3.0 / 5.0 6.0 7.0 / 8.0 9.0 1.0 | notes: No header line: the numbers begin in line 1. Columns by place: x = column 1, y = column 2, the target = column 3.
+   old 0 # x y target / 1.0 2.0 3.0 / 5.0 6.0 7.0 / 8.0 9.0 1.0 | notes: 
+== D4 '     a     y\n0  1.5\n1        2.5\n' 
+   new 0 # a target / 0.0 1.5 / 1.0 2.5 | notes: Columns: a = "a"; target = "y".
+   old 1 error: line 1: expected 3 value(s), got 2
+== E1 'a,b,note\n12.500,2,"1.234,50 EUR"\n' --vars a --target-column b
+   new 0 # a target / 12.5 2.0 | notes: Columns: a = "a"; target = "b". / Not used: "note".
+   old 1 error: unknown option: --target-column /  / typedgp - symbolic regress
+== E2 'a;y;b\n1,234;5,5;1,234,567\n' --vars a --target-column y
+   new 0 # a target / 1.234 5.5 | notes: Columns: a = "a"; target = "y". / Not used: "b". / The commas inside numbers were read as decimal commas.
+   old 1 error: unknown option: --target-column /  / typedgp - symbolic regress
+== W1 'M,V,E\n1,2,3\n' --vars p,q
+   new 0 # p q target / 1.0 2.0 3.0 | notes: Columns: p = "M", q = "V"; target = "E".
+== W2 '0,1,2\n10,20,30\n' 
+   new 0 # x y target / 0.0 1.0 2.0 / 10.0 20.0 30.0 | notes: No header line: the numbers begin in line 1. Columns by place: x = column 1, y = column 2, the target = column 3.
+== W3 '1.0  1.5\n2.0  2.5\n' 
+   new 1 error: line 1: expected 3 value(s), got 2 | notes: 
+== W4 'a,b,y\n1,2,3\n4,-nan,6\n' --drop-missing
+   new 0 # a b target / 1.0 2.0 3.0 | notes: Columns: a = "a", b = "b"; target = "y". / Left out 1 of 2 rows with a missing value; the first is line 3.
+== W5 'name;a;y\nfoo;1;2\nTotal;1;2\n' --vars a --target-column y
+   new 0 # a target / 1.0 2.0 / 1.0 2.0 | notes: Columns: a = "a"; target = "y". / Not used: "name". / Line 3 says "Total"; it was read as a row like the others.

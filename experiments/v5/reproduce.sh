@@ -27,12 +27,14 @@ want "a false claim with a huge number is refuted" huge.txt "False ("
 want "sequences: 40 recurrences"                    sequences.txt "recurrence found 40 of 40"
 "$cli" --data examples/kinetic.txt --vars m,v --holdout 0.25 --quiet > "$out/kinetic.txt" 2>&1
 want "kinetic energy example, as in the README"     kinetic.txt "0.4949 * (m * (v * v)) + 0.2937"
+"$cli" --ode --vars t,prey,pred --data examples/population.txt > "$out/population.txt" 2>&1
+want "equations of motion example, as in the README" population.txt "0.9897 * prey + (-0.4952) * (prey * pred)"
 for n in 1 4; do "$cli" --data examples/kinetic.txt --vars m,v --quiet --seed 3 +RTS -N$n 2>&1 | grep '^Best formula' > "$out/cores$n.txt"; done
 if [ -s "$out/cores1.txt" ] && cmp -s "$out/cores1.txt" "$out/cores4.txt"; then say ok "same answer on 1 and 4 cores"; else say FAIL "same answer on 1 and 4 cores"; bad=$((bad+1)); fi
 if [ "$1" != quick ]; then
   for k in 1 2 3 4; do "$tests" $k 4 +RTS -N2 > "$out/test$k.txt" 2>&1 & done; wait
   passed=$(awk '/assertions passed/{p+=$1} END{print p+0}' "$out"/test?.txt); total=$(awk '/assertions passed/{t+=$3} END{print t+0}' "$out"/test?.txt)
-  if [ "$passed" = 2339 ] && [ "$total" = 2339 ]; then say ok "tests: 2339 of 2339"; else say FAIL "tests: $passed of $total, expected 2339 of 2339"; bad=$((bad+1)); fi
+  if [ "$passed" = 2427 ] && [ "$total" = 2427 ]; then say ok "tests: 2427 of 2427"; else say FAIL "tests: $passed of $total, expected 2427 of 2427"; bad=$((bad+1)); fi
   "$bench" --zeros-check > "$out/zeros.txt" 2>&1 & "$bench" --riemann > "$out/riemann.txt" 2>&1 & wait
   want "zeta: 100 zeros, count complete"            zeros.txt "complete (count equals enclosures): True"
   want "known results: 18 of 18"                    riemann.txt "checked in full: 18 of 18"
