@@ -1,0 +1,15 @@
+2027-01-01 13:47:54 start: 0 of 187 jobs have a result, 187 to do, code dry
+2027-01-01 13:51:00 all programs are loaded
+2027-01-01 13:53:15 no answer: G.made1 block 1 regression: timeout
+2027-01-01 13:53:16 no answer: G.made1 block 2 regression: timeout
+2027-01-01 13:53:18 no answer: G.made1 block 4 regression: timeout
+2027-01-01 13:53:43 RESTART: 61 of 187 jobs have a result, 126 to do, code dry
+2027-01-01 13:55:20 all programs are loaded
+2027-01-01 13:56:45 no answer: G.made1 block 0 regression: timeout
+2027-01-01 13:56:52 no answer: G.made2 block 2 regression: timeout
+2027-01-01 13:58:25 no answer: G.made1 block 3 regression: timeout
+2027-01-01 13:58:48 no answer: G.made2 block 4 regression: timeout
+2027-01-01 13:59:36 no answer: G.made2 block 3 regression: timeout
+2027-01-01 14:00:54 no answer: G.made2 block 0 regression: timeout
+2027-01-01 14:01:43 no answer: G.made2 block 1 regression: timeout
+2027-01-01 14:01:51 finished: 187 of 187 jobs have a result

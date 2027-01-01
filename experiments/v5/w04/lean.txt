@@ -1,0 +1,9 @@
+('point', 'excluded', 'false') 95
+('point', 'excluded', 'true') 2421
+('point', 'fails', 'false') 4430
+('point', 'holds', 'true') 8656
+claims true in Lean at a point where they fail: 0 | of these, true in Lean at every point tried: 0
+claims false in Lean at a point where they hold: 0
+Lean refused: [] 0
+GATE PASS  
+exit 0

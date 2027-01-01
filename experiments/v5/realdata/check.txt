@@ -1,0 +1,2 @@
+130 tables, 426 held-out blocks. Numbers compared: {'nist': 2546, 'sparc': 9620, 'derived': 5774, 'catalogue': 875, 'typedgp': 81276, 'received': 243828}
+0 differences

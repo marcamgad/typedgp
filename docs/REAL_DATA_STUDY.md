@@ -1,8 +1,9 @@
 # Real data: the judge, the splits and the rules for success
 
-**Approved by Marc Youssef on 31 December 2026**, after two rounds of changes. The first run on real data waits until all of [these conditions](#before-the-first-run-on-real-data) hold. Afterwards nothing here changes; a mistake found later is reported beside the result, not repaired in it.
+**Approved by Marc Youssef on 31 December 2026**, after two rounds of changes. Completed on 1 January 2027, before any run: the [open points](#points-settled-before-the-first-run), the rule for interruptions, and the hashes of the code. No threshold was changed. The first run on real data waits until all of [these conditions](#before-the-first-run-on-real-data) hold. Afterwards nothing here changes; a mistake found later is reported beside the result, not repaired in it.
 
 **What has been looked at so far.** The files were downloaded and hashed. Of NIST, the headers (description, accepted model, number of rows) and a fingerprint of each table were read. Of SPARC, the column descriptions and the galaxies' names. No program has been run on the data, and nothing was plotted or fitted.
+On 1 January 2027 the tables were built and every number compared with its source ([check.py](../experiments/v5/realdata/check.py)). For that, TypedGP's reader printed each table back without searching, and the processes of PySR, Operon and the baselines received each table and returned a hash of it. The program that builds the tables prints how many rows they have, never a value.
 **What cannot be undone.** These are famous data sets. The author of TypedGP's code knows the accepted laws, and so may the authors of the other programs. A result here is not a discovery.
 
 ## The question
@@ -54,7 +55,7 @@ A program sees the training rows and nothing else: no file name, no unit, inputs
 |---|---|---|
 | **TypedGP** | the commit that holds these rules, frozen search | defaults without `zeta` and `gamma`; repeated searches (`--consensus`) while time lasts, as in the comparison of version 4 |
 | **PySR** | 2.7.3 | its author's tuning page, as in the comparison of version 4 |
-| **Operon** | PyOperon 0.6.2, in Ubuntu under WSL on the same computer | the settings its documentation recommends |
+| **Operon** | PyOperon 0.6.2, in Ubuntu under WSL on the same computer | those of the example in its repository, `example/operon-sklearn.py`, read on 1 January 2027, its estimate of the noise included. Changed: the operators, one thread, the time limit, and no limit on generations or evaluations |
 | **Expanded linear regression** | scikit-learn 1.9.1 | as below. **The stop rule is applied against it** |
 | **Gradient boosting** | scikit-learn 1.9.1 | `GradientBoostingRegressor`, defaults. No formula; what a black box reaches |
 | **Predict the mean** | | the mean of the training rows; the floor |
@@ -68,13 +69,15 @@ On made-up curves the library's own list of penalties made its error up to four 
 | | TypedGP, PySR, Operon | Regression, boosting, mean |
 |---|---|---|
 | Rows | the same training rows and held-out blocks | the same |
-| **Time** | N, L, Z: **300 seconds**. G: **60 seconds**. Wall time; loading and compiling are not counted | the same limit; they need seconds |
-| **Cores** | **one** thread each. Four jobs at a time on four cores, all programs in one mixed order | the same |
+| **Time** | N, L, Z: **300 seconds**. G: **60 seconds**. Wall time; loading and compiling are not counted | **no limit** |
+| **Cores** | **one** thread each. Four jobs at a time on four cores, all programs in one mixed order; at most two of PySR and two of Operon at once, for the memory | the same |
 | **Seeds** | **seed 1** for every program and block; one run each | seed 1 |
 | Operators | `+ - * / ^ sin cos exp log sqrt tanh abs` | as above |
 
 - TypedGP fills its time with further searches, which use the seeds after 1. PySR and Operon fill theirs by searching on. Nobody gets a second run.
-- An answer after 1.5 times the limit is no answer. The time really used is shown for every program.
+- **TypedGP** makes one default search. Then it makes a first set of repeated searches in a quarter of the time left, and a second set, as large as should fit. A set that is not finished in time counts for nothing. Its answer is the first formula of the last finished set.
+- **The programs that do not search have no time limit**, changed on 1 January 2027. The rules had given them the same limit, on the belief that they need seconds. On made-up galaxies the expanded regression needed 77 to 247 seconds. With 60 seconds it would have given no answer, and TypedGP would have won the stop rule without a fight. The time used is shown.
+- For the three that search: an answer after 1.5 times the limit is no answer. The time really used is shown for every program.
 - The run script is tried on made-up and spent tables only. **After the first run on real data neither the rules nor any code changes.** A program that crashes has given no answer. If the script itself fails, the run stops, and that is reported.
 
 ## The judge
@@ -111,6 +114,31 @@ SHA-256, with Unix line ends:
 | splits.py | `3d36b983dd8fb77961c45ae9fa577da22fcbad32306e24843b9b17eead6c4977` |
 | selftest.py | `9e208407f1477b1747d8c49d087a43d02e1e909e66e9427221c06a199c97c5f1` |
 
+## Points settled before the first run
+
+The rules left these open. Where there was a choice, the reading that is stricter with TypedGP was taken.
+
+1. **When is TypedGP silent?** Only the first search prints the warning; the repeated ones do not. For **S2** it was silent only if its last formula holds no input, or if the first search warned *and* the last formula is still the same one. For **S3** and the second line of point 4, every warning of the first search counts, and every formula without an input.
+2. **The two Chwirut tables** count as the mean of their two errors, which are in the same unit.
+3. **"Two standard errors"** (point 7): over the held-out rows, the mean of (squared error of the mean − squared error of the program) must be above twice its standard deviation divided by the root of the number of rows.
+4. **Every formula is judged as the program prints it.** TypedGP prints four decimals and at least four significant digits, PySR eight digits, Operon 17. What rounding costs is charged to the program.
+5. **The accepted law** of a NIST table is fitted from NIST's two starting points and from its certified values, and the best of the three is taken. The certified values come from all rows, the held-out ones included: this row shows what knowing the answer is worth, and is no fair competitor. Of the four models for Misra1 the one that fits the training rows best is used. For L1 the same law of 2016 is shown as for G; L2 and Z have none.
+6. **The accepted form** is asked block by block. For Misra1 the best of the four verdicts counts, for every program alike.
+7. **An error within a program**, a missing answer or a late one is no answer, and predicts the mean.
+8. **Every job returns a hash of the numbers it received.** If one differs from what was sent, the whole run stops.
+
+## Interruptions
+
+The run takes many hours, so it may be interrupted. This is fixed before it starts:
+
+- Each finished job is saved at once in a file of its own. **A saved result is never replaced**, whatever it holds, a crash or a late answer included.
+- After an interruption **only jobs without a saved result are run**, with the same seed and the full time limit. Nothing of an unfinished job is kept or looked at.
+- An interruption is: the script was stopped, the computer was shut down or stood still for more than 60 seconds, or Linux under WSL was restarted. A program that crashes by itself while the system goes on is not one: that is no answer.
+- **Every restart is written to the log**, which is published with the result.
+- The script refuses to start if any file of code or data, or any program, differs from the hashes below, or if a saved result was made by other code.
+- **If the script itself fails, the run stops and that is reported.** It is not repaired and continued.
+- While it runs, only the number of finished jobs and the failures are shown. [The report](../experiments/v5/realdata/report.py) refuses to work before every job has a result.
+
 ## Reported separately
 
 **NIST and SPARC are two studies, and stay two.** Each has its own tables, its own answer to S1, its own stop rule and its own sentence in any summary. There is no joint score, no joint average and no joint count of wins. A good result on one is never used to soften a bad one on the other.
@@ -131,12 +159,19 @@ All of this must hold, and be public on GitHub:
 1. These rules, the judge and the splits, with the hashes above.
 2. **The run script and all code of the baselines**, tested on made-up or spent tables only. Their hashes are entered here:
 
-| File | Hash |
+| File | What it does |
 |---|---|
-| the run script | *not written yet* |
-| the baselines | *not written yet* |
+| [tables.py](../experiments/v5/realdata/tables.py) | builds the 130 tables from the downloaded files |
+| [programs.py](../experiments/v5/realdata/programs.py) | the seven programs and baselines with their settings |
+| [run.py](../experiments/v5/realdata/run.py) | the run: time limits, results, interruptions |
+| [report.py](../experiments/v5/realdata/report.py) | every number of the result, and the verdicts |
+| [check.py](../experiments/v5/realdata/check.py) | compares every number with its source |
+| [madeup.py](../experiments/v5/realdata/madeup.py), [test_run.py](../experiments/v5/realdata/test_run.py) | made-up tables; 28 tests of the run and of the verdicts, with programs that crash, hang, or lie |
 
-3. **The attack on the table reader** by a separate session, with its verdict. One silently wrong number blocks the run.
+**All hashes, those of the data and of the installed programs included, are in [RUN_HASHES.txt](../experiments/v5/realdata/RUN_HASHES.txt).** SHA-256 of that file, which the script writes into every result:
+`7ad89dd667c5a9519ba34decfda77df94362f8772ada7f816d4711b8cdc4c0f6`
+
+3. **The table reader.** Five attacks by separate sessions; the last one failed it again, and [three faults are open](WEAKNESS_REGISTER.md#open-faults-of-the-table-reader). They block the release, not this study (Marc Youssef, 1 January 2027). In their place: **every number that any program receives is compared exactly with its source, and one difference blocks the run.** Done on 1 January 2027: 12,166 numbers copied from the files and 5,774 computed ones, 81,276 as TypedGP's reader gives them back, and 243,828 as the processes of PySR, Operon and the baselines received them. **No difference** ([output](../experiments/v5/realdata/check.txt)). During the run every job is checked again.
 4. The tests on GitHub are green for the commit that is used.
 
 ## Success
@@ -170,7 +205,18 @@ work on the search stops. One of the two is enough. Only the chain from data to 
 
 ## The cost
 
-12 × 5 runs of 300 s, 60 × 5 of 60 s, 2 × 5 and 56 × 1 of 300 s, each for three programs, four at a time: **about 12 hours** of this computer. The baselines add minutes. No money.
+12 × 5 runs of 300 s, 60 × 5 of 60 s, 2 × 5 and 56 × 1 of 300 s, each for three programs, four at a time: about 12 hours of this computer. The expanded regression on the galaxies adds two to three. **About 15 hours** in all, for 2,926 jobs. No money.
+
+Measured on 1 January 2027 on made-up tables (laptop, Intel i7-8565U, four cores, 16 GB):
+
+| | |
+|---|---|
+| Memory | 2.2 GB stay free with all programs loaded, and it does not shrink over 187 jobs. With four copies of PySR only 0.4 GB were free; that is why two run at once at most |
+| Disk | under 50 MB for the results |
+| **Are the time limits fair with four jobs at once?** | The same fixed work takes longer than alone by 1.41 times for TypedGP, 1.41 for PySR and 1.40 for Operon (means of three mixtures, which range from 1.14 to 1.59). None is favoured |
+| Loading everything | 2 to 5 minutes, before the clock starts |
+| A dry run of all seven programs on made-up tables | 187 jobs, killed after 61 and started again: the 61 results unchanged, the other 126 run, none lost |
+| Is a rival's formula read as the program means it? | compared with its own values on 66 answers: PySR equal to 11 digits, Operon to 0.005% of the spread (it computes in single precision) |
 
 ## What this cannot show
 

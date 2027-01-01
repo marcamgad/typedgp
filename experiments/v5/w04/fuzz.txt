@@ -1,0 +1,4 @@
+3000 damaged claims and 1500 oddly written ones (763 true, 737 false), each with --check and --prove, seed 20270101
+0 well-formed claims refused
+0 crashes, hangs or wrong verdicts: PASS
+exit 0

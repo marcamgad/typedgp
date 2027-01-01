@@ -498,3 +498,16 @@ published version 3 numbers stay true.
 - **The plan was wrong about its size.** Misra1a, b, c and d are the same 14 measurements, and three NIST tables have fewer than 10 rows. 11 studies remain, too few alone. So all 60 SPARC galaxies with 20 rows or more are a second part.
 - **The judge** is new, symmetric, and tried on made-up formulas. Its self-test found a fault in it before anything was frozen: the 1 in b1*(1 - exp(-b2*x)) was free, so an extra offset would have been forgiven.
 - [The proposed rules](REAL_DATA_STUDY.md) wait for approval.
+
+## Step B, third part: everything ready for the run on real data, 1 January 2027
+
+- **No program has been run on the real data.** The tables were built, and [every number was compared with its source](../experiments/v5/realdata/check.txt).
+- **Two faults that made-up tables brought to light before they could do harm:**
+  - the expanded regression, against which the stop rule is applied, needed 77 to 247 seconds on made-up galaxies. With the 60 seconds of the rules it would have had no answer on most of SPARC, which counts as the mean, and **TypedGP would have passed the stop rule without a fight**. In the dry run it did. The programs that do not search now have no time limit;
+  - four copies of PySR at once left 0.4 GB of memory. Now two of PySR and two of Operon run at once at most, and 2.2 GB stay free.
+- **A check of mine was wrong, not the data:** computed columns differed from the comparison in the 17th digit. The comparison was not loosened. The columns are worked out in 50 digits and rounded once, and then agree exactly.
+- **Open points of the rules were settled before the run**, each time in the way that is stricter with TypedGP ([list](REAL_DATA_STUDY.md#points-settled-before-the-first-run)). No threshold was changed.
+- **Interruptions:** each finished job is saved and never replaced; only jobs without a result are run again. Tried with a dry run that was killed after 61 of 187 jobs, and with programs that crash, hang, answer late or return other numbers.
+- **An accident of mine:** PySR was once started without its settings and downloaded a second Julia, 1 GB, which nobody had approved. Both folders held only files of those minutes and were deleted. The installation used in the study was not touched, and its hash is checked at every start.
+- **The table reader was committed with three known faults**, by Marc's decision: they block the release and not this study, where every number is compared.
+- **The gates of W04 were run again:** all are met as written ([results](TRUSTED_BASE.md#state-of-the-evidence)), planted bugs 59 of the 59 that still fit the code are caught. W04 stays open, because that list is no longer new to the tests and two modules are hardly covered. In the slow build that measures coverage, three tests about speed failed; in the normal build all 2,427 pass with GHC 9.10.3 and 9.8.4.

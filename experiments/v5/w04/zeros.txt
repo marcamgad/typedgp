@@ -1,0 +1,11 @@
+1
+zeros from mpmath inside the enclosures 100 of 100
+.250188700499, 231.250188700500]
+   98  [231.987235253179, 231.987235253181]
+   99  [233.693404178908, 233.693404178909]
+  100  [236.524229665816, 236.524229665817]
+N(T) for T = 236.888671875000: [99.999999, 100.000001]
+1398 evaluations, 1 grid round(s).
+Complete: Z(t) changes sign in each interval and the argument principle counts exactly 100 zeros below T, so these are all of them, simple and on the critical line.
+
+exit 0

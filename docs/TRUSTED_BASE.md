@@ -28,12 +28,14 @@
 
 ## State of the evidence
 
+*All gates were run again on 1 January 2027 on the program of the real-data study.*
+
 | Gate | Wanted | Now |
 |---|---|---|
-| Share of the code run by tests | 90% of lines | 41% (`Lean`) to 97% (`Search`) of expressions |
-| Planted bugs caught | 80% | 83% (50 of 60 new ones), 29 December 2026; 58% (21 of 36) before |
-| False claims accepted | 0 of 3,000 or more | `--check`: 5 of 4,686, and **0 of 4,717 new ones after the repair**. `--prove`: 0 of both. Lean: 1 mistranslated claim (W24), repaired; since then 0 of 3,706 statements mean something else |
+| Share of the code run by tests | 90% of lines | 91.9% of the expressions of the library, 92.2% of the exact layer with `Files` ([by module](../experiments/v5/w04/coverage.txt)). Far below in single modules: `Exact.ProofSet` 12%, `Exact.RegistryFile` 60%, `Files` 78%, `Exact.Registry` 80% |
+| Planted bugs caught | 80% | 83% (50 of 60 new ones), 29 December 2026; 58% (21 of 36) before. The same 60 planted again: 59 of the 59 that still fit the code are caught, but the tests have since been written knowing ten of them, so this is no new estimate |
+| False claims accepted | 0 of 3,000 or more | `--check`: 5 of 4,686, and **0 of 4,717 new ones after the repair**. `--prove`: 0 of both. Lean: 1 mistranslated claim (W24), repaired; since then 0 of 3,706 statements mean something else. **1 January 2027: 0 of 3,749 new false claims** by `--check` and by `--prove` ([output](../experiments/v5/w04/false-claims.txt)); Lean again 0 |
 | Checked against another program | yes | mpmath for functions and zeros; exact fractions for claims |
-| Readers of claims and files fuzzed | yes | claims: no; registry files: 4,075 damaged ones, step C1.3 |
+| Readers of claims and files fuzzed | yes | claims: 3,000 damaged and 1,500 oddly written ones, two ways each, no crash, hang or wrong verdict ([program](../experiments/v5/w04/fuzz_claims.py)); registry files: 4,075 damaged ones, nothing lost, 300 programs stopped while writing and 40 races included |
 
 Zero failures would not mean a zero failure rate: these claims are not independent random samples, so the result is a stress test.

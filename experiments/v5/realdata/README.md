@@ -1,4 +1,23 @@
-# Real data: what was downloaded and installed, 31 December 2026
+# The real-data study
+
+The rules, the judge and the thresholds: [REAL_DATA_STUDY.md](../../../docs/REAL_DATA_STUDY.md). **No program has been run on the data yet.**
+
+| File | |
+|---|---|
+| `judge.py`, `splits.py` | the judge and the held-out rows; `selftest.py` tries them |
+| `tables.py` | builds the 130 tables from the downloaded files |
+| `programs.py` | the seven programs and baselines, with all settings |
+| `run.py` | the run. `python run.py real` starts it, or goes on after an interruption |
+| `report.py` | the whole result: `python report.py real RESULTS`. Refuses to work on an unfinished run |
+| `check.py`, `check.txt` | every number compared with its source, and the outcome |
+| `madeup.py`, `test_run.py`, `test_run.txt` | made-up tables, the tests of the run, and their outcome |
+| `dry-run-report.md`, `dry-run.log` | a dry run of everything on made-up tables, killed once on purpose. Its numbers mean nothing |
+| `RUN_HASHES.txt` | SHA-256 of all code, data and programs. An entry ending in `/*` is one hash over all files of a folder (`tree` in `run.py`) |
+| `RULES_SHA256` | the same for the rules |
+
+Folders and programs are named as they stand on the author's computer, at the top of `run.py`. To repeat the study elsewhere, change them there; the results will then differ a little, because the time limits depend on the computer.
+
+## What was downloaded and installed, 31 December 2026
 
 The data are **not in this repository**. NIST reserves its copyright. SPARC is CC BY 4.0: Lelli, McGaugh and Schombert (2016), doi:10.5281/zenodo.16284118.
 
@@ -8,5 +27,3 @@ The data are **not in this repository**. NIST reserves its copyright. SPARC is C
 | SPARC, 4 files | Zenodo record 16284118 | as served; equal to the MD5 sums of Zenodo | [SHA256SUMS](SHA256SUMS) |
 | PyOperon (MIT) | PyPI | 0.6.2, Python 3.10.12, Ubuntu under WSL 2 | [every package](operon-freeze.txt) |
 
-The rules: [REAL_DATA_STUDY.md](../../../docs/REAL_DATA_STUDY.md). `splits.py` and `judge.py` are part of them; `selftest.py` tries them on made-up tables.
-**Nothing has been run on the data.** Only headers, row counts, galaxy names and fingerprints were read.

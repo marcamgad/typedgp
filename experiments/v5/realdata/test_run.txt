@@ -1,0 +1,29 @@
+ok   every job has one result
+ok   a second start runs nothing and changes nothing
+ok   the restart is in the log
+ok   only the job without a result is run
+ok   results of other code are refused
+ok   a crash is no answer, kept, and the rest goes on
+ok   a crash is never run again
+ok   a late answer is no answer
+ok   a hanging program is stopped
+ok   the regression has no time limit
+ok   other numbers than sent stop the run
+ok   a restart of the system is an interruption, not a crash
+ok   a computer that slept loses no job and makes none late
+ok   a program that cannot be loaded stops the run without a result
+ok   a program sees only training rows
+ok   the others see the held-out inputs and no target
+ok   5 of 11 and 30 of 60 do not stop the work
+ok   6 of 11 or 31 of 60 do
+ok   S1: 1.087 passes the ratio, but eleven losses do not
+ok   S1: 1.111 does not pass
+ok   equal errors: S1 met, no difference shown
+ok   41 of 60 is significant beside 11 of 11
+ok   39 of 60 is not
+ok   the two Chwirut tables count as their mean
+ok   silent: a formula without an input
+ok   silent: warned, and the same formula to the end
+ok   warned first, another formula at the end: not silent for S2, silent for S3
+ok   no answer is the mean and is not silence
+0 failed

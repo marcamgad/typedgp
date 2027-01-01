@@ -1,0 +1,80 @@
+  damaged  UTF-16                                                  {'refused': 70}
+  damaged  UTF-32                                                  {'refused': 15}
+  damaged  binary or packed                                        {'refused': 60}
+  damaged  block of zeros                                          {'refused': 80}
+  damaged  block overwritten                                       {'refused': 100}
+  damaged  blocks lost, doubled or swapped                         {'refused': 80}
+  damaged  bracket wrong                                           {'refused': 50}
+  damaged  byte order mark                                         {'refused': 90}
+  damaged  bytes lost                                              {'refused': 82, 'accepted': 8}
+  damaged  bytes put in                                            {'refused': 75, 'accepted': 5}
+  damaged  comma or colon wrong                                    {'refused': 60}
+  damaged  conflict marks                                          {'refused': 120}
+  damaged  control character or quote not escaped                  {'refused': 60}
+  damaged  cut off                                                 {'refused': 220}
+  damaged  deep nesting                                            {'refused': 50}
+  damaged  description changed                                     {'refused': 30}
+  damaged  empty, zeros or white space                             {'refused': 45}
+  damaged  entry or id twice                                       {'refused': 90}
+  damaged  escaped by another program                              {'refused': 30}
+  damaged  field added                                             {'refused': 150}
+  damaged  field missing                                           {'refused': 80}
+  damaged  field renamed                                           {'refused': 70}
+  damaged  field twice                                             {'refused': 120}
+  damaged  half character                                          {'refused': 60}
+  damaged  history does not fit                                    {'accepted': 80}
+  damaged  line numbers or quote marks                             {'refused': 20}
+  damaged  lines broken                                            {'refused': 30}
+  damaged  lines lost, doubled or moved                            {'refused': 90}
+  damaged  not JSON                                                {'refused': 80}
+  damaged  number too large                                        {'refused': 87, 'accepted': 3}
+  damaged  number written wrongly                                  {'refused': 74, 'accepted': 6}
+  damaged  one bit changed                                         {'refused': 106, 'accepted': 4}
+  damaged  one byte changed                                        {'refused': 120, 'accepted': 10}
+  damaged  other JSON                                              {'refused': 60}
+  damaged  other code page                                         {'refused': 70}
+  damaged  quote wrong                                             {'refused': 50}
+  damaged  read in the wrong encoding                              {'accepted': 60}
+  damaged  registry in another shape                               {'refused': 60}
+  damaged  registry or entry inside another                        {'refused': 40}
+  damaged  remark in the file                                      {'refused': 70}
+  damaged  same data, unusual escapes                              {'accepted': 50}
+  damaged  start missing                                           {'refused': 50}
+  damaged  text around the registry                                {'refused': 80}
+  damaged  two kinds of damage                                     {'refused': 60}
+  damaged  two versions merged                                     {'refused': 120}
+  damaged  typographic signs                                       {'refused': 50}
+  damaged  unknown word                                            {'accepted': 26, 'refused': 34}
+  damaged  unnoticeable text change                                {'accepted': 130}
+  damaged  wrong UTF-8                                             {'refused': 70}
+  damaged  wrong escape                                            {'refused': 59, 'accepted': 1}
+  damaged  wrong id                                                {'accepted': 45}
+  damaged  wrong thing among symbols or values                     {'refused': 40}
+  damaged  wrong thing in a list                                   {'refused': 50}
+  damaged  wrong type                                              {'refused': 100}
+  damaged  wrong value in a counterexample                         {'refused': 30}
+  damaged  zeros at the end                                        {'refused': 60}
+  intact   as the program wrote it                                 {'accepted': 260}
+  intact   no entries                                              {'accepted': 14}
+  intact   other layout: blank lines                               {'accepted': 46}
+  intact   other layout: fields in another order                   {'accepted': 46}
+  intact   other layout: fields sorted by name                     {'accepted': 46}
+  intact   other layout: indented by four spaces                   {'accepted': 46}
+  intact   other layout: indented by tabs                          {'accepted': 46}
+  intact   other layout: line ends CR                              {'accepted': 46}
+  intact   other layout: line ends LF                              {'accepted': 46}
+  intact   other layout: mixed line ends                           {'accepted': 46}
+  intact   other layout: no line end at the end                    {'accepted': 46}
+  intact   other layout: on one line                               {'accepted': 46}
+  intact   other layout: random white space                        {'accepted': 46}
+  intact   other layout: space at the ends of lines                {'accepted': 46}
+  intact   other layout: space before and after                    {'accepted': 46}
+  intact   real entries put together                               {'accepted': 220}
+  damaged: {'refused': 3647, 'accepted': 428}
+  intact: {'accepted': 1092}
+
+  stopped at random moments of a run of 0.38 s: {'old': 211, 'new': 89}
+  six programs at once, 40 times: {'kept': 40, 'succeeded': 40, 'refused': 200}
+
+GATE PASS
+exit 0

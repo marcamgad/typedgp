@@ -1,0 +1,11 @@
+numbers, ordinary size | truth F 553 | check {'refuted': 553} | prove {'open': 553}
+numbers, ordinary size | truth T 567 | check {'proved': 567} | prove {'open': 361, 'proved': 206}
+numbers, huge and tiny | truth F 391 | check {'refuted': 388, 'open': 3} | prove {'open': 391}
+numbers, huge and tiny | truth T 409 | check {'proved': 402, 'open': 7} | prove {'open': 239, 'proved': 170}
+near-miss identity | truth F 1120 | check {'refuted': 1105, 'open': 15} | prove {'open': 1120}
+inequality false at one point | truth F 560 | check {'refuted': 372, 'open': 188} | prove {'open': 560}
+sum over naturals | truth F 960 | check {'refuted': 960} | prove {'open': 960}
+zeta near its value | truth F 165 | check {'refuted': 148, 'open': 17} | prove {'open': 165}
+zeta near its value | truth T 155 | check {'proved': 142, 'open': 13} | prove {'open': 145, 'proved': 10}
+WRONG 0 | ANSWERS THAT COULD NOT BE READ 0 (must be 0 too)
+exit 0
