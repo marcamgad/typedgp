@@ -1,6 +1,6 @@
 # The real-data study
 
-The rules, the judge and the thresholds: [REAL_DATA_STUDY.md](../../../docs/REAL_DATA_STUDY.md). **No program has been run on the data yet.**
+The rules, the judge and the thresholds: [REAL_DATA_STUDY.md](../../../docs/REAL_DATA_STUDY.md). **Run once, on 1 and 2 January 2027. [What came out](results/README.md): the stop rule was reached on SPARC; S2 and S3 were not met.** It is not run again.
 
 | File | |
 |---|---|
