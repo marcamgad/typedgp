@@ -27,6 +27,7 @@
 | The sixth gate: claims with hard values and always-defined sides; registry entries with one altered detail | 1,876 + 875 | W51, W46, written by a separate session | spent on 31 December 2026 |
 | Tables without a law, and laws under four conditions | 80 + 350 runs, seeds 990001 and up | W33 | spent on 30 December 2026 |
 | Enormous numbers and work, three sets | 7,583 + 8,142 + 11,169 | step C1.5; the first was also used to develop the second repair | spent on 28 and 29 December 2026 |
+| Real data: 12 NIST tables, 60 galaxies, 2 debated laws; 36 shuffled tables and 20 random walks, seed 20270101 | 130 tables, 426 blocks | the [real-data study](REAL_DATA_STUDY.md) | **spent on 2 January 2027**, for the chain as well: nothing may be developed or tested on them as if they were new |
 
 **No unused set exists.** Rules for the next ones: made by someone else or by a frozen generator, hashed and published before the first run, run once, entered here. The V3 seeds already used are in
 [v3-results.md](v3-results.md).

@@ -512,3 +512,15 @@ published version 3 numbers stay true.
 - **The table reader was committed with three known faults**, by Marc's decision: they block the release and not this study, where every number is compared.
 - **The gates of W04 were run again:** all are met as written ([results](TRUSTED_BASE.md#state-of-the-evidence)), planted bugs 59 of the 59 that still fit the code are caught. W04 stays open, because that list is no longer new to the tests and two modules are hardly covered. In the slow build that measures coverage, three tests about speed failed; in the normal build all 2,427 pass with GHC 9.10.3 and 9.8.4.
 - **CI on Linux failed after the push:** 2 of 2,427 tests, both about Lean's version when Lean is missing. The program was at fault ([W58](WEAKNESS_REGISTER.md)), repaired. The program of the study stays the one built from `144349e`: the fault is only in calling Lean, which the study never does.
+
+## The run on real data, and the end of work on the search, 2 January 2027
+
+- **Ran once**, 1 January 18:55 to 2 January 07:44: 2,926 of 2,926 jobs, no failure, no restart, the published code unchanged ([log](../experiments/v5/realdata/results/run.log), [result](../experiments/v5/realdata/results/report.md)).
+- **S1 met** on NIST (1.018) and on SPARC (0.939). Against PySR and Operon no difference shown, on either.
+- **S2 not met**: silent on 46 of 56 tables without a law, 51 needed. **S3 not met**: 8 of 60 warned, at most 6.
+- **The stop rule was reached on SPARC**: 31 of 60 lost to the regression, the limit was 31. On NIST 0 of 11. One of the two is enough.
+- **It was reached exactly at its limit, and that changes nothing.** One galaxy less and it would not have been; that is true of every limit. No second seed is tried.
+- **Decision (Marc Youssef):** the stop rule is accepted. No further work on the search, no second run. Steps B2, B4 and F are dropped.
+- **Noticed afterwards**, and kept apart from the result: [POST_HOC.md](../experiments/v5/realdata/results/POST_HOC.md). New in the register: W59, W60, W61; W33 is open again.
+- **Not in the repository:** 540 result files with predictions close to NIST's data. Their names and hashes are.
+- **Next:** [a plan for the chain only](CHAIN_PLAN.md), proposed. Nothing of it is built.

@@ -3,7 +3,7 @@
 [![CI](https://github.com/marcamgad/typedgp/actions/workflows/ci.yml/badge.svg)](https://github.com/marcamgad/typedgp/actions/workflows/ci.yml)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 
-**Give it a table of numbers. It gives you back the formula that made them.**
+**Give it a table of numbers. It looks for the formula that made them.**
 
 Here are 60 noisy measurements of mass, speed and energy. Nobody tells the
 program anything about physics:
@@ -39,10 +39,11 @@ the test runner.
 - **It looks for the law and not just a fit.** On 50 physics equations it was
   never tuned on, it finds the law itself in **59%** of runs and a close fit in
   **77%**. [All results](docs/v3-results.md), including the problems it fails on.
-- **It can say that there is nothing there.** On 40 tables of pure noise it
-  answered with a plain constant every time. And where the rows depend on each
-  other, as in a random walk, or a few wild values carry the formula, it now says
-  **NO RELIABLE LAW**, and why: on 60 of 60 new tables, without losing one of 168 true laws.
+- **It can say that there is nothing there, but not reliably.** Where the rows depend
+  on each other, as in a random walk, or a few wild values carry the formula, it says
+  **NO RELIABLE LAW**, and why. On its own made-up tables it did so 60 times out of 60.
+  In the [study on real data](#on-real-measurements) it **failed** the test set for this:
+  silent on 46 of 56 tables without a law, where 51 were needed.
 - **You can test your own idea.** `--compare "0.5 m v^2"` says whether the data
   prefer your formula or the one it found, and where to measure next.
 - **It tells you when not to believe it.** Holdout error, confidence intervals,
@@ -303,7 +304,38 @@ All eight searches found the decay law. Regression alone found a rival that fits
 these noisy data just as well, and the program says so instead of picking one in
 silence. It also names the measurement that would separate them best.
 
-## How good is it?
+## On real measurements
+
+In January 2027 TypedGP was tried on measured data for the first time: 11 studies of
+NIST and the rotation of 60 galaxies (SPARC), with whole stretches of each curve held
+out. The [rules](docs/REAL_DATA_STUDY.md), the judge and the thresholds were public
+before the run, and were not changed after it.
+
+| | NIST, 11 studies | SPARC, 60 galaxies |
+|---|---|---|
+| Error, against the better of PySR and Operon | 1.018 times: passed | 0.939 times: passed |
+| Against PySR and against Operon | no difference shown | no difference shown |
+| **Against a plain regression with extra terms** | lost 0 of 11 | **lost 31 of 60: the limit for stopping was 31** |
+
+| Its own warning, NO RELIABLE LAW | Result | Needed |
+|---|---|---|
+| **Silent where there is no law** | **failed**: 46 of 56 | 51 |
+| **Not silent where there is one** (NIST) | **failed**: 8 of 60 warned | at most 6 |
+
+**So work on the search has ended.** That was the rule, fixed before. The search stays in
+the program as it is, frozen. What goes on is the way from a table to a
+[checked proof](#more-than-one-kind-of-law).
+
+What these results do **not** allow anyone to say:
+- that TypedGP is as good as, or better than, PySR or Operon. No difference was shown, and that is all;
+- that it beats a simple regression on real data. On the galaxies it did not;
+- that it found a law of nature. In 55 tries on NIST's curves it never found the accepted form; nor did the two others;
+- that its silence, or its warning, can be relied on;
+- anything about a formula outside the range of your data. One of its formulas missed there by a factor beyond 10²⁰.
+
+[Every table, every formula, every failure](experiments/v5/realdata/results/README.md).
+
+## How good is it on made-up tables?
 
 The fair test is a set of problems the engine had never seen: 50 physics
 equations, ten seeds each, run once after the code was frozen.
@@ -327,8 +359,9 @@ These suites were used while building it, so they flatter it:
 
 `--engine v2` and `--engine classic` still run the older engines.
 
-Four things worth knowing before you rely on it:
+Five things worth knowing before you rely on it:
 
+- **On real data it failed two of its three tests** and reached its stop rule. [See above](#on-real-measurements).
 - **It is not solved.** It never found 16 of the 50 blind laws, among them most
   with `sqrt(1 - v²/c²)` inside something larger, and it approximates sharp steps.
 - **A close fit is not the law.** On the harder problems it is often a different

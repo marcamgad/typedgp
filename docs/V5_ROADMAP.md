@@ -2,6 +2,36 @@
 
 *27 December 2026. Deliverables F and G. **Waiting for approval: no code has been changed.*** W numbers are in [WEAKNESS_REGISTER.md](WEAKNESS_REGISTER.md).
 
+## 0. Where this stands, 2 January 2027
+
+**The search is frozen, for good.** The real-data study (B3) reached the stop rule fixed before it: on SPARC a plain linear regression with extra terms was more than 5% better on **31 of 60** galaxies, and the limit was 31. Marc Youssef accepted it on the same day.
+
+| Verdict ([result](../experiments/v5/realdata/results/README.md)) | NIST | SPARC |
+|---|---|---|
+| S1, median error against the better rival at most 1.10 | met, 1.018 | met, 0.939 |
+| Stop rule against the regression | not reached, 0 of 11 | **reached, 31 of 60** |
+| PySR, Operon | no difference shown | no difference shown |
+
+| Verdict | Result |
+|---|---|
+| **S2**, silent without a law | **not met**: 46 of 56, needed 51 |
+| **S3**, not silent for no reason | **not met**: 8 of 60, at most 6 |
+
+**What may not be claimed:** that TypedGP is as good as, or better than, PySR or Operon; that it beats a simple regression on real data; that it found a law; that its silence or its warning can be relied on; anything about its formulas beyond the range of the data. NIST is never used to soften SPARC.
+
+| Step | Now |
+|---|---|
+| A | as below |
+| B1, B3 | done. The study is not repeated, with another seed or otherwise |
+| B2, B4 | **dropped**: they measure the search |
+| C1 | as below; the release still waits for the [table reader](WEAKNESS_REGISTER.md#open-faults-of-the-table-reader) |
+| **D, the chain** | the only building work left. New plan: [CHAIN_PLAN.md](CHAIN_PLAN.md), **proposed, not approved** |
+| E | after D |
+| F | **dropped**: it repairs the search |
+| G | paper 1 with the SPARC stop, S2 and S3 in its summary; then the chain, if it passes |
+
+*The rest of this page is the plan as it was before the study.*
+
 ## 1. Missing capabilities, in order
 
 Mathematical importance, research impact, difficulty, risk reduction and benefit: H high, M medium, L low.
@@ -56,12 +86,12 @@ reported old against new.
 | Task | Exit test |
 |---|---|
 | B1. Freeze the judge: one rule for added constants and small terms, tried on typical flaws of every program | published before any run |
-| B2. Operon on the 50 spent equations, as a labelled later arm | table published |
+| B2. Operon on the 50 spent equations, as a labelled later arm *(dropped)* | table published |
 | B3. [Real-data study](REAL_DATA_STUDY.md) | results for each data set, losses included |
-| B4. Evolution on and off, at equal computing time, on a second new set | §10A rule applied |
+| B4. Evolution on and off, at equal computing time, on a second new set *(dropped)* | §10A rule applied |
 
 **Compute:** about 23 hours for B3 with four runs at a time, 5 to 6 for B2 and B4 together. **Needs from you:** permission to install Operon and download the data, and someone else to seal one problem set.
-**Stop rule:** if TypedGP loses to linear regression with extra features on most data sets, stop work on the search and keep only the chain and the paper.
+**Stop rule:** if TypedGP loses to linear regression with extra features on most data sets, stop work on the search and keep only the chain and the paper. **Reached on 2 January 2027** (section 0).
 
 ### Step D. The chain, thin and complete
 One command: table → formula with exact constants → claim with its domain → counterexample search → Lean → report.
@@ -81,7 +111,7 @@ One command: table → formula with exact constants → claim with its domain �
 ### Step E. Someone else runs it
 [REPRODUCTION.md](REPRODUCTION.md) on another machine, and three strangers for at most one hour each. **Exit:** the same numbers, and a first formula within 15 minutes.
 
-### Step F. Repair what the measurements show to be weak
+### Step F. Repair what the measurements show to be weak *(dropped on 2 January 2027)*
 Candidates: useless offsets and digits; roots around products; noise. Each on new problems, each with an ablation.
 
 ### Step G. Release and papers

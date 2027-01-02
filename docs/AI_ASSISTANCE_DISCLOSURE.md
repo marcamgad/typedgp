@@ -1,6 +1,6 @@
 # How AI was used
 
-*Started on 27 December 2026, corrected on 31 December 2026, continued on 1 January 2027. The last column is for **Marc Youssef to complete** before any paper or release: only they know what they reviewed.*
+*Started on 27 December 2026, corrected on 31 December 2026, continued on 1 and 2 January 2027. The last column is for **Marc Youssef to complete** before any paper or release: only they know what they reviewed.*
 
 Marc Youssef is the author. They set the goals and the rules, chose and approved each step, and are responsible for the content.
 
@@ -14,6 +14,7 @@ An AI coding agent, Claude by Anthropic, used through Claude Code, wrote most of
 | Version 4: exact layer, Lean, ζ, comparison with other programs | December | written by the agent | *to complete* |
 | Version 5: audit, repairs (C1), documents | 27 to 31 December | written by the agent | *to complete* |
 | Version 5: the table reader, and the rules, the judge, the run script and the report of the real-data study | 31 December to 1 January 2027 | written by the agent; the questions, the thresholds and the stop rule were approved by the author | *to complete* |
+| Version 5: the run on real data, the report, the reading of the worst cases by hand, and the plan for the chain | 1 and 2 January 2027 | done and written by the agent. "By hand" means read by the agent, not by a person. The decision to accept the stop rule is the author's | *to complete* |
 | Version 5: five attacks on the table reader | 31 December to 1 January 2027 | by separate sessions of the same agent | *to complete* |
 | Version 5: claims, forged files and pass rules of the red-team gates | 28 to 31 December | written by separate sessions of the same agent, which had not seen the repair | *to complete* |
 
